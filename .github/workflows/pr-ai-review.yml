@@ -20,6 +20,10 @@ name: Paper semantic review
         required: false
       AUTO_MERGE_GITHUB_TOKEN:
         required: false
+      SUBMISSION_APP_ID:
+        required: false
+      SUBMISSION_APP_PRIVATE_KEY:
+        required: false
 
 permissions: {}
 
@@ -38,10 +42,19 @@ jobs:
       checks: read
     env:
       REVIEW_LLM_BASE_URL: ${{ secrets.REVIEW_LLM_BASE_URL }}
+      HAS_AUTO_MERGE_PAT: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN != '' }}
+      HAS_APP_CREDS: ${{ secrets.SUBMISSION_APP_ID != '' && secrets.SUBMISSION_APP_PRIVATE_KEY != '' }}
     steps:
       - name: Skip unconfigured reviewer
         if: env.REVIEW_LLM_BASE_URL == ''
         run: echo 'Semantic review is disabled for this repository.'
+      - name: Mint GitHub App token for auto-merge
+        id: app_token
+        if: env.REVIEW_LLM_BASE_URL != '' && vars.AUTO_MERGE_ENABLED == 'true' && env.HAS_AUTO_MERGE_PAT != 'true' && env.HAS_APP_CREDS == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.SUBMISSION_APP_ID }}
+          private-key: ${{ secrets.SUBMISSION_APP_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.REVIEW_LLM_BASE_URL != ''
         with:
@@ -60,5 +73,5 @@ jobs:
           WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
           REVIEW_LLM_MODEL: ${{ secrets.REVIEW_LLM_MODEL }}
           REVIEW_LLM_API_KEY: ${{ secrets.REVIEW_LLM_API_KEY }}
-          AUTO_MERGE_GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN }}
+          AUTO_MERGE_GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN || steps.app_token.outputs.token }}
           AUTO_MERGE_ENABLED: ${{ vars.AUTO_MERGE_ENABLED || 'false' }}
