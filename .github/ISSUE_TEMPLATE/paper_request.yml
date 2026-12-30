@@ -1,0 +1,41 @@
+name: Request a Paper (论文求翻)
+description: Suggest an open-access arXiv or DOI paper for the PaperFlow community library
+title: "[Paper Request] "
+labels: ["paper-request"]
+body:
+  - type: input
+    id: url
+    attributes:
+      label: Paper URL / arXiv ID / DOI
+      description: Must be a publicly accessible paper (arXiv or DOI).
+      placeholder: "https://arxiv.org/abs/2501.12948"
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Paper Title
+      placeholder: "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning"
+    validations:
+      required: true
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Primary Domain
+      options:
+        - LLM & Reasoning
+        - AI Agents
+        - Systems & Infra
+        - Multimodal & Vision
+        - RL & Post-Training
+        - RecSys & Search
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why is this paper worth reading?
+      placeholder: "Key contribution, benchmark, or why researchers would benefit from a curated bilingual edition."
+    validations:
+      required: false

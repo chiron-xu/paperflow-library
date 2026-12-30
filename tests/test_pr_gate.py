@@ -1,0 +1,530 @@
+import json
+import subprocess
+import sys
+from dataclasses import replace
+
+import httpx
+import pytest
+
+from scripts.common import (
+    Manifest,
+    PreviewIndex,
+    WireError,
+    sign_preview_token,
+    slug_for,
+    verify_preview_token,
+    version_number,
+)
+from scripts.github import Pull, trusted_submitter
+from scripts.pr_gate import (
+    LocalBundle,
+    StagingBundle,
+    audit,
+    compare_main,
+    verify_submission_binding,
+)
+from tests.conftest import HEAD, PDF, PNG, STAGING
+
+
+def offline(manifest, root, main=None):
+    with httpx.Client() as http:
+        return audit(http, manifest, LocalBundle(root), main or [], skip_network=True)
+
+
+def test_valid_bundle_and_offline_cli(make_submission, tmp_path):
+    manifest, root = make_submission(
+        mutate=lambda bundle: bundle["blocks"][0].update(en_html='<p><img src="assets/plot.png"/> Attention</p>'),
+        assets={"assets/plot.png": PNG, "assets/figure.svg": b'<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'},
+    )
+    outcome = offline(manifest, root)
+    assert outcome["zero_scripts"]
+    assert (outcome["translatable_blocks"], outcome["translated_blocks"], outcome["files_checked"]) == (1, 1, 4)
+    cli = subprocess.run(
+        [sys.executable, "-m", "scripts.pr_gate", "--mode", "local", "--skip-network",
+         "--manifest", str(root / "manifest.json"), "--bundle-dir", str(root), "--repo-root", str(tmp_path)],
+        capture_output=True, text=True, check=True,
+    )
+    assert json.loads(cli.stdout)["status"] == "passed"
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("diagram", {"visual_html": "<svg><script>void(0)</script></svg>"}),
+    ("diagram", {"visual_html": "<svg ONLOAD='void(0)'><rect/></svg>"}),
+    ("diagram", {"visual_html": "<iframe src='https://example.com'></iframe>"}),
+    ("diagram", {"visual_html": "<svg><image href='https://example.com/tracker.png'/></svg>"}),
+    ("diagram", {"visual_html": "<svg><use href='https://example.com/a.svg#x'/></svg>"}),
+    ("diagram", {"visual_html": "<svg><style>@import 'https://example.com/custom.css';</style></svg>"}),
+    ("diagram", {"visual_html": "<svg><rect style='fill:u\\72l(https://example.com/img.svg)'/></svg>"}),
+    ("annotations", []),
+    ("chat_threads", []),
+    ("api_key", "x"),
+    ("origin_pdf_path", None),
+    ("quality_report", {}),
+])
+def test_rejects_schema_or_unsafe_dom(make_submission, field, value):
+    manifest, root = make_submission(mutate=lambda bundle: bundle.update({field: value}))
+    with pytest.raises(WireError):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize("field", ["en_html", "draft_zh_html", "polished_zh_html"])
+def test_checks_all_blocks_and_translation_variants(make_submission, field):
+    def mutate(bundle):
+        original = bundle["blocks"][0]
+        bundle["blocks"].extend(dict(original, block_id=f"b_{i}", order_index=i) for i in range(1, 25))
+        bundle["blocks"][-1][field] = '<img src="https://example.org/pixel.png">'
+
+    manifest, root = make_submission(mutate=mutate)
+    with pytest.raises(WireError, match="Image reference"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize("text", [
+    "Read under /Users/alice/private", "Read under /home/bob/paper.pdf",
+    "artifact %2Fhome%2Fbob%2Fpaper.pdf", r"from C:\private\file",
+    "C:\\Users\\", r"D:\Program Files (x86)\example_app\paper.pdf",
+    "Use D:/Analysis Files/Working Paper.pdf", r"Read D:\项目\论文.pdf",
+    r"Read D:\experiments\archive\report.pdf",
+    "file:///tmp/paper.pdf", "https://example.org/public and /home/bob/paper.pdf",
+])
+def test_rejects_local_paths(make_submission, text):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(en_text=text))
+    with pytest.raises(WireError, match="local path"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize("text", [
+    r"$f:\mathbb{R}$",
+    r"$f:\mathbb{R}^d \to \mathbb{R}$",
+    r"$g:\mathcal{X}$",
+    r"$T:\Omega$",
+    r"$f:\operatorname\mathbb{R}$",
+    r"$f:\operatorname\mathbb {R}$",
+    r"$f:\alpha\to\beta$",
+    "Read the repo/home/user/data and repo/Users/alice/data examples.",
+])
+def test_allows_latex_and_relative_home_paths(make_submission, text):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(en_text=text))
+    assert offline(manifest, root)["translated_blocks"] == 1
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.cms.org.cn/Home/comp/comp/cid/12.html",
+    "http://example.org/home/bob/papers",
+    "https://example.org/Users/alice/papers",
+    "https://example.org/report%20archive/home/bob/papers",
+    "https://example.org/O'Connor/home/bob/papers",
+    "https://[2001:db8::1]/home/bob/papers",
+])
+def test_allows_http_urls_with_home_path_segments(make_submission, url):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(
+        en_html=f'<p><a href="{url}">Visit the archive</a></p>', en_text=f"Visit {url}",
+    ))
+    assert offline(manifest, root)["translated_blocks"] == 1
+
+
+def test_allows_token_prose_and_short_noncredential_values(make_submission):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(
+        en_html="<p><span>Log the score for each token:</span> next, normalize the scores.</p>",
+        en_text="Each token: normalization. In these examples, api-key: optional and bearer denotes a role.",
+    ))
+    assert offline(manifest, root)["translated_blocks"] == 1
+
+
+@pytest.mark.parametrize("text", [
+    "sk-" + "0" * 16,
+    "sk-proj-" + "a0_" * 8,
+    "sk-ant-" + "a0_" * 8,
+    *[prefix + "0" * 36 for prefix in ("ghp_", "gho_", "ghu_", "ghs_", "github_pat_")],
+    "AKIA" + "0" * 16,
+    "AIza" + "0" * 35,
+    "xoxb-" + "000000-000000-test",
+    "-----BEGIN OPENSSH PRIVATE KEY-----",
+    "Bearer " + "0" * 20,
+    "https://example.org/?api_key=" + "0" * 16,
+    *[f'{name} = "example-test-1234"' for name in (
+        "api_key", "access_token", "auth-token", "client_secret", "private_key", "aws_secret_access_key",
+    )],
+    '{"access_token":"example-test-1234"}',
+])
+def test_rejects_credentials_in_bundle_text(make_submission, text):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(en_text=text))
+    with pytest.raises(WireError, match="credential pattern"):
+        offline(manifest, root)
+
+
+def test_rejects_shortener_spam(make_submission):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(
+        en_text="See https://tinyurl.com/test-value",
+    ))
+    with pytest.raises(WireError, match="Spam"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize("fragment", [
+    "<svg><foreignObject/></svg>",
+    "<svg><rect onload='void(0)'/></svg>",
+    "<?xml-stylesheet href='https://example.org/sheet.css'?><svg/>",
+    "<!DOCTYPE svg><svg/>",
+])
+def test_svg_rejects_active_content(make_submission, fragment):
+    manifest, root = make_submission(assets={"assets/plot.svg": fragment.encode()})
+    with pytest.raises(WireError):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize(("path", "payload"), [
+    ("bundle.json", b"{}"),
+    ("origin.pdf", PDF[:-1] + b"!"),
+])
+def test_tampering_size_or_digest(make_submission, path, payload):
+    manifest, root = make_submission()
+    (root / path).write_bytes(payload)
+    with pytest.raises(WireError, match="size|SHA-256"):
+        offline(manifest, root)
+
+
+def test_valid_byte_hash_but_invalid_revision(make_submission):
+    manifest, root = make_submission()
+    altered = manifest.model_copy(update={"revision": "0" * 12})
+    with pytest.raises(WireError, match="Revision disagrees"):
+        offline(altered, root)
+
+
+def test_quality_does_not_trust_reported_counters(make_submission):
+    def mutate(bundle):
+        original = bundle["blocks"][0]
+        bundle["blocks"].extend(
+            dict(original, block_id=f"b_{i}", order_index=i, draft_zh_html=None, translatable=False)
+            for i in range(1, 12)
+        )
+
+    manifest, root = make_submission(mutate=mutate)
+    with pytest.raises(WireError, match="coverage"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize(("selected", "passes"), [("draft", True), ("polished", False)])
+def test_document_cjk_ratio_counts_active_translation_only(make_submission, selected, passes):
+    manifest, root = make_submission(mutate=lambda bundle: bundle["blocks"][0].update(
+        polished_zh_html="<p>Untranslated English prose</p>", active_zh_version=selected,
+    ))
+    if passes:
+        assert offline(manifest, root)["translated_blocks"] == 1
+    else:
+        with pytest.raises(WireError, match="Document-wide CJK ratio"):
+            offline(manifest, root)
+
+
+@pytest.mark.parametrize(("cjk", "passes"), [(28, True), (27, False)])
+def test_document_cjk_ratio_is_weighted_by_letters(make_submission, cjk, passes):
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{'中' * cjk}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="b_0002", order_index=1, kind="list_item",
+            draft_zh_html=f"<p>{'a' * (100 - cjk)}</p>",
+        ))
+        bundle["blocks"].append(dict(
+            block, block_id="b_0003", order_index=2, kind="heading",
+            draft_zh_html=f"<h2>{'中' * 63}</h2>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    if passes:
+        assert offline(manifest, root)["translated_blocks"] == 3
+    else:
+        with pytest.raises(WireError, match="Document-wide CJK ratio"):
+            offline(manifest, root)
+
+
+LONG_SOURCE = "One two three four five six seven eight nine ten eleven twelve."
+CHINESE_PROSE = "本文使用细粒度实验验证方法有效性并逐项分析实验结果。" * 8
+
+
+@pytest.mark.parametrize(("kind", "text"), [
+    ("list_item", "• 通用任务：MMLU (5-shot)、BBH、Winogrande、OpenBookQA、CommonsenseQA"),
+    ("caption", "图 21：Min-max/min-dist"),
+    ("blockquote", "操作：git clone the repository then run the setup command to reproduce the benchmark"),
+])
+def test_english_heavy_lists_captions_and_quotes_pass_with_chinese_prose(make_submission, kind, text):
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="b_0002", order_index=1, kind=kind,
+            en_html=f"<p>{LONG_SOURCE}</p>", draft_zh_html=f"<p>{text}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    assert offline(manifest, root)["translated_blocks"] == 2
+
+
+def test_preserved_contributor_roster_is_not_a_substantial_prose_paragraph(make_submission):
+    names = (
+        "Adriana Amaro, Benjamin Andrews, Caroline Ashley, Desmond Bailey, Elizabeth Banks, "
+        "Francesco Barker, Gabrielle Barnes, Harrison Bennett, Isabella Bishop, Jonathan Bowen"
+    )
+
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="roster", order_index=1, section_title="Appendix E Author List",
+            en_html=f"<p>Research and Engineering. {names}</p>",
+            draft_zh_html=f"<p>{names}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    assert offline(manifest, root)["translated_blocks"] == 2
+
+
+@pytest.mark.parametrize("kind", ["paragraph", "abstract", "theorem"])
+def test_zero_cjk_paragraph_fails_even_when_document_and_share_pass(make_submission, kind):
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block.update(en_html=f"<p>{LONG_SOURCE}</p>", draft_zh_html=f"<p>{CHINESE_PROSE}</p>")
+        bundle["blocks"].extend(dict(block, block_id=f"good_{i}", order_index=i) for i in range(1, 19))
+        english = "repeat " * 25
+        bundle["blocks"].append(dict(
+            block, block_id="english", order_index=19, kind=kind, section_title="Contributors",
+            draft_zh_html=f"<p>{english}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    with pytest.raises(WireError, match="at least 150 characters has no CJK"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize(("substantial", "bad_size", "bad_cjk", "source", "passes"), [
+    (20, 80, 1, LONG_SOURCE, True),    # Exactly 5% below the paragraph threshold.
+    (19, 80, 1, LONG_SOURCE, False),   # More than 5% below it.
+    (2, 79, 1, LONG_SOURCE, True),     # Too short to count as substantial prose.
+    (2, 80, 8, LONG_SOURCE, True),     # Exactly 10% CJK in the mixed paragraph.
+    (2, 150, 0, "One two three four five six seven eight nine ten eleven. 中文", True),
+])
+def test_substantial_paragraph_thresholds(make_submission, substantial, bad_size, bad_cjk, source, passes):
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block.update(en_html=f"<p>{LONG_SOURCE}</p>", draft_zh_html=f"<p>{CHINESE_PROSE}</p>")
+        bundle["blocks"].extend(
+            dict(block, block_id=f"good_{i}", order_index=i) for i in range(1, substantial - 1)
+        )
+        mixed = "中" * bad_cjk + "a" * (bad_size - bad_cjk)
+        bundle["blocks"].append(dict(
+            block, block_id="mixed", order_index=substantial - 1,
+            en_html=f"<p>{source}</p>", draft_zh_html=f"<p>{mixed}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    if passes:
+        assert offline(manifest, root)["translated_blocks"] == substantial
+    else:
+        with pytest.raises(WireError, match="More than 5% of substantial translations"):
+            offline(manifest, root)
+
+
+@pytest.mark.parametrize(("field", "value"), [("tags", ["llm"]), ("one_line_summary", None)])
+def test_paper_summary_and_domain_requirements(make_submission, field, value):
+    manifest, root = make_submission(mutate=lambda b: b["paper"].update({field: value}))
+    comparable = manifest.model_copy(update={field: value})
+    with pytest.raises(WireError, match="canonical domain"):
+        offline(comparable, root)
+
+
+def test_comparison_on_both_ids_and_numeric_versions(make_submission):
+    v10, _ = make_submission(version="v10", doi="10.1234/test")
+    v2, root = make_submission(version="v2", doi="10.1234/test")
+    doi, _ = make_submission(key="doi:10.1234/test")
+    with pytest.raises(WireError, match="different paper"):
+        compare_main(doi, [v10], None)
+    with pytest.raises(WireError, match="downgrade from v10 to v2"):
+        offline(v2, root, [v10])
+    assert "v2 → v10" in compare_main(v10, [v2], 10).note
+    assert compare_main(v10, [v10], 10).same_version
+
+
+def test_manifest_owner_and_github_app_binding(make_submission):
+    manifest, _ = make_submission()
+    pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
+                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
+    assert trusted_submitter(pull, "paperflow/library", "paperflow-app[bot]")
+    assert not trusted_submitter(replace(pull, author="reader-one"), "paperflow/library", "paperflow-app[bot]")
+    verify_submission_binding(pull, manifest)
+    verify_submission_binding(replace(pull, head_ref=f"{pull.head_ref}-{STAGING[-12:]}"), manifest)
+    verify_submission_binding(replace(pull, body="  SUBMITTED BY @reader-one THROUGH paperflow.\n"), manifest)
+    with pytest.raises(WireError, match="declaration"):
+        verify_submission_binding(replace(pull, body="Submitted by @other through PaperFlow."), manifest)
+    raw = dict(manifest.model_dump(), staging_id=STAGING.replace("reader-one/", "other/"))
+    with pytest.raises(ValueError):
+        Manifest.model_validate(raw)
+
+
+def test_low_bandwidth_requests_range_and_full_assets(make_submission, respx_mock):
+    svg = b'<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'
+    manifest, root = make_submission(assets={"assets/plot.svg": svg})
+    origin = "https://worker.example"
+    base = f"{origin}/internal/staging/staging/{manifest.staging_id}"
+    bundle_route = respx_mock.get(base + "/bundle.json").respond(200, content=(root / "bundle.json").read_bytes())
+    svg_route = respx_mock.get(base + "/assets/plot.svg").respond(200, content=svg)
+    pdf_route = respx_mock.get(base + "/origin.pdf").respond(206, content=PDF[:4096],
+                                                             headers={"Content-Range": f"bytes 0-4095/{len(PDF)}"})
+    with httpx.Client() as http:
+        audit(http, manifest, StagingBundle(http, origin, "fixture-internal", manifest.staging_id), [], skip_network=True)
+    assert "range" not in bundle_route.calls.last.request.headers
+    assert "range" not in svg_route.calls.last.request.headers
+    assert pdf_route.calls.last.request.headers["range"] == "bytes=0-4095"
+    assert pdf_route.calls.last.request.headers["x-internal-secret"] == "fixture-internal"
+
+
+@pytest.mark.parametrize("content_range", ["bytes 0-4095/9000", "bytes 1-4096/6309", "bytes 0-4095/*"])
+def test_range_metadata_must_match(make_submission, respx_mock, content_range):
+    manifest, _ = make_submission()
+    path = f"https://worker.example/internal/staging/staging/{manifest.staging_id}/origin.pdf"
+    respx_mock.get(path).respond(206, content=PDF[:4096], headers={"Content-Range": content_range})
+    with httpx.Client() as http, pytest.raises(WireError, match="Content-Range"):
+        StagingBundle(http, "https://worker.example", "test", manifest.staging_id).read(manifest.files[1], False)
+
+
+def test_wire_identity_and_preview_token(make_submission):
+    assert slug_for("arxiv:math.AG/0601001") == "arxiv_math.ag__0601001"
+    assert slug_for("doi:10.1234/example") == "doi_68b8f7c42b3c20b5"
+    assert version_number("v10") > version_number("v2")
+    assert sign_preview_token(17, 1900000000, "test") == (
+        "1900000000.454482a01a099456ff9a66fdee97cee5b303f17e6264768ea4bcff58f4880a89"
+    )
+    token = sign_preview_token(17, 1900000000, "test")
+    assert verify_preview_token(17, token, "test", now=1900000000)
+    assert not verify_preview_token(18, token, "test", now=1900000000)
+    assert not verify_preview_token(17, token, "test", now=1900000001)
+    manifest, _ = make_submission()
+    index = PreviewIndex.for_manifest(manifest, HEAD)
+    assert set(index.files) == {"bundle.json", "origin.pdf"}
+
+
+def test_audit_both_svg_href_namespaces(make_submission):
+    svg = b'''
+       <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+         <image href="https://example.org/tracking.png" xlink:href="assets/local.png"/>
+       </svg>'''
+    manifest, root = make_submission(assets={"assets/plot.svg": svg, "assets/local.png": PNG})
+    with pytest.raises(WireError, match="Image reference"):
+        offline(manifest, root)
+
+
+def test_literal_prompt_text_is_not_executable_markup(make_submission):
+    tokens = "The model emits <video>, <audio>, <input>, <object>, <source>, <template>, <eos>, and <think>."
+
+    def mutate(bundle):
+        bundle["blocks"][0].update(
+            en_text=tokens, en_plain=tokens, draft_zh=tokens, polished_zh=tokens,
+        )
+        bundle["paper"].update(abstract_en=tokens, overview={"core_method": tokens})
+
+    manifest, root = make_submission(mutate=mutate)
+    assert offline(manifest, root)["translated_blocks"] == 1
+
+
+def set_paper_markdown(bundle, field, source):
+    if field == "blog_md":
+        bundle["paper"]["blog_md"] = source
+    else:
+        bundle["paper"]["insight"] = {"insights": [{"body_md": source}]}
+
+
+@pytest.mark.parametrize("field", ["blog_md", "body_md"])
+@pytest.mark.parametrize("source", [
+    "The glossary uses `<think>`, `<eos>`, and `std::vector<int>` as literal tokens.",
+    "A sequence can contain ``<input>`<object>`` inside a code span.",
+    "```xml\n<video>\n<source/>\n</video>\n```",
+    "~~~~html\n<template><input></template>\n~~~~",
+    "> ```html\n> <object></object>\n> ```",
+])
+def test_markdown_ignores_literal_markup_in_code(make_submission, field, source):
+    manifest, root = make_submission(mutate=lambda bundle: set_paper_markdown(bundle, field, source))
+    assert offline(manifest, root)["translated_blocks"] == 1
+
+
+@pytest.mark.parametrize("field", ["blog_md", "body_md"])
+@pytest.mark.parametrize("source", [
+    "Here is `<think>` as code. <input> is raw HTML.",
+    "```xml\n<video>\n```\n\n<object></object>",
+    "A plain <div> with a raw <input> tag.</div>",
+    "<div>\n```html\n<input>\n```\n</div>",
+])
+def test_markdown_still_rejects_active_raw_html(make_submission, field, source):
+    manifest, root = make_submission(mutate=lambda bundle: set_paper_markdown(bundle, field, source))
+    with pytest.raises(WireError, match="Disallowed HTML"):
+        offline(manifest, root)
+
+
+def test_html_placeholders_still_require_allowed_tags(make_submission):
+    def mutate(bundle):
+        bundle["blocks"][0]["placeholders"] = [
+            {"id": "token", "kind": "inline_html", "raw_html": "<think></think>"},
+        ]
+
+    manifest, root = make_submission(mutate=mutate)
+    with pytest.raises(WireError, match="Disallowed HTML"):
+        offline(manifest, root)
+
+
+@pytest.mark.parametrize("path", ["assets/logo.ico", "assets/../unsafe.png", "assets/a..b.png", "../origin.pdf"])
+def test_manifest_forbids_bad_extensions_and_traversal(path):
+    from scripts.common import ManifestFile
+
+    with pytest.raises(ValueError):
+        ManifestFile(path=path, size=20, sha256="a" * 64, content_type="image/png")
+
+
+def test_manifest_rejects_invalid_json_and_duplicate_keys():
+    with pytest.raises(WireError, match="ambiguous"):
+        Manifest.read('{"tags": [], "tags": ["foundation"]}')
+
+
+def test_full_ci_pins_check_and_writes_index_before_success(make_submission, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from scripts import pr_gate
+
+    manifest, root = make_submission()
+    pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
+                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
+    operations = []
+    github = Mock(
+        repo="paperflow/library",
+        **{"pull.return_value": pull, "start_gate.return_value": 759, "main_head.return_value": HEAD,
+           "submission.return_value": SimpleNamespace(manifest=manifest), "collisions.return_value": []},
+    )
+    github.assert_open_head = Mock(return_value=pull)
+    github.finish_gate.side_effect = lambda *args: operations.append("check")
+    storage = Mock()
+    storage.put_object.side_effect = lambda *args, **kwargs: operations.append("preview")
+    output = tmp_path / "github-output"
+    settings = {
+        "PR_NUMBER": "17", "PR_HEAD_SHA": HEAD, "SUBMISSION_APP_LOGIN": "paperflow-app[bot]",
+        "PREVIEW_HMAC_SECRET": "test-hmac", "PUBLIC_SITE_ORIGIN": "https://read.example",
+        "GITHUB_OUTPUT": str(output),
+    }
+    for key, value in settings.items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(pr_gate.GitHub, "from_env", lambda _http: github)
+    monkeypatch.setattr(pr_gate.S3Client, "from_env", lambda _http, _scope: storage)
+    monkeypatch.setattr(pr_gate, "checkout_sha", lambda _: HEAD)
+    monkeypatch.setattr(pr_gate.StagingBundle, "from_env", lambda *_: LocalBundle(root))
+    monkeypatch.setattr(pr_gate, "verify_identity", lambda *_: SimpleNamespace(
+        title_similarity=0.98, author_similarity=1.0, arxiv_version=2,
+    ))
+    with httpx.Client() as http:
+        assert pr_gate.run_ci(http, tmp_path) == 0
+    assert operations == ["preview", "check"]
+    github.start_gate.assert_called_once_with(pull)
+    args = github.finish_gate.call_args.args
+    assert args[:2] == (759, "success")
+    assert args[-1]["head_sha"] == HEAD
+    index = json.loads(storage.put_object.call_args.args[-1])
+    assert index["head_sha"] == HEAD
+    assert set(index["files"]) == {"bundle.json", "origin.pdf"}
+    assert "?preview_pr=17&preview_token=" in github.comment.call_args.args[-1]
+    assert output.read_text() == "gate=passed\n"

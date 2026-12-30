@@ -1,0 +1,316 @@
+"""Narrow GitHub REST client for trusted-branch Actions and Devbox reviewers."""
+
+from __future__ import annotations
+
+import base64
+import binascii
+import os
+import re
+import subprocess
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+import httpx
+
+from scripts.common import (
+    MANIFEST_PATH,
+    MAX_MANIFEST_BYTES,
+    Manifest,
+    WireError,
+    identity_matches,
+    parse_json,
+    required_env,
+    wire_json,
+)
+
+GATE_LABELS = ("gate:passed", "gate:failed")
+REVIEW_LABELS = ("ai-review:pass", "ai-review:needs-human", "ai-review:reject", "ai-review:done")
+GATE_MARKER = "paperflow-gate-v1"
+GATE_CHECK = "gate"
+ACTION_APP = "github-actions"
+SHA = re.compile(r"[0-9a-f]{40}")
+REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
+OPEN_PULLS_QUERY = {"state": "open", "base": "main"}
+PAGE_SIZE = 100
+
+
+class GitHubError(WireError):
+    pass
+
+
+class Superseded(WireError):
+    """A completed operation belongs to an older PR head."""
+
+
+@dataclass(frozen=True)
+class Pull:
+    number: int
+    head: str
+    base: str
+    head_repo: str
+    head_ref: str
+    author: str
+    author_type: str
+    body: str
+    state: str
+    merged: bool
+    labels: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Submission:
+    path: str
+    manifest: Manifest
+
+
+def as_pull(data: dict[str, Any]) -> Pull:
+    head = data["head"]
+    if not SHA.fullmatch(head["sha"]):
+        raise GitHubError("GitHub returned an invalid commit SHA")
+    return Pull(
+        number=data["number"], head=head["sha"], base=data["base"]["ref"],
+        head_repo=(head["repo"] or {}).get("full_name", ""), head_ref=head["ref"],
+        author=data["user"]["login"], author_type=data["user"]["type"], body=data.get("body") or "", state=data["state"],
+        merged=data.get("merged", False), labels=frozenset(label["name"] for label in data["labels"]),
+    )
+
+
+def trusted_submitter(pull: Pull, repo: str, app_login: str) -> bool:
+    return (
+        pull.base == "main" and pull.head_repo.lower() == repo.lower()
+        and pull.author_type == "Bot" and pull.author.lower() == app_login.lower()
+    )
+
+
+class GitHub:
+    def __init__(self, http: httpx.Client, repo: str, token: str) -> None:
+        if not REPO.fullmatch(repo):
+            raise GitHubError("Invalid GitHub repository name")
+        self.http, self.repo = http, repo
+        self.url = f"https://api.github.com/repos/{repo}"
+        self.headers = {
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        }
+
+    @classmethod
+    def from_env(cls, http: httpx.Client, repo: str | None = None) -> GitHub:
+        return cls(http, repo or required_env("GITHUB_REPOSITORY"), required_env("GITHUB_TOKEN"))
+
+    def request(
+        self, method: str, route: str, *, expected: tuple[int, ...] = (200,),
+        headers: dict[str, str] | None = None, **kwargs,
+    ) -> httpx.Response:
+        try:
+            response = self.http.request(
+                method, self.url + route, headers=self.headers | (headers or {}), follow_redirects=False, **kwargs,
+            )
+        except httpx.RequestError:
+            raise GitHubError("GitHub API is unavailable") from None
+        if response.status_code not in expected:
+            raise GitHubError(f"GitHub API returned HTTP {response.status_code} for {method}")
+        return response
+
+    def pages(self, route: str, params: dict | None = None, *, key: str | None = None, page: int = 1) -> Iterator[Any]:
+        query = dict(params or {}, per_page=PAGE_SIZE)
+        while True:
+            response = self.request("GET", route, params=dict(query, page=page))
+            rows = response.json()
+            yield from (rows[key] if key else rows)
+            if "next" not in response.links:
+                return
+            page += 1
+
+    def pull(self, number: int) -> Pull:
+        return as_pull(self.request("GET", f"/pulls/{number}").json())
+
+    def open_pulls(self) -> Iterator[Pull]:
+        for data in self.pages("/pulls", OPEN_PULLS_QUERY):
+            yield as_pull(data)
+
+    def open_pulls_if_modified(self, etag: str | None = None) -> tuple[list[Pull], str | None]:
+        response = self.request(
+            "GET", "/pulls", params=dict(OPEN_PULLS_QUERY, per_page=PAGE_SIZE, page=1),
+            expected=(200, 304), headers={"If-None-Match": etag} if etag else None,
+        )
+        if response.status_code == 304:
+            return [], etag
+
+        pulls = [as_pull(data) for data in response.json()]
+        if "next" in response.links:
+            pulls.extend(as_pull(data) for data in self.pages("/pulls", OPEN_PULLS_QUERY, page=2))
+            return pulls, None
+        # A full first page could gain a second page without changing its contents.
+        return pulls, response.headers.get("etag") if len(pulls) < PAGE_SIZE else None
+
+    def assert_open_head(self, pull: Pull) -> Pull:
+        current = self.pull(pull.number)
+        if current.state != "open" or (
+            current.head, current.base, current.head_repo, current.head_ref, current.author, current.body,
+        ) != (pull.head, pull.base, pull.head_repo, pull.head_ref, pull.author, pull.body):
+            raise Superseded("PR closed or its submission information changed")
+        return current
+
+    def main_head(self) -> str:
+        return self.request("GET", "/git/ref/heads/main").json()["object"]["sha"]
+
+    def submission(self, pull: Pull, *, require_regular: bool = False) -> Submission:
+        changed = self.request("GET", f"/pulls/{pull.number}/files", params={"per_page": 2})
+        files = changed.json()
+        if len(files) != 1 or "next" in changed.links:
+            raise WireError("A submission must change exactly one manifest")
+        entry = files[0]
+        path, sha = entry["filename"], entry["sha"]
+        if not MANIFEST_PATH.fullmatch(path) or entry["status"] not in {"added", "modified"} or not SHA.fullmatch(sha):
+            raise WireError("The change must add or modify papers/<slug>/manifest.json")
+        if require_regular:
+            self.verify_blob(pull.head, path, sha)
+        blob = self.request("GET", f"/git/blobs/{sha}").json()
+        if blob["encoding"] != "base64" or blob["size"] > MAX_MANIFEST_BYTES:
+            raise WireError("Manifest is too large or unreadable")
+        try:
+            raw = base64.b64decode(blob["content"].replace("\n", ""), validate=True)
+        except (ValueError, binascii.Error):
+            raise GitHubError("GitHub returned an invalid Git blob") from None
+        if len(raw) != blob["size"]:
+            raise GitHubError("GitHub returned an incomplete Git blob")
+        manifest = Manifest.read(raw)
+        if path != f"papers/{manifest.slug}/manifest.json":
+            raise WireError("Manifest directory disagrees with its slug")
+        return Submission(path, manifest)
+
+    def verify_blob(self, commit: str, path: str, sha: str) -> None:
+        tree = self.request("GET", f"/git/commits/{commit}").json()["tree"]["sha"]
+        parts = path.split("/")
+        for index, part in enumerate(parts):
+            snapshot = self.request("GET", f"/git/trees/{tree}").json()
+            if snapshot.get("truncated"):
+                raise GitHubError("GitHub returned an incomplete Git tree")
+            entry = next((item for item in snapshot["tree"] if item["path"] == part), None)
+            last = index == len(parts) - 1
+            if entry is None or entry["mode"] not in ({"100644", "100755"} if last else {"040000"}):
+                raise WireError("Manifest must be a regular Git file at the PR head")
+            tree = entry["sha"]
+        if tree != sha:
+            raise Superseded("The PR diff disagrees with the pinned Git tree")
+
+    def open_submissions(self, exclude: int = 0) -> Iterator[tuple[Pull, Manifest]]:
+        for pull in self.open_pulls():
+            if pull.number == exclude:
+                continue
+            try:
+                submission = self.submission(pull)
+                self.assert_open_head(pull)
+            except GitHubError:
+                raise
+            except WireError:
+                continue
+            yield pull, submission.manifest
+
+    def collisions(self, pull: Pull, manifest: Manifest) -> list[int]:
+        return sorted(
+            other.number for other, candidate in self.open_submissions(pull.number)
+            if identity_matches(manifest, candidate)
+        )
+
+    def replace_labels(self, pull: Pull, remove: tuple[str, ...], add: tuple[str, ...] = ()) -> None:
+        current = self.assert_open_head(pull)
+        for label in sorted(current.labels.intersection(remove).difference(add)):
+            self.request("DELETE", f"/issues/{pull.number}/labels/{quote(label, safe='')}", expected=(200, 204, 404))
+        if add:
+            self.assert_open_head(pull)
+            self.request("POST", f"/issues/{pull.number}/labels", json={"labels": list(add)})
+
+    def comment(self, number: int, marker: str, body: str) -> None:
+        comments = self.pages(f"/issues/{number}/comments")
+        for item in comments:
+            # A contributor may quote the marker, but cannot impersonate our signed-in writer.
+            if (
+                (item.get("user") or {}).get("type") in {"Bot", "User"}
+                and (item.get("body") or "").startswith(marker)
+                and self._owns_comment(item)
+            ):
+                if body != item["body"]:
+                    self.request("PATCH", f"/issues/comments/{item['id']}", json={"body": body})
+                return
+        self.request("POST", f"/issues/{number}/comments", expected=(201,), json={"body": body})
+
+    def _owns_comment(self, item: dict) -> bool:
+        writer = os.getenv("GITHUB_COMMENT_LOGIN", "github-actions[bot]")
+        return item["user"]["login"].lower() == writer.lower()
+
+    def start_gate(self, pull: Pull) -> int:
+        return self.request("POST", "/check-runs", expected=(201,), json={
+            "name": GATE_CHECK, "head_sha": pull.head, "status": "in_progress",
+            "external_id": f"{GATE_MARKER}:pr:{pull.number}",
+        }).json()["id"]
+
+    def finish_gate(self, check: int, conclusion: str, title: str, result: dict) -> None:
+        self.request("PATCH", f"/check-runs/{check}", json={
+            "status": "completed", "conclusion": conclusion,
+            "output": {"title": title, "summary": wire_json(result).decode()},
+        })
+
+    def latest_gate(self, pull: Pull) -> dict | None:
+        runs = self.pages(f"/commits/{pull.head}/check-runs", {"check_name": GATE_CHECK, "filter": "all"},
+                          key="check_runs")
+        matches = [
+            run for run in runs
+            if run.get("head_sha") == pull.head and run.get("name") == GATE_CHECK
+            and (run.get("app") or {}).get("slug") == ACTION_APP
+            and run.get("external_id") == f"{GATE_MARKER}:pr:{pull.number}"
+        ]
+        return max(matches, key=lambda run: run["id"], default=None)
+
+    def squash_merge(self, pull: Pull) -> bool:
+        response = self.request("PUT", f"/pulls/{pull.number}/merge", expected=(200, 405, 409), json={
+            "merge_method": "squash", "sha": pull.head,
+        })
+        return response.is_success and bool(response.json().get("merged"))
+
+
+def collision_comment(github: GitHub, number: int, other: int, message: str) -> None:
+    marker = f"<!-- paperflow-collision-v1 pr-{other} -->"
+    link = f"https://github.com/{github.repo}/pull/{other}"
+    github.comment(number, marker, f"{marker}\n\n{message} [#{other}]({link}).")
+
+
+def gate_evidence(github: GitHub, pull: Pull, *, conclusion: str = "success") -> tuple[int, dict] | None:
+    run = github.latest_gate(pull)
+    if not run or run.get("status") != "completed" or run.get("conclusion") != conclusion:
+        return None
+    try:
+        record = parse_json(run["output"]["summary"])
+    except (KeyError, TypeError, WireError):
+        return None
+    status = {"success": "passed", "failure": "failed"}[conclusion]
+    if (not isinstance(record, dict) or record.get("status") != status
+            or record.get("head_sha") != pull.head or record.get("pr") != pull.number):
+        return None
+    return run["id"], record
+
+
+def merged_gate(github: GitHub, root: Path, manifest: Manifest) -> dict:
+    """Recover the gate's resolved version and provenance from the commit that installed a manifest."""
+    path = f"papers/{manifest.slug}/manifest.json"
+    try:
+        commit = subprocess.check_output(
+            ["git", "log", "--first-parent", "-1", "--format=%H", "--", path], cwd=root, text=True,
+        ).strip()
+    except subprocess.CalledProcessError:
+        raise GitHubError("Cannot find manifest history") from None
+    if not SHA.fullmatch(commit):
+        raise GitHubError("No commit for the manifest on main")
+    for candidate in github.pages(f"/commits/{commit}/pulls"):
+        pull = github.pull(candidate["number"])
+        if not pull.merged or pull.base != "main":
+            continue
+        gate = gate_evidence(github, pull)
+        if (gate is not None and gate[1].get("revision") == manifest.revision
+                and gate[1].get("staging_id") == manifest.staging_id and gate[1].get("zero_scripts") is True):
+            return gate[1]
+    raise GitHubError("Merged staged manifest has no successful gate for its revision")

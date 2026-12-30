@@ -1,0 +1,184 @@
+{
+  "ai_rating": 4.5,
+  "arxiv_id": "2401.06066",
+  "arxiv_version": "v1",
+  "authors": [
+    "Damai Dai",
+    "Chengqi Deng",
+    "Chenggang Zhao",
+    "R. X. Xu",
+    "Huazuo Gao",
+    "Deli Chen",
+    "Jiashi Li",
+    "Wangding Zeng",
+    "Xingkai Yu",
+    "Y. Wu",
+    "Zhenda Xie",
+    "Y. K. Li",
+    "Panpan Huang",
+    "Fuli Luo",
+    "Chong Ruan",
+    "Zhifang Sui",
+    "Wenfeng Liang"
+  ],
+  "canonical_key": "arxiv:2401.06066",
+  "citation_count": null,
+  "contributor": {
+    "app_version": "0.1.0",
+    "github_login": "chiron-xu",
+    "models_used": null,
+    "submitted_at": "2026-12-30T08:31:42+00:00"
+  },
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "doi": null,
+  "files": [
+    {
+      "content_type": "application/json",
+      "path": "bundle.json",
+      "sha256": "86edeb155bd43450bba676dbf14666709876f2998a7b7c9a54f1ee00beab1e0d",
+      "size": 1030787
+    },
+    {
+      "content_type": "application/pdf",
+      "path": "origin.pdf",
+      "sha256": "176efba968b1d81441ecf01e499f465eb1b14b72588afc1faacafcaebedecc69",
+      "size": 560094
+    },
+    {
+      "content_type": "application/pdf",
+      "path": "dual.pdf",
+      "sha256": "5a78487ffa48a356d1fff016905d5d1177e591e1bd45b9a2586345b563c9d1ac",
+      "size": 2588953
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/org_icon.webp",
+      "sha256": "6cf08eb0b86d2da9041ee44ceab72196aa14925961e1007461741c3ba3ec135f",
+      "size": 2250
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_1.webp",
+      "sha256": "32acbe6814301d69a80c7f83914aedd4f86f75e3282cdda2e9ca044626497b86",
+      "size": 103084
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_10.webp",
+      "sha256": "d4157409f0fb8c796686960b8899eca23a2a48e530f924c5595f65cc5ef46bb8",
+      "size": 91690
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_2.webp",
+      "sha256": "dc4aba4357317e09cb18c1688ded47540b2fb80575c3201056229307e817451a",
+      "size": 98246
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_3.webp",
+      "sha256": "5973a15896900afed9694de570a25f3228585e495c8462a4ff2dd3dadd4b8cb2",
+      "size": 112432
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_4.webp",
+      "sha256": "e3f05069b64ab3521f9cec299ece603347eb8e684a9ae72651c0cc68a45cd0b4",
+      "size": 111242
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_5.webp",
+      "sha256": "3d34f1cf15466c37217e6aa1849ce918ba0f00cd4896afce5136ce12619400ed",
+      "size": 122152
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_6.webp",
+      "sha256": "4741af125c385a5b9f66a890a26140d8aea511b7f936028ca5f77796d8dd7a7d",
+      "size": 171102
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_7.webp",
+      "sha256": "939b677c627e2073f54fd264fe886d3b771acc28de6a5c2d7168d0fdacc177da",
+      "size": 15608
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_8.webp",
+      "sha256": "ada95af7486fe99ffe356dd95dbcd68c4275530463c76050f907f0d9f9c2206c",
+      "size": 93974
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/pdf_tbl_9.webp",
+      "sha256": "d4157409f0fb8c796686960b8899eca23a2a48e530f924c5595f65cc5ef46bb8",
+      "size": 91690
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_1.webp",
+      "sha256": "61cdd1ad23eb3f4eaf27b1e479f02aadad280edda86917f0138550c41f1e6752",
+      "size": 69240
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_2.webp",
+      "sha256": "28f2d8d401eaf4d88db5a39426847fd77dc0976e7295641c5a18c3a873ce7162",
+      "size": 154402
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_3.webp",
+      "sha256": "2676e63bc1842ec3a0d29ad9d35bf65a473378e18d4d874b6cc31ea01f3fbf8e",
+      "size": 85908
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_4.webp",
+      "sha256": "8aca9474c31de6c2e65c83effb45a2c22b38757cdcd05ee07338abdf152e471d",
+      "size": 47848
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_5.webp",
+      "sha256": "ea13a3c32c5b3078aef44a8d2b6f75eefed0f8411b25f2d783ec3dba5c08add2",
+      "size": 52642
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_6.webp",
+      "sha256": "f32d45063fcab3ab517f9e1c3151196c496d1ec1deb85282677d65b89328be61",
+      "size": 64722
+    },
+    {
+      "content_type": "image/webp",
+      "path": "assets/tex_fig_7.webp",
+      "sha256": "cb84be6c397408b5e1f864787524ec1ad0a617143472a721e5ea12400c35c091",
+      "size": 627480
+    }
+  ],
+  "icon_kind": "org",
+  "icon_rel_path": "assets/org_icon.webp",
+  "one_line_summary": "先读 2B 的等预算 GShard 对照：缩窄专家并留出常开分支，能在相同激活参数量下提分；16B 同语料实验显示这一设计可用约四成 FLOPs 接近稠密 7B。",
+  "org_domain": "deepseek.com",
+  "primary_org": "DeepSeek-AI",
+  "revision": "0fddfb968132",
+  "schema_version": 1,
+  "slug": "arxiv_2401.06066",
+  "tags": [
+    "foundation",
+    "稀疏 MoE",
+    "细粒度专家切分",
+    "共享专家隔离",
+    "Top-k 路由",
+    "专家并行",
+    "负载均衡"
+  ],
+  "title": "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models",
+  "title_zh": "DeepSeekMoE：迈向混合专家语言模型的极致专家专门化",
+  "translatable_blocks": 193,
+  "venue": null,
+  "year": 2024
+}

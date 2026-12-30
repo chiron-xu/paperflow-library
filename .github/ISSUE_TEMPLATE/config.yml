@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: PaperFlow App Bugs & Feature Requests
+    url: https://github.com/chiron-xu/paperflow/issues
+    about: Report reader, parser, or UI issues in the main PaperFlow repository
+  - name: Community Discussions
+    url: https://github.com/chiron-xu/paperflow-library/discussions
+    about: Discuss curated collections, translation quality, and paper curation

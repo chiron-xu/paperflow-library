@@ -1,0 +1,44 @@
+name: Retire old public revisions
+
+"on":
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Show eligible objects without deleting them
+        type: boolean
+        default: true
+
+concurrency:
+  group: publish-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked --no-dev --python 3.12
+      - run: |
+          args=()
+          if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          uv run --no-sync python -m scripts.weekly_gc "${args[@]}"
+        env:
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          GITHUB_TOKEN: ${{ github.token }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          S3_REGION: ${{ vars.S3_REGION }}
+          PUBLIC_BUCKET: ${{ vars.PUBLIC_BUCKET || 'nowlab-paperflow' }}
+          GC_S3_ACCESS_KEY_ID: ${{ secrets.GC_S3_ACCESS_KEY_ID }}
+          GC_S3_SECRET_ACCESS_KEY: ${{ secrets.GC_S3_SECRET_ACCESS_KEY }}
+          GC_S3_SESSION_TOKEN: ${{ secrets.GC_S3_SESSION_TOKEN }}

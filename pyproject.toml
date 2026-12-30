@@ -1,0 +1,33 @@
+[project]
+name = "paperflow-library"
+version = "0.1.0"
+description = "PaperFlow community index and review pipeline"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "LicenseRef-MITNC-1.1"
+license-files = ["LICENSE"]
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "httpx[socks]>=0.28,<1",
+    "lxml>=5.3",
+    "markdown-it-py>=3,<5",
+    "pydantic>=2.9,<3",
+    "tinycss2>=1.4,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "pyyaml>=6",
+    "respx>=0.22",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers"
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.uv]
+package = false

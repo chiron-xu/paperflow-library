@@ -1,0 +1,64 @@
+name: Paper semantic review
+
+"on":
+  pull_request_target:
+    branches: [main]
+    types: [labeled]
+  workflow_call:
+    inputs:
+      pr_number:
+        required: true
+        type: number
+    secrets:
+      WORKER_INTERNAL_SECRET:
+        required: false
+      REVIEW_LLM_BASE_URL:
+        required: false
+      REVIEW_LLM_API_KEY:
+        required: false
+      REVIEW_LLM_MODEL:
+        required: false
+      AUTO_MERGE_GITHUB_TOKEN:
+        required: false
+
+permissions: {}
+
+jobs:
+  review:
+    if: github.event_name != 'pull_request_target' || github.event.label.name == 'gate:passed' || inputs.pr_number > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: paperflow-review-${{ inputs.pr_number || github.event.pull_request.number }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write
+      checks: read
+    env:
+      REVIEW_LLM_BASE_URL: ${{ secrets.REVIEW_LLM_BASE_URL }}
+    steps:
+      - name: Skip unconfigured reviewer
+        if: env.REVIEW_LLM_BASE_URL == ''
+        run: echo 'Semantic review is disabled for this repository.'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        if: env.REVIEW_LLM_BASE_URL != ''
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: env.REVIEW_LLM_BASE_URL != ''
+      - run: uv sync --locked --no-dev --python 3.12
+        if: env.REVIEW_LLM_BASE_URL != ''
+      - run: uv run --no-sync python -m scripts.ai_pr_reviewer --pr "$PR_NUMBER"
+        if: env.REVIEW_LLM_BASE_URL != ''
+        env:
+          PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+          WORKER_ORIGIN: ${{ vars.WORKER_ORIGIN }}
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          REVIEW_LLM_MODEL: ${{ secrets.REVIEW_LLM_MODEL }}
+          REVIEW_LLM_API_KEY: ${{ secrets.REVIEW_LLM_API_KEY }}
+          AUTO_MERGE_GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN }}
+          AUTO_MERGE_ENABLED: ${{ vars.AUTO_MERGE_ENABLED || 'false' }}
