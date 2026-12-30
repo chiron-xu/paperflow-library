@@ -69,3 +69,23 @@ def test_crossref_only_and_author_initials(make_submission, respx_mock):
     }})
     with httpx.Client() as http:
         assert verify_identity(http, manifest).author_similarity == 1
+
+
+def test_large_team_consortium_byline_accepted_on_exact_title(make_submission, respx_mock):
+    manifest, _ = make_submission()
+    manifest = manifest.model_copy(update={"authors": ["Qwen Team"]})
+    many_authors = [f"Researcher {i}" for i in range(1, 25)]
+    respx_mock.get(ARXIV).respond(200, text=atom(manifest.title, version=2, authors=many_authors))
+    with httpx.Client() as http:
+        result = verify_identity(http, manifest)
+    assert result.title_similarity == 1
+    assert result.author_similarity == 1
+
+
+def test_consortium_byline_still_rejected_on_mismatched_title(make_submission, respx_mock):
+    manifest, _ = make_submission()
+    manifest = manifest.model_copy(update={"authors": ["Qwen Team"]})
+    many_authors = [f"Researcher {i}" for i in range(1, 25)]
+    respx_mock.get(ARXIV).respond(200, text=atom("Completely Different Title", version=2, authors=many_authors))
+    with httpx.Client() as http, pytest.raises(WireError, match="similarity"):
+        verify_identity(http, manifest)

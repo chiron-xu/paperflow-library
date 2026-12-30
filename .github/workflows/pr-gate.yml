@@ -16,7 +16,7 @@ jobs:
       cancel-in-progress: false
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
       issues: write
       checks: write
     outputs:
@@ -57,7 +57,7 @@ jobs:
     if: needs.audit.outputs.gate == 'passed'
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
       issues: write
       checks: read
     uses: ./.github/workflows/pr-ai-review.yml
