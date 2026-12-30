@@ -1,0 +1,72 @@
+"""Regenerate the marked README table from the repository's paper manifests."""
+
+from __future__ import annotations
+
+import argparse
+import html
+import re
+import sys
+from pathlib import Path
+from urllib.parse import quote
+
+from scripts.common import Manifest, WireError, load_manifests
+
+CATALOG_START = "<!-- PAPERFLOW_CATALOG_START -->"
+CATALOG_END = "<!-- PAPERFLOW_CATALOG_END -->"
+SITE = "https://paperflow.nowlab.app"
+
+
+def catalog_row(manifest: Manifest) -> str:
+    title = " ".join((manifest.title_zh or manifest.title).split())
+    title = re.sub(r"([\\`*_\[\]~|])", r"\\\1", html.escape(title, quote=False))
+    identifier = manifest.arxiv_id or manifest.doi
+    origin = "https://arxiv.org/abs/" if manifest.arxiv_id else "https://doi.org/"
+    source = f"[`{identifier}`]({origin}{quote(identifier)})" if identifier else "—"
+    year = manifest.year or "—"
+    entry = f"[**打开精读 ↗**]({SITE}/?paper={manifest.slug})"
+    return f"| {title} | {year} | {source} | @{manifest.contributor.github_login} | {entry} |"
+
+
+def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: int = 20) -> bool:
+    if max_rows < 0:
+        raise WireError("README catalog row limit cannot be negative")
+    readme = repo_root / "README.md"
+    if readme.is_symlink():
+        raise WireError("README.md must be a regular file")
+    original = readme.read_bytes().decode("utf-8")
+    if original.count(CATALOG_START) != 1 or original.count(CATALOG_END) != 1:
+        raise WireError("README.md must have one catalog marker pair")
+    start = original.index(CATALOG_START) + len(CATALOG_START)
+    end = original.index(CATALOG_END)
+    if start > end:
+        raise WireError("README.md catalog markers are out of order")
+
+    # The manifest schema records its creation time as contributor.submitted_at.
+    papers = sorted(manifests, key=lambda paper: (paper.year or 0, paper.contributor.submitted_at, paper.slug), reverse=True)
+    rows = ["| 论文 | 年份 | arXiv / DOI | 贡献者 | 入口 |", "| :--- | :---: | :---: | :--- | :--- |"]
+    rows.extend(catalog_row(paper) for paper in papers[:max_rows])
+    if len(papers) > max_rows:
+        rows += ["", f"当前共收录 **{len(papers)}** 篇（仅展示最新 {max_rows} 篇），"
+                   f"完整列表请访问 [paperflow.nowlab.app]({SITE})。"]
+    newline = "\r\n" if original.startswith("\r\n", start) else "\n"
+    content = newline.join(["", "", *rows, "", ""])
+    if content == original[start:end]:
+        return False
+    readme.write_bytes((original[:start] + content + original[end:]).encode("utf-8"))
+    return True
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo-root", type=Path, default=Path(__file__).resolve().parents[1])
+    args = parser.parse_args()
+    try:
+        sync_readme_catalog(args.repo_root, load_manifests(args.repo_root))
+        return 0
+    except (OSError, UnicodeError, WireError) as exc:
+        print(f"README sync failed: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

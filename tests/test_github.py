@@ -4,10 +4,10 @@ import httpx
 import pytest
 
 from scripts.common import WireError
-from scripts.github import GATE_MARKER, GitHub, Pull, gate_evidence
-from tests.conftest import HEAD
+from scripts.github import GATE_MARKER, GitHub, GitHubError, Pull, gate_evidence
+from tests.conftest import ADVANCED_MAIN, GITHUB_BASE, HEAD, compare_json
 
-BASE = "https://api.github.com/repos/paperflow/library"
+BASE = GITHUB_BASE
 OTHER_HEAD = "b" * 40
 BLOB = "c" * 40
 
@@ -81,6 +81,118 @@ def test_squash_merge_is_pinned_to_head(respx_mock):
     with httpx.Client() as http:
         assert GitHub(http, "paperflow/library", "fixture").squash_merge(pull)
     assert route.calls.last.request.content == f'{{"merge_method":"squash","sha":"{HEAD}"}}'.encode()
+
+
+@pytest.mark.parametrize("change", ["disjoint", "reverted_workflow", "transient_identity"])
+def test_main_advance_examines_intervening_commits(make_submission, mock_manifest_at, respx_mock, change):
+    manifest, _ = make_submission()
+    changed, _ = make_submission(key="doi:10.1234/test")
+    middle = "d" * 40
+    final_blob = "e" * 40
+    filename = f"papers/{changed.slug}/manifest.json"
+    added = {"filename": filename, "status": "added", "sha": BLOB}
+    modified = dict(added, status="modified", sha=final_blob)
+    first_files = [added]
+    if change == "reverted_workflow":
+        first_files.append({"filename": ".github/workflows/pr-gate.yml", "status": "modified", "sha": BLOB})
+    if change == "transient_identity":
+        intermediate = changed.model_copy(update={"arxiv_id": manifest.arxiv_id})
+    else:
+        intermediate = changed
+    respx_mock.get(f"{BASE}/compare/{HEAD}...{ADVANCED_MAIN}").respond(
+        json=compare_json(HEAD, [middle, ADVANCED_MAIN], [dict(modified, status="added")]),
+    )
+    first = respx_mock.get(f"{BASE}/compare/{HEAD}...{middle}").respond(json=compare_json(HEAD, [middle], first_files))
+    respx_mock.get(f"{BASE}/compare/{middle}...{ADVANCED_MAIN}").respond(
+        json=compare_json(middle, [ADVANCED_MAIN], [modified]),
+    )
+    mock_manifest_at(middle, intermediate, BLOB)
+    final_manifest = mock_manifest_at(ADVANCED_MAIN, changed, final_blob)
+    with httpx.Client() as http:
+        assert GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(
+            HEAD, ADVANCED_MAIN, manifest,
+        ) == (change == "disjoint")
+    assert first.called
+    assert final_manifest.called == (change == "disjoint")
+
+
+@pytest.mark.parametrize("problem", ["pagination", "file_limit", "commit_limit", "not_ahead", "nonlinear", "truncated"])
+def test_main_advance_rejects_unverifiable_history(make_submission, respx_mock, problem):
+    manifest, _ = make_submission()
+    entries = [{"filename": f"papers/arxiv_2501.{i:05}/manifest.json", "status": "added", "sha": BLOB}
+               for i in range(300 if problem == "file_limit" else 1)]
+    commits = ([f"{i:040x}" for i in range(20)] if problem == "commit_limit" else []) + [ADVANCED_MAIN]
+    data = compare_json(HEAD, commits, entries)
+    compare = respx_mock.get(f"{BASE}/compare/{HEAD}...{ADVANCED_MAIN}")
+    headers = {}
+    if problem == "pagination":
+        headers["Link"] = f'<{BASE}/compare/{HEAD}...{ADVANCED_MAIN}?page=2>; rel="next"'
+    if problem == "not_ahead":
+        data["status"] = "diverged"
+    if problem == "nonlinear":
+        data["commits"][0]["parents"].append({"sha": "d" * 40})
+    if problem == "truncated":
+        data["truncated"] = True
+    compare.respond(json=data, headers=headers)
+
+    with httpx.Client() as http:
+        assert not GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest)
+    assert len(respx_mock.calls) == 1
+    assert compare.calls.last.request.url.params["per_page"] == "20"
+
+
+@pytest.mark.parametrize("status", [429, 502, None])
+def test_main_advance_reports_transient_git_api_errors(make_submission, respx_mock, status):
+    manifest, _ = make_submission()
+    compare = respx_mock.get(f"{BASE}/compare/{HEAD}...{ADVANCED_MAIN}")
+    if status is None:
+        compare.mock(side_effect=httpx.ReadTimeout("fixture timeout"))
+    else:
+        compare.respond(status)
+    error = "GitHub API is unavailable" if status is None else f"GitHub API returned HTTP {status}"
+    with httpx.Client() as http, pytest.raises(GitHubError, match=error):
+        GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest)
+
+
+@pytest.mark.parametrize(("status", "mode", "with_manifest", "previous", "allowed"), [
+    ("modified", "100644", False, False, True),
+    ("modified", "100644", True, False, True),
+    ("modified", "120000", False, False, False),
+    ("added", "100644", False, False, False),
+    ("modified", "100644", False, True, False),
+])
+def test_main_advance_accepts_only_regular_modified_readme(
+    make_submission, mock_manifest_at, respx_mock, status, mode, with_manifest, previous, allowed,
+):
+    manifest, _ = make_submission()
+    readme_blob = "e" * 40
+    readme = {"filename": "README.md", "status": status, "sha": readme_blob}
+    if previous:
+        readme["previous_filename"] = "other.md"
+    entries = [readme]
+    root_entry = {"path": "README.md", "sha": readme_blob, "mode": mode}
+    if with_manifest:
+        disjoint, _ = make_submission(key="arxiv:2501.12949")
+        entries.append({"filename": f"papers/{disjoint.slug}/manifest.json", "status": "added", "sha": BLOB})
+        mock_manifest_at(ADVANCED_MAIN, disjoint, BLOB, root_entries=[root_entry])
+    else:
+        root = "d" * 40
+        respx_mock.get(f"{BASE}/git/commits/{ADVANCED_MAIN}").respond(json={"tree": {"sha": root}})
+        respx_mock.get(f"{BASE}/git/trees/{root}").respond(json={"truncated": False, "tree": [root_entry]})
+    respx_mock.get(f"{BASE}/compare/{HEAD}...{ADVANCED_MAIN}").respond(json=compare_json(HEAD, [ADVANCED_MAIN], entries))
+    with httpx.Client() as http:
+        assert GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(
+            HEAD, ADVANCED_MAIN, manifest,
+        ) is allowed
+
+
+@pytest.mark.parametrize("change", ["non_manifest", "symlink"])
+def test_main_advance_requires_regular_manifest_files(make_submission, mock_main_advance, change):
+    manifest, _ = make_submission()
+    compare = mock_main_advance(change, manifest)
+    with httpx.Client() as http:
+        assert not GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest)
+    assert compare.called
 
 
 def test_idempotent_comment_ignores_spoofed_user_marker(respx_mock):

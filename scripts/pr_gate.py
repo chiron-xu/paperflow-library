@@ -316,7 +316,7 @@ def run_ci(http: httpx.Client, repo_root: Path) -> int:
         verify_submission_binding(pull, manifest)
         result["staging_id"] = manifest.staging_id
         main_sha = checkout_sha(repo_root)
-        if main_sha != github.main_head():
+        if not github.main_advance_is_disjoint(main_sha, github.main_head(), manifest):
             raise GitHubError("Main advanced since checkout; rerun against current main")
         main = load_manifests(repo_root)
         for existing in main:
@@ -328,7 +328,7 @@ def run_ci(http: httpx.Client, repo_root: Path) -> int:
         for other in result["collisions"]:
             collision_comment(github, other, number, "An open submission also matches this academic record in")
         github.assert_open_head(pull)
-        if github.main_head() != main_sha:
+        if not github.main_advance_is_disjoint(main_sha, github.main_head(), manifest):
             raise GitHubError("Main advanced during the gate; rerun against current main")
         token = sign_preview_token(number, int(time.time()) + PREVIEW_TTL, required_env("PREVIEW_HMAC_SECRET"))
         url = service_origin("PUBLIC_SITE_ORIGIN") + "/?" + urlencode({"preview_pr": number, "preview_token": token})

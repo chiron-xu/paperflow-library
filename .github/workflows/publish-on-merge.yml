@@ -21,6 +21,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      HAS_APP_CREDS: ${{ secrets.SUBMISSION_APP_ID != '' && secrets.SUBMISSION_APP_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,3 +41,44 @@ jobs:
           PUBLISH_S3_ACCESS_KEY_ID: ${{ secrets.PUBLISH_S3_ACCESS_KEY_ID }}
           PUBLISH_S3_SECRET_ACCESS_KEY: ${{ secrets.PUBLISH_S3_SECRET_ACCESS_KEY }}
           PUBLISH_S3_SESSION_TOKEN: ${{ secrets.PUBLISH_S3_SESSION_TOKEN }}
+      - name: Generate README catalog
+        id: readme
+        run: |
+          uv run --no-sync python -m scripts.readme_sync
+          if ! git diff --quiet -- README.md; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Mint GitHub App token for README sync
+        id: readme_token
+        if: steps.readme.outputs.changed == 'true' && env.HAS_APP_CREDS == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.SUBMISSION_APP_ID }}
+          private-key: ${{ secrets.SUBMISSION_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Push README catalog
+        if: steps.readme_token.outcome == 'success'
+        env:
+          PAPERFLOW_APP_TOKEN: ${{ steps.readme_token.outputs.token }}
+        run: |
+          published_head="$(git rev-parse HEAD)"
+          auth="$(printf 'x-access-token:%s' "$PAPERFLOW_APP_TOKEN" | base64 | tr -d '\n')"
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1
+          export GIT_CONFIG_KEY_0="http.${GITHUB_SERVER_URL}/.extraHeader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth"
+
+          git restore -- README.md
+          git pull --rebase origin main
+          uv run --no-sync python -m scripts.readme_sync
+          if ! git diff --quiet "$published_head" HEAD -- papers/; then
+            echo 'Paper manifests advanced. The next publish run will sync README.'
+            exit 0
+          fi
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git -c user.name='paperflow-submissions[bot]' \
+              -c user.email='paperflow-submissions[bot]@users.noreply.github.com' \
+              commit -m 'docs(readme): sync published paper catalog' -- README.md
+          git push origin HEAD:refs/heads/main

@@ -482,21 +482,30 @@ def test_manifest_rejects_invalid_json_and_duplicate_keys():
         Manifest.read('{"tags": [], "tags": ["foundation"]}')
 
 
-def test_full_ci_pins_check_and_writes_index_before_success(make_submission, monkeypatch, tmp_path):
+@pytest.mark.parametrize("change", [
+    "disjoint", "same_slug", "same_arxiv", "same_doi", "workflow", "truncated", "transient",
+])
+@pytest.mark.parametrize("advance_before_audit", [False, True])
+def test_full_ci_checks_main_and_writes_index_before_success(
+    make_submission, mock_main_advance, monkeypatch, tmp_path, change, advance_before_audit,
+):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
     from scripts import pr_gate
+    from tests.conftest import ADVANCED_MAIN
 
-    manifest, root = make_submission()
+    manifest, root = make_submission(doi="10.1234/test")
+    compare = mock_main_advance(change, manifest)
     pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
                 "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
     operations = []
     github = Mock(
         repo="paperflow/library",
-        **{"pull.return_value": pull, "start_gate.return_value": 759, "main_head.return_value": HEAD,
+        **{"pull.return_value": pull, "start_gate.return_value": 759,
            "submission.return_value": SimpleNamespace(manifest=manifest), "collisions.return_value": []},
     )
+    github.main_head.side_effect = [ADVANCED_MAIN if advance_before_audit else HEAD, ADVANCED_MAIN]
     github.assert_open_head = Mock(return_value=pull)
     github.finish_gate.side_effect = lambda *args: operations.append("check")
     storage = Mock()
@@ -517,12 +526,23 @@ def test_full_ci_pins_check_and_writes_index_before_success(make_submission, mon
         title_similarity=0.98, author_similarity=1.0, arxiv_version=2,
     ))
     with httpx.Client() as http:
-        assert pr_gate.run_ci(http, tmp_path) == 0
+        github.main_advance_is_disjoint.side_effect = pr_gate.GitHub(http, github.repo, "fixture").main_advance_is_disjoint
+        assert pr_gate.run_ci(http, tmp_path) == (0 if change == "disjoint" else 1)
+    assert compare.called
+    args = github.finish_gate.call_args.args
+    if change != "disjoint":
+        assert operations == ["check"]
+        assert args[:2] == (759, "action_required")
+        assert args[-1]["status"] == "retry"
+        reason = "GitHub API returned HTTP 502" if change == "transient" else "rerun against current main"
+        assert reason in args[-1]["reason"]
+        assert output.read_text() == "gate=retry\n"
+        return
     assert operations == ["preview", "check"]
     github.start_gate.assert_called_once_with(pull)
-    args = github.finish_gate.call_args.args
     assert args[:2] == (759, "success")
     assert args[-1]["head_sha"] == HEAD
+    assert args[-1]["main_sha"] == HEAD
     index = json.loads(storage.put_object.call_args.args[-1])
     assert index["head_sha"] == HEAD
     assert set(index["files"]) == {"bundle.json", "origin.pdf"}

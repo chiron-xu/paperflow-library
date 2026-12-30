@@ -35,6 +35,8 @@ SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 OPEN_PULLS_QUERY = {"state": "open", "base": "main"}
 PAGE_SIZE = 100
+COMPARE_COMMIT_LIMIT = 20
+COMPARE_FILE_LIMIT = 300
 
 
 class GitHubError(WireError):
@@ -156,7 +158,80 @@ class GitHub:
         return current
 
     def main_head(self) -> str:
-        return self.request("GET", "/git/ref/heads/main").json()["object"]["sha"]
+        response = self.request("GET", "/git/ref/heads/main")
+        try:
+            sha = response.json()["object"]["sha"]
+            if SHA.fullmatch(sha):
+                return sha
+        except (KeyError, TypeError, ValueError):
+            pass
+        raise GitHubError("GitHub returned an invalid main SHA")
+
+    def main_advance_is_disjoint(self, old_sha: str | None, new_sha: str, manifest: Manifest) -> bool:
+        """Accept verified unrelated manifest changes and regular README updates."""
+        if not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in (old_sha, new_sha)):
+            return False
+        if old_sha == new_sha:
+            return True
+        own_path = f"papers/{manifest.slug}/manifest.json"
+        try:
+            commits, changes = self._manifest_compare(old_sha, new_sha)
+            if own_path in changes:
+                return False
+            checked_blobs = {}
+            parent = old_sha
+            for commit in commits:
+                # A range diff can hide changes that were reverted before its final commit.
+                files = changes if len(commits) == 1 else self._manifest_compare(parent, commit)[1]
+                if own_path in files:
+                    return False
+                for path, sha in files.items():
+                    self.verify_blob(commit, path, sha)
+                    if path != "README.md" and identity_matches(self._read_manifest_blob(path, sha), manifest):
+                        return False
+                checked_blobs.update(files)
+                parent = commit
+            return all(checked_blobs.get(path) == sha for path, sha in changes.items())
+        except GitHubError:
+            raise
+        except (AttributeError, KeyError, TypeError, ValueError):
+            return False
+
+    def _manifest_compare(self, old_sha: str, new_sha: str) -> tuple[list[str], dict[str, str]]:
+        response = self.request("GET", f"/compare/{old_sha}...{new_sha}", params={"per_page": COMPARE_COMMIT_LIMIT})
+        comparison = parse_json(response.content)
+        commits, files = comparison["commits"], comparison["files"]
+        if (
+            "next" in response.links or comparison.get("truncated") or comparison["status"] != "ahead"
+            or comparison["base_commit"]["sha"] != old_sha or comparison["merge_base_commit"]["sha"] != old_sha
+            or comparison["behind_by"] != 0 or not isinstance(commits, list)
+            or not 1 <= len(commits) <= COMPARE_COMMIT_LIMIT
+            or len(commits) != comparison["ahead_by"] or len(commits) != comparison["total_commits"]
+            or not isinstance(files, list) or len(files) >= COMPARE_FILE_LIMIT
+            or (len(commits) == 1 and not files)
+        ):
+            raise WireError("GitHub comparison is incomplete or does not show a main advance")
+        shas = []
+        for commit in commits:
+            sha = commit["sha"]
+            if not SHA.fullmatch(sha) or [parent["sha"] for parent in commit["parents"]] != [old_sha]:
+                raise WireError("GitHub comparison does not show a linear advance")
+            shas.append(sha)
+            old_sha = sha
+        if shas[-1] != new_sha:
+            raise WireError("GitHub comparison disagrees with the requested main SHA")
+        blobs = {}
+        for entry in files:
+            path, sha, status = entry["filename"], entry["sha"], entry["status"]
+            allowed = status == "modified" if path == "README.md" else (
+                MANIFEST_PATH.fullmatch(path) and status in {"added", "modified"}
+            )
+            if (
+                not allowed or "previous_filename" in entry or not SHA.fullmatch(sha) or path in blobs
+            ):
+                raise WireError("Main changed outside of manifest and README updates")
+            blobs[path] = sha
+        return shas, blobs
 
     def submission(self, pull: Pull, *, require_regular: bool = False) -> Submission:
         changed = self.request("GET", f"/pulls/{pull.number}/files", params={"per_page": 2})
@@ -169,6 +244,9 @@ class GitHub:
             raise WireError("The change must add or modify papers/<slug>/manifest.json")
         if require_regular:
             self.verify_blob(pull.head, path, sha)
+        return Submission(path, self._read_manifest_blob(path, sha))
+
+    def _read_manifest_blob(self, path: str, sha: str) -> Manifest:
         blob = self.request("GET", f"/git/blobs/{sha}").json()
         if blob["encoding"] != "base64" or blob["size"] > MAX_MANIFEST_BYTES:
             raise WireError("Manifest is too large or unreadable")
@@ -181,7 +259,7 @@ class GitHub:
         manifest = Manifest.read(raw)
         if path != f"papers/{manifest.slug}/manifest.json":
             raise WireError("Manifest directory disagrees with its slug")
-        return Submission(path, manifest)
+        return manifest
 
     def verify_blob(self, commit: str, path: str, sha: str) -> None:
         tree = self.request("GET", f"/git/commits/{commit}").json()["tree"]["sha"]
@@ -193,10 +271,10 @@ class GitHub:
             entry = next((item for item in snapshot["tree"] if item["path"] == part), None)
             last = index == len(parts) - 1
             if entry is None or entry["mode"] not in ({"100644", "100755"} if last else {"040000"}):
-                raise WireError("Manifest must be a regular Git file at the PR head")
+                raise WireError("Changed path must be a regular Git file at the pinned commit")
             tree = entry["sha"]
         if tree != sha:
-            raise Superseded("The PR diff disagrees with the pinned Git tree")
+            raise Superseded("The diff disagrees with the pinned Git tree")
 
     def open_submissions(self, exclude: int = 0) -> Iterator[tuple[Pull, Manifest]]:
         for pull in self.open_pulls():

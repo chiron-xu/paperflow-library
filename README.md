@@ -16,6 +16,7 @@
 
   <p>
     <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/免登录在线读-paperflow.nowlab.app-B35442?style=flat-square&labelColor=23201D" alt="在线阅读" /></a>
+    <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpaperflow-cdn.nowlab.app%2Fpublished%2Fcatalog.json&amp;query=%24.papers.length&amp;label=已收录&amp;suffix=%E7%AF%87&amp;color=B35442&amp;labelColor=23201D&amp;style=flat-square" alt="已收录论文数" /></a>
     <a href="https://github.com/chiron-xu/paperflow-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/chiron-xu/paperflow-library/ci.yml?branch=main&style=flat-square&label=CI&labelColor=23201D" alt="CI 状态" /></a>
     <a href="https://github.com/chiron-xu/paperflow-library/issues/new?template=paper_request.yml"><img src="https://img.shields.io/badge/点单论文-提_Issue-4A453F?style=flat-square&labelColor=23201D" alt="点单论文" /></a>
     <a href="https://github.com/chiron-xu/paperflow"><img src="https://img.shields.io/badge/阅读器主仓-chiron--xu%2Fpaperflow-5C5751?style=flat-square&labelColor=23201D" alt="主仓" /></a>
@@ -45,13 +46,17 @@
 
 ## 已收录论文（点开即读）
 
-| 论文 | 年份 | arXiv | 入口 |
-| :--- | :---: | :---: | :--- |
-| **DeepSeek-V4**：百万上下文混合注意力与 mHC | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
-| **DeepSeek-V3.2**：开源大模型新基线 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
-| **DeepSeek-R1**：强化学习激发推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
-| **DeepSeek-V3 技术报告** | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
-| **DeepSeekMoE**：极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
+<!-- PAPERFLOW_CATALOG_START -->
+
+| 论文 | 年份 | arXiv / DOI | 贡献者 | 入口 |
+| :--- | :---: | :---: | :--- | :--- |
+| DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
+| DeepSeek-V3.2：拓展开源大语言模型的前沿 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
+| DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
+| DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
+| DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
+
+<!-- PAPERFLOW_CATALOG_END -->
 
 <br />
 
