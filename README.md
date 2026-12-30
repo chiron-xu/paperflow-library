@@ -52,6 +52,7 @@
 | :--- | :---: | :---: | :--- | :--- |
 | DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
 | DeepSeek-V3.2：拓展开源大语言模型的前沿 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
+| Qwen3 技术报告 | 2025 | [`2505.09388`](https://arxiv.org/abs/2505.09388) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2505.09388) |
 | DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
