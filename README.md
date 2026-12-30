@@ -15,11 +15,9 @@
   </p>
 
   <p>
-    <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/免登录在线读-paperflow.nowlab.app-B35442?style=flat-square&labelColor=23201D" alt="在线阅读" /></a>
-    <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpaperflow-cdn.nowlab.app%2Fpublished%2Fcatalog.json&amp;query=%24.papers.length&amp;label=已收录&amp;suffix=%E7%AF%87&amp;color=B35442&amp;labelColor=23201D&amp;style=flat-square" alt="已收录论文数" /></a>
-    <a href="https://github.com/chiron-xu/paperflow-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/chiron-xu/paperflow-library/ci.yml?branch=main&style=flat-square&label=CI&labelColor=23201D" alt="CI 状态" /></a>
-    <a href="https://github.com/chiron-xu/paperflow-library/issues/new?template=paper_request.yml"><img src="https://img.shields.io/badge/点单论文-提_Issue-4A453F?style=flat-square&labelColor=23201D" alt="点单论文" /></a>
-    <a href="https://github.com/chiron-xu/paperflow"><img src="https://img.shields.io/badge/阅读器主仓-chiron--xu%2Fpaperflow-5C5751?style=flat-square&labelColor=23201D" alt="主仓" /></a>
+    <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E9%98%85%E8%AF%BB-paperflow.nowlab.app-B35442?style=flat-square&amp;labelColor=23201D" alt="在线阅读" /></a>
+    <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpaperflow-cdn.nowlab.app%2Fpublished%2Fcatalog.json&amp;query=%24.papers.length&amp;label=%E5%B7%B2%E6%94%B6%E5%BD%95&amp;suffix=%20%E7%AF%87&amp;color=4A453F&amp;labelColor=23201D&amp;style=flat-square" alt="已收录论文数" /></a>
+    <a href="https://github.com/chiron-xu/paperflow-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/chiron-xu/paperflow-library/ci.yml?branch=main&amp;style=flat-square&amp;label=CI&amp;labelColor=23201D" alt="CI 状态" /></a>
   </p>
 
   <p>

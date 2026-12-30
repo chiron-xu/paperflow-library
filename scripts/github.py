@@ -167,6 +167,31 @@ class GitHub:
             pass
         raise GitHubError("GitHub returned an invalid main SHA")
 
+    def papers_tree_sha(self, commit: str) -> str | None:
+        try:
+            tree = self.request("GET", f"/git/commits/{commit}").json()["tree"]["sha"]
+            if not isinstance(tree, str) or not SHA.fullmatch(tree):
+                raise GitHubError("GitHub returned an invalid commit tree SHA")
+            snapshot = self.request("GET", f"/git/trees/{tree}").json()
+            if not isinstance(snapshot, dict) or not isinstance(snapshot.get("tree"), list):
+                raise GitHubError("GitHub returned an invalid Git tree")
+            if snapshot.get("truncated"):
+                raise GitHubError("GitHub returned an incomplete Git tree")
+            entry = next(
+                (item for item in snapshot["tree"] if isinstance(item, dict) and item.get("path") == "papers"),
+                None,
+            )
+            if entry is None:
+                return None
+            sha = entry.get("sha")
+            if entry.get("mode") != "040000" or not isinstance(sha, str) or not SHA.fullmatch(sha):
+                raise GitHubError("GitHub returned an invalid papers tree entry")
+            return sha
+        except GitHubError:
+            raise
+        except (AttributeError, KeyError, TypeError, ValueError):
+            raise GitHubError("GitHub returned an invalid papers tree payload") from None
+
     def main_advance_is_disjoint(self, old_sha: str | None, new_sha: str, manifest: Manifest) -> bool:
         """Accept verified unrelated manifest changes and regular README updates."""
         if not all(isinstance(sha, str) and SHA.fullmatch(sha) for sha in (old_sha, new_sha)):

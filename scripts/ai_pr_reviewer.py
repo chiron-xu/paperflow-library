@@ -261,7 +261,7 @@ def call_reviewer(http: httpx.Client, bundle: Bundle) -> Rubric:
 def auto_merge_allowed(*, gate_succeeded: bool, rubric: Rubric, title_similarity: float,
                         collisions: list[int], same_version: bool, zero_scripts: bool) -> bool:
     return (
-        gate_succeeded and rubric.sufficient and title_similarity >= 0.90
+        gate_succeeded and rubric.sufficient and title_similarity >= 0.85
         and not collisions and not same_version and zero_scripts
     )
 

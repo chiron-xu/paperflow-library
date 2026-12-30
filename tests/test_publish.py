@@ -1,9 +1,11 @@
 import json
+import sys
 from types import SimpleNamespace
 
 import httpx
 import pytest
 
+from scripts import publish as publish_mod
 from scripts.publish import CATALOG_KEY, publish
 from scripts.s3_client import S3Error
 from tests.conftest import PNG
@@ -110,4 +112,53 @@ def test_partial_publish_keeps_staging_until_catalog_write(make_submission):
     assert (PUBLIC, CATALOG_KEY) not in store.data
     assert (STAGING, f"staging/{manifest.staging_id}/bundle.json") in store.data
     assert publish(store, [manifest], gate_for=gate_for, assert_main=lambda: None)[1] == 0
+    assert (PUBLIC, CATALOG_KEY) in store.data
+
+
+def test_superseded_mid_publish_defers_cleanly_in_actions_and_fails_locally(tmp_path, monkeypatch, make_submission):
+    manifest, root = make_submission()
+    manifest_path = tmp_path / "papers" / manifest.slug / "manifest.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps(manifest.model_dump()), encoding="utf-8")
+    store = Store()
+    populate(store, manifest, root)
+
+    calls = iter(["a" * 40, "b" * 40, "b" * 40])
+    out_file = tmp_path / "github_output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(sys, "argv", ["publish", "--repo-root", str(tmp_path)])
+    monkeypatch.setattr(publish_mod, "checkout_sha", lambda _: "a" * 40)
+    monkeypatch.setattr(publish_mod, "merged_gate", lambda gh, repo_root, m: gate_for(m))
+    monkeypatch.setattr(publish_mod.GitHub, "from_env", classmethod(lambda cls, http: SimpleNamespace(
+        main_head=lambda: next(calls),
+        papers_tree_sha=lambda sha: "1" * 40 if sha == "a" * 40 else "2" * 40,
+    )))
+    monkeypatch.setattr(publish_mod.S3Client, "from_env", classmethod(lambda cls, http, prefix: store))
+
+    assert publish_mod.main() == 0
+    assert "published=false\n" in out_file.read_text(encoding="utf-8")
+    assert (PUBLIC, CATALOG_KEY) not in store.data
+    assert (STAGING, f"staging/{manifest.staging_id}/bundle.json") in store.data
+
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    assert publish_mod.main() == 1
+
+
+def test_non_papers_main_advance_still_publishes(tmp_path, monkeypatch):
+    out_file = tmp_path / "github_output.txt"
+    (tmp_path / "papers").mkdir()
+    store = Store()
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out_file))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(sys, "argv", ["publish", "--repo-root", str(tmp_path)])
+    monkeypatch.setattr(publish_mod, "checkout_sha", lambda _: "a" * 40)
+    monkeypatch.setattr(publish_mod.GitHub, "from_env", classmethod(lambda cls, http: SimpleNamespace(
+        main_head=lambda: "b" * 40,
+        papers_tree_sha=lambda sha: "1" * 40,
+    )))
+    monkeypatch.setattr(publish_mod.S3Client, "from_env", classmethod(lambda cls, http, prefix: store))
+
+    assert publish_mod.main() == 0
+    assert "published=true\n" in out_file.read_text(encoding="utf-8")
     assert (PUBLIC, CATALOG_KEY) in store.data

@@ -7,7 +7,7 @@ name: Publish paper catalog
   workflow_dispatch:
 
 concurrency:
-  group: publish-main
+  group: ${{ github.ref == 'refs/heads/main' && 'publish-main' || format('publish-ignored-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:
@@ -31,7 +31,8 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked --no-dev --python 3.12
-      - run: uv run --no-sync python -m scripts.publish
+      - id: publish
+        run: uv run --no-sync python -m scripts.publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
@@ -43,6 +44,7 @@ jobs:
           PUBLISH_S3_SESSION_TOKEN: ${{ secrets.PUBLISH_S3_SESSION_TOKEN }}
       - name: Generate README catalog
         id: readme
+        if: steps.publish.outputs.published == 'true'
         run: |
           uv run --no-sync python -m scripts.readme_sync
           if ! git diff --quiet -- README.md; then
@@ -70,15 +72,22 @@ jobs:
 
           git restore -- README.md
           git pull --rebase origin main
-          uv run --no-sync python -m scripts.readme_sync
           if ! git diff --quiet "$published_head" HEAD -- papers/; then
             echo 'Paper manifests advanced. The next publish run will sync README.'
             exit 0
           fi
+          uv run --no-sync python -m scripts.readme_sync
           if git diff --quiet -- README.md; then
             exit 0
           fi
           git -c user.name='paperflow-submissions[bot]' \
               -c user.email='paperflow-submissions[bot]@users.noreply.github.com' \
               commit -m 'docs(readme): sync published paper catalog' -- README.md
-          git push origin HEAD:refs/heads/main
+          if ! git push origin HEAD:refs/heads/main; then
+            git fetch origin main
+            if ! git diff --quiet "$published_head" origin/main -- papers/; then
+              echo 'Paper manifests advanced before README push. The next publish run will sync README.'
+              exit 0
+            fi
+            exit 1
+          fi

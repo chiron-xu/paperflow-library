@@ -71,7 +71,7 @@ def test_crossref_only_and_author_initials(make_submission, respx_mock):
         assert verify_identity(http, manifest).author_similarity == 1
 
 
-def test_large_team_consortium_byline_accepted_on_exact_title(make_submission, respx_mock):
+def test_author_mismatch_does_not_block_verified_title(make_submission, respx_mock):
     manifest, _ = make_submission()
     manifest = manifest.model_copy(update={"authors": ["Qwen Team"]})
     many_authors = [f"Researcher {i}" for i in range(1, 25)]
@@ -79,13 +79,13 @@ def test_large_team_consortium_byline_accepted_on_exact_title(make_submission, r
     with httpx.Client() as http:
         result = verify_identity(http, manifest)
     assert result.title_similarity == 1
-    assert result.author_similarity == 1
+    assert result.author_similarity < 0.85
 
 
-def test_consortium_byline_still_rejected_on_mismatched_title(make_submission, respx_mock):
+def test_mismatched_title_still_rejected(make_submission, respx_mock):
     manifest, _ = make_submission()
     manifest = manifest.model_copy(update={"authors": ["Qwen Team"]})
     many_authors = [f"Researcher {i}" for i in range(1, 25)]
     respx_mock.get(ARXIV).respond(200, text=atom("Completely Different Title", version=2, authors=many_authors))
-    with httpx.Client() as http, pytest.raises(WireError, match="similarity"):
+    with httpx.Client() as http, pytest.raises(WireError, match="title similarity"):
         verify_identity(http, manifest)

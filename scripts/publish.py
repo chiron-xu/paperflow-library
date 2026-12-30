@@ -30,7 +30,7 @@ from scripts.common import (
     load_manifests,
     wire_json,
 )
-from scripts.github import GitHub, collision_comment, merged_gate
+from scripts.github import GitHub, Superseded, collision_comment, merged_gate
 from scripts.pr_gate import REPO_ROOT, checkout_sha
 from scripts.s3_client import S3Client, S3Error
 
@@ -121,6 +121,12 @@ def publish(
     return catalog, copied
 
 
+def _set_output(name: str, value: str) -> None:
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with Path(output).open("a", encoding="utf-8") as file:
+            file.write(f"{name}={value}\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
@@ -132,9 +138,14 @@ def main() -> int:
             storage = S3Client.from_env(http, "PUBLISH_S3")
             head = checkout_sha(args.repo_root)
 
+            @cache
+            def head_papers_tree() -> str | None:
+                return github.papers_tree_sha(head)
+
             def assert_main() -> None:
-                if github.main_head() != head:
-                    raise WireError("Main advanced; rerun from the latest main checkout")
+                current = github.main_head()
+                if current != head and github.papers_tree_sha(current) != head_papers_tree():
+                    raise Superseded("Main papers/ advanced; deferring to newer queued publish run")
 
             @cache
             def get_gate(slug: str) -> dict:
@@ -156,8 +167,16 @@ def main() -> int:
                                 collision_comment(github, pull.number, number,
                                                   "A revision for this paper was published from")
                             break
+            _set_output("published", "true")
             print(f"Published catalog with {len(catalog.papers)} papers and {count} newly copied objects")
             return 0
+    except Superseded as exc:
+        if os.getenv("GITHUB_ACTIONS") == "true":
+            _set_output("published", "false")
+            print(f"Publish deferred: {exc}")
+            return 0
+        print(f"Publish failed: {exc}", file=sys.stderr)
+        return 1
     except (WireError, OSError) as exc:
         print(f"Publish failed: {exc}", file=sys.stderr)
         return 1

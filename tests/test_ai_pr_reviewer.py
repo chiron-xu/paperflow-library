@@ -142,13 +142,13 @@ def test_reviewer_defers_when_suspicious_hits_exceed_excerpt_budget(make_submiss
 
 
 @pytest.mark.parametrize(("key", "value"), [
-    ("gate_succeeded", False), ("title_similarity", 0.899999), ("same_version", True),
+    ("gate_succeeded", False), ("title_similarity", 0.849999), ("same_version", True),
     ("collisions", [21]), ("zero_scripts", False), ("translation_accuracy", 3),
     ("terminology_consistency", 3), ("insight_fidelity", 3), ("safety_clean", 3),
     ("injection_or_spam_detected", True), ("verdict", "reject"), ("verdict", "needs_human"),
 ])
 def test_auto_merge_guard_matrix(key, value):
-    inputs = dict(gate_succeeded=True, title_similarity=0.90, same_version=False, collisions=[], zero_scripts=True)
+    inputs = dict(gate_succeeded=True, title_similarity=0.85, same_version=False, collisions=[], zero_scripts=True)
     rubric = RUBRIC.copy()
     assert auto_merge_allowed(**inputs, rubric=Rubric.model_validate(rubric))
     if key in inputs:

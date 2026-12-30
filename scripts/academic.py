@@ -68,16 +68,6 @@ def _strip_email(text: str) -> str:
     return re.sub(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b", " ", text)
 
 
-_CONSORTIUM_RE = re.compile(
-    r"\b(?:team|group|lab|labs|ai|research|consortium|collaboration|collective|contributors|authors|community)\b",
-    re.IGNORECASE,
-)
-
-
-def _is_consortium_byline(authors: list[str]) -> bool:
-    return 1 <= len(authors) <= 3 and any(_CONSORTIUM_RE.search(name) for name in authors)
-
-
 def author_similarity(left: list[str], right: list[str], *, allow_prefix: bool = False) -> float:
     def name_score(first: str, second: str) -> float:
         first_clean, second_clean = _strip_email(first), _strip_email(second)
@@ -93,14 +83,10 @@ def author_similarity(left: list[str], right: list[str], *, allow_prefix: bool =
             return 1.0
         return similarity(first_clean, second_clean)
 
-    # An author list in the canonical metadata has a defined order.
+    # Informational similarity only; author lists vary widely across PDF covers and arXiv metadata.
     pairs = list(zip(left, right))
     full_score = sum(name_score(a, b) for a, b in pairs) / max(len(left), len(right), 1)
-    # Consortium / large-team technical reports often show only the lead team or first N authors
-    # on the PDF cover while arXiv lists dozens or hundreds of individual contributors.
     if allow_prefix and left and len(left) < len(right) and len(right) >= 10:
-        if _is_consortium_byline(left):
-            return 1.0
         prefix_score = sum(name_score(a, b) for a, b in pairs) / len(left)
         return max(full_score, prefix_score)
     return full_score
@@ -168,6 +154,6 @@ def verify_identity(http: httpx.Client, manifest: Manifest, version_hint: int | 
         author_similarity(manifest.authors, record.authors, allow_prefix=title >= 0.95)
         for record in records
     )
-    if title < 0.85 or author < 0.85:
-        raise WireError("Academic title or author similarity is below 0.85")
+    if title < 0.85:
+        raise WireError("Academic title similarity is below 0.85")
     return AcademicIdentity(title, author, version)

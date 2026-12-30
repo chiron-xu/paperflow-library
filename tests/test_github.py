@@ -208,3 +208,34 @@ def test_idempotent_comment_ignores_spoofed_user_marker(respx_mock):
     with httpx.Client() as http:
         GitHub(http, "paperflow/library", "fixture").comment(5, "<!-- marker -->", body)
     assert patch.called
+
+
+def test_papers_tree_sha_returns_directory_sha_or_none(respx_mock):
+    root, papers = "c" * 40, "d" * 40
+    respx_mock.get(f"{BASE}/git/commits/{HEAD}").respond(json={"tree": {"sha": root}})
+    respx_mock.get(f"{BASE}/git/trees/{root}").respond(json={
+        "truncated": False,
+        "tree": [{"path": "README.md", "mode": "100644", "sha": BLOB}, {"path": "papers", "mode": "040000", "sha": papers}],
+    })
+    respx_mock.get(f"{BASE}/git/commits/{ADVANCED_MAIN}").respond(json={"tree": {"sha": "e" * 40}})
+    respx_mock.get(f"{BASE}/git/trees/{'e' * 40}").respond(json={"truncated": False, "tree": []})
+    with httpx.Client() as http:
+        gh = GitHub(http, "paperflow/library", "fixture")
+        assert gh.papers_tree_sha(HEAD) == papers
+        assert gh.papers_tree_sha(ADVANCED_MAIN) is None
+
+
+@pytest.mark.parametrize("commit_body,tree_body", [
+    ({"tree": {"sha": "bad"}}, None),
+    ({"tree": {"sha": "c" * 40}}, {"truncated": True, "tree": []}),
+    ({"tree": {"sha": "c" * 40}}, {"truncated": False, "tree": [{"path": "papers", "mode": "100644", "sha": BLOB}]}),
+    ({"tree": {"sha": "c" * 40}}, {"truncated": False, "tree": [{"path": "papers", "mode": "040000", "sha": 123}]}),
+    ({"unexpected": True}, None),
+])
+def test_papers_tree_sha_rejects_malformed_or_truncated_payloads(respx_mock, commit_body, tree_body):
+    respx_mock.get(f"{BASE}/git/commits/{HEAD}").respond(json=commit_body)
+    if tree_body is not None:
+        respx_mock.get(f"{BASE}/git/trees/{'c' * 40}").respond(json=tree_body)
+    with httpx.Client() as http:
+        with pytest.raises(GitHubError):
+            GitHub(http, "paperflow/library", "fixture").papers_tree_sha(HEAD)

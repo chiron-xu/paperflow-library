@@ -11,7 +11,7 @@ name: Retire old public revisions
         default: true
 
 concurrency:
-  group: publish-main
+  group: ${{ github.ref == 'refs/heads/main' && 'weekly-gc' || format('weekly-gc-ignored-{0}', github.run_id) }}
   cancel-in-progress: false
 
 permissions:
