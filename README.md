@@ -11,21 +11,21 @@
   <h3>一篇好论文，没必要让全网各花一遍 Token 重翻。</h3>
 
   <p>
-    <a href="https://paperflow.nowlab.app">paperflow.nowlab.app</a> 的公开双语论文索引库 — 完整公式、原图与双语对照 PDF，合并即上线。
+    公开双语论文书库，完整保留公式、原图与双语对照 PDF，打开即读。
   </p>
 
   <p>
     <a href="https://paperflow.nowlab.app"><img src="https://img.shields.io/badge/免登录在线读-paperflow.nowlab.app-B35442?style=flat-square&labelColor=23201D" alt="在线阅读" /></a>
-    <a href="https://github.com/chiron-xu/paperflow-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/chiron-xu/paperflow-library/ci.yml?branch=main&style=flat-square&label=Tooling_CI&labelColor=23201D" alt="Tooling CI" /></a>
+    <a href="https://github.com/chiron-xu/paperflow-library/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/chiron-xu/paperflow-library/ci.yml?branch=main&style=flat-square&label=CI&labelColor=23201D" alt="CI 状态" /></a>
     <a href="https://github.com/chiron-xu/paperflow-library/issues/new?template=paper_request.yml"><img src="https://img.shields.io/badge/点单论文-提_Issue-4A453F?style=flat-square&labelColor=23201D" alt="点单论文" /></a>
-    <a href="https://github.com/chiron-xu/paperflow"><img src="https://img.shields.io/badge/阅读器主仓-chiron-xu%2Fpaperflow-5C5751?style=flat-square&labelColor=23201D" alt="主仓" /></a>
+    <a href="https://github.com/chiron-xu/paperflow"><img src="https://img.shields.io/badge/阅读器主仓-chiron--xu%2Fpaperflow-5C5751?style=flat-square&labelColor=23201D" alt="主仓" /></a>
   </p>
 
   <p>
     <strong><a href="https://paperflow.nowlab.app">打开在线书库 ↗</a></strong> &nbsp;·&nbsp;
     <a href="https://github.com/chiron-xu/paperflow-library/issues/new?template=paper_request.yml">论文点单</a> &nbsp;·&nbsp;
-    <a href="#怎么一起共建">一键投稿</a> &nbsp;·&nbsp;
-    <a href="./docs/self-hosting.md">自建私有源</a>
+    <a href="#怎么一起共建">一起共建</a> &nbsp;·&nbsp;
+    <a href="https://github.com/chiron-xu/paperflow">PaperFlow 主仓</a>
   </p>
 
   <br />
@@ -38,7 +38,7 @@
     </picture>
   </a>
 
-  <sub>每条合并进 <code>main</code> 的清单都会自动同步到 Cloudflare R2，几秒后就能在 <a href="https://paperflow.nowlab.app">paperflow.nowlab.app</a> 直接读。</sub>
+  <sub>点上图直接打开在线书库，免登录免费读。</sub>
 </div>
 
 <br />
@@ -57,12 +57,10 @@
 
 ## 怎么一起共建
 
-Git 里只存轻量的 `papers/<canonical_key>/manifest.json`（含 SHA-256 哈希），重型双语包、插图和双语 PDF 都在 Cloudflare R2 上，克隆仓库永远轻快。
-
-- **自己翻好了想分享**：在 [本地 PaperFlow](https://github.com/chiron-xu/paperflow) 解析完公开 arXiv / DOI 论文，点一下 **分享至社区** 即可自动上传并提 PR，不用手写任何 JSON。
+- **把翻好的论文分享出来**：在 [PaperFlow 本地版](https://github.com/chiron-xu/paperflow) 解析完公开论文后，点一下 **分享至社区** 即可提交收录。
 - **想看哪篇懒得自己翻**：去提一个 [论文点单 Issue](https://github.com/chiron-xu/paperflow-library/issues/new?template=paper_request.yml) 扔个 arXiv 链接就行。
 
-PR 提交后会自动跑两道关：**硬门禁**（核对 arXiv 元数据、SHA-256 哈希、脱敏防私密内容泄露，并生成限时在线预览链接）+ **Workers AI 质检**（查译文、公式与结构完整度），合并即自动发版上线。
+投稿通过自动脱敏与质量审核后即上线公开站，并署名你的 GitHub 账号。
 
 <br />
 
@@ -70,7 +68,6 @@ PR 提交后会自动跑两道关：**硬门禁**（核对 arXiv 元数据、SHA
 
 <div align="center">
   <a href="https://github.com/chiron-xu/paperflow">PaperFlow 主仓</a> &nbsp;·&nbsp;
-  <a href="./docs/self-hosting.md">私有源部署</a> &nbsp;·&nbsp;
   <a href="./.github/CONTRIBUTING.md">贡献指南</a> &nbsp;·&nbsp;
   <a href="./.github/SECURITY.md">安全与隐私</a> &nbsp;·&nbsp;
   <a href="./LICENSE">协议</a>
