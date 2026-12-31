@@ -53,6 +53,7 @@
 | Kimi K2.5：视觉 Agent 智能 | 2026 | [`2602.02276`](https://arxiv.org/abs/2602.02276) | 匿名 | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2602.02276) |
 | DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
 | Qwen3.8-Next 架构设计：评测、效率与训练稳定性 | 2026 | [`2608.30320`](https://arxiv.org/abs/2608.30320) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2608.30320) |
+| Kimi K2：开放的智能体智能 | 2025 | [`2507.20534`](https://arxiv.org/abs/2507.20534) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2507.20534) |
 | DeepSeek-V3.2：拓展开源大语言模型的前沿 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
 | Olmo 3 | 2025 | [`2512.13961`](https://arxiv.org/abs/2512.13961) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.13961) |
 | Qwen-Image 技术报告 | 2025 | [`2508.02324`](https://arxiv.org/abs/2508.02324) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2508.02324) |
