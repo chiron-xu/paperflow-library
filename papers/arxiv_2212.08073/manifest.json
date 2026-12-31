@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2212.08073",
+  "slug": "arxiv_2212.08073",
+  "revision": "ac9635c1ae67",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:22:40+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "Constitutional AI: Harmlessness from AI Feedback",
+  "title_zh": "Constitutional AI：通过 AI 反馈实现无害性",
+  "authors": [
+    "Yuntao Bai",
+    "Saurav Kadavath",
+    "Sandipan Kundu",
+    "Amanda Askell",
+    "Jackson Kernion",
+    "Andy Jones",
+    "Anna Chen",
+    "Anna Goldie",
+    "Azalia Mirhoseini",
+    "Cameron McKinnon",
+    "Carol Chen",
+    "Catherine Olsson",
+    "Christopher Olah",
+    "Danny Hernandez",
+    "Dawn Drain",
+    "Deep Ganguli",
+    "Dustin Li",
+    "Eli Tran-Johnson",
+    "Ethan Perez",
+    "Jamie Kerr",
+    "Jared Mueller",
+    "Jeffrey Ladish",
+    "Joshua Landau",
+    "Kamal Ndousse",
+    "Kamile Lukosuite",
+    "Liane Lovitt",
+    "Michael Sellitto",
+    "Nelson Elhage",
+    "Nicholas Schiefer",
+    "Noemi Mercado",
+    "Nova DasSarma",
+    "Robert Lasenby",
+    "Robin Larson",
+    "Sam Ringer",
+    "Scott Johnston",
+    "Shauna Kravec",
+    "Sheer El Showk",
+    "Stanislav Fort",
+    "Tamera Lanham",
+    "Timothy Telleen-Lawton",
+    "Tom Conerly",
+    "Tom Henighan",
+    "Tristan Hume",
+    "Samuel R. Bowman",
+    "Zac Hatfield-Dodds",
+    "Ben Mann",
+    "Dario Amodei",
+    "Nicholas Joseph",
+    "Sam McCandlish",
+    "Tom Brown",
+    "Jared Kaplan"
+  ],
+  "year": 2022,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Anthropic",
+  "org_domain": "anthropic.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2212.08073",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "Constitutional AI",
+    "RLAIF",
+    "自我批评与修订",
+    "偏好建模",
+    "思维链评审",
+    "无害性对齐"
+  ],
+  "one_line_summary": "SL-CAI 先教助手如何回应敏感请求，RL-CAI 再用原则驱动的 AI 偏好优化；在偏好不回避回答的人工评测中，52B 模型改善了有用性与无害性的权衡。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 175,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1697865,
+      "sha256": "03712a997482ab4deef44d03c1c5e1cf6bf679609052575284656429377df79c",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1286247,
+      "sha256": "a596c20284dfa3bc3623601d59e7787b83b3bdebc9a934c1032e9b7b2ceec0b1",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1320,
+      "sha256": "62e76c2b32e656f9e22cd641be5637db9850c43c10099ad8fc30b13d353dcbb1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_12.webp",
+      "size": 44164,
+      "sha256": "869ad4976b40529f49ad6c5674fa1184256a18c20af5c52dfda1aa63e4c4fb7d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 36850,
+      "sha256": "12bbe9afc07b8d3e4ed88b39e8526fbbe7b3aa2c511b41c834581fb183e63a39",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_8.webp",
+      "size": 38700,
+      "sha256": "418570c6b9c3765b2e30de7d1fcd0665c191564d70b770d8fcd42e26933f3f3e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 99044,
+      "sha256": "3dcddaa013fa2b199fb1b65fbeed098a54004046ac126255b16c77083b917a61",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_10.webp",
+      "size": 46086,
+      "sha256": "d6f9d92acb4f4d7e61980fc4bc6d2334c4c05987e042385b605b9526e1695186",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_11.webp",
+      "size": 39132,
+      "sha256": "16f1ff1d205e929d5d40e3bba9e9c2ebd93d52e170427895ad761dd52f17cebc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 91122,
+      "sha256": "2efd61d1fa40fc604f041eea925cd2d8b315540888ce802e0a8a5d57248c8713",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 53518,
+      "sha256": "fb4550a0a1dda6fce024279b349fbfc181a3dc7bf3054e9f6e95f484c4f92091",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 63182,
+      "sha256": "e238da557c550039e216c659b36ca118fa888746df7895add09e78ccf65b2946",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 51144,
+      "sha256": "5cc3a3e269b9e31a2f236f8192c1c687a448a425b5048c98bce338cc530f037f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 58500,
+      "sha256": "430faf9839e1751180702d85199da3343d6738edb6f7ae000cbc4d1d72e6b6ef",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 30396,
+      "sha256": "a38670ade26f3814653872b42382065b516b9e70a4ec4d4fab7479a53fc6a89f",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/c0cc3263-6729-4ff7-bf94-98e60d1838c5"
+}
