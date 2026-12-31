@@ -61,6 +61,7 @@
 | DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
+| 思维链提示激发大语言模型的推理能力 | 2022 | [`2201.11903`](https://arxiv.org/abs/2201.11903) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903) |
 
 <!-- PAPERFLOW_CATALOG_END -->
 
