@@ -67,9 +67,9 @@
 | DeepSeekMath：突破开放语言模型的数学推理极限 | 2024 | [`2402.03300`](https://arxiv.org/abs/2402.03300) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2402.03300) |
 | DeepSeek-V2：性能强劲、训练成本低且推理高效的混合专家语言模型 | 2024 | [`2405.04434`](https://arxiv.org/abs/2405.04434) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2405.04434) |
 | 以最优方式扩展 LLM 的测试时算力，可能比扩大模型参数规模更有效 | 2024 | [`2408.03314`](https://arxiv.org/abs/2408.03314) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2408.03314) |
-| DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
+| Llama 3 模型家族 | 2024 | [`2407.21783`](https://arxiv.org/abs/2407.21783) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2407.21783) |
 
-当前共收录 **30** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+当前共收录 **31** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
