@@ -19,20 +19,23 @@ AUTHORS = ["Ava Green", "Bing Lin"]
 HEAD = "a" * 40
 ADVANCED_MAIN = "b" * 40
 GITHUB_BASE = "https://api.github.com/repos/paperflow/library"
-STAGING = "reader-one/12345678-1234-4321-8000-123456789abc"
+STAGING_UUID = "12345678-1234-4321-8000-123456789abc"
+STAGING = f"reader-one/{STAGING_UUID}"
+ANON_STAGING = f"_anon/{STAGING_UUID}"
 PNG = b"\x89PNG\r\n\x1a\n" + b"fixture" * 900
 PDF = b"%PDF-1.7\n" + b"fixture" * 900
 
 
 @pytest.fixture
 def make_submission(tmp_path):
-    def make(*, mutate=None, assets=None, key="arxiv:2501.12948", version="v2", doi=None, staging=STAGING):
+    def make(*, mutate=None, assets=None, key="arxiv:2501.12948", version="v2", doi=None,
+             github_login="Reader-One", staging=STAGING):
         slug = slug_for(key)
         arxiv = key[6:] if key.startswith("arxiv:") else None
         doi = key[4:] if key.startswith("doi:") else doi
         revision_version = version if arxiv else None
         contributor = {
-            "github_login": "Reader-One", "submitted_at": "2026-12-30T12:00:00Z",
+            "github_login": github_login, "submitted_at": "2026-12-30T12:00:00Z",
             "app_version": "1.0.0", "models_used": None,
         }
         card = {

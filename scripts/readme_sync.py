@@ -23,8 +23,10 @@ def catalog_row(manifest: Manifest) -> str:
     origin = "https://arxiv.org/abs/" if manifest.arxiv_id else "https://doi.org/"
     source = f"[`{identifier}`]({origin}{quote(identifier)})" if identifier else "—"
     year = manifest.year or "—"
+    login = manifest.contributor.github_login
+    contributor = f"@{login}" if login else "匿名"
     entry = f"[**打开精读 ↗**]({SITE}/?paper={manifest.slug})"
-    return f"| {title} | {year} | {source} | @{manifest.contributor.github_login} | {entry} |"
+    return f"| {title} | {year} | {source} | {contributor} | {entry} |"
 
 
 def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: int = 20) -> bool:

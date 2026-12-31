@@ -28,6 +28,8 @@ from scripts.common import (
 
 GATE_LABELS = ("gate:passed", "gate:failed")
 REVIEW_LABELS = ("ai-review:pass", "ai-review:needs-human", "ai-review:reject", "ai-review:done")
+REVIEW_MARKER = "<!-- paperflow-ai-review-v1 "
+REVIEW_SCORE_FIELDS = ("translation_accuracy", "terminology_consistency", "insight_fidelity", "safety_clean")
 GATE_MARKER = "paperflow-gate-v1"
 GATE_CHECK = "gate"
 ACTION_APP = "github-actions"
@@ -307,12 +309,12 @@ class GitHub:
                 continue
             try:
                 submission = self.submission(pull)
-                self.assert_open_head(pull)
+                current = self.assert_open_head(pull)
             except GitHubError:
                 raise
             except WireError:
                 continue
-            yield pull, submission.manifest
+            yield current, submission.manifest
 
     def collisions(self, pull: Pull, manifest: Manifest) -> list[int]:
         return sorted(
@@ -344,7 +346,8 @@ class GitHub:
 
     def _owns_comment(self, item: dict) -> bool:
         writer = os.getenv("GITHUB_COMMENT_LOGIN", "github-actions[bot]")
-        return item["user"]["login"].lower() == writer.lower()
+        login = (item.get("user") or {}).get("login")
+        return isinstance(login, str) and login.lower() == writer.lower()
 
     def start_gate(self, pull: Pull) -> int:
         return self.request("POST", "/check-runs", expected=(201,), json={
@@ -375,6 +378,10 @@ class GitHub:
         })
         return response.is_success and bool(response.json().get("merged"))
 
+    def close_pull(self, pull: Pull) -> bool:
+        response = self.request("PATCH", f"/pulls/{pull.number}", expected=(200, 422), json={"state": "closed"})
+        return response.status_code == 200 and response.json().get("state") == "closed"
+
 
 def collision_comment(github: GitHub, number: int, other: int, message: str) -> None:
     marker = f"<!-- paperflow-collision-v1 pr-{other} -->"
@@ -395,6 +402,30 @@ def gate_evidence(github: GitHub, pull: Pull, *, conclusion: str = "success") ->
             or record.get("head_sha") != pull.head or record.get("pr") != pull.number):
         return None
     return run["id"], record
+
+
+def review_evidence(github: GitHub, pull: Pull) -> dict | None:
+    for item in github.pages(f"/issues/{pull.number}/comments"):
+        header = (item.get("body") or "").partition("\n")[0].rstrip("\r")
+        if not header.startswith(REVIEW_MARKER) or not header.endswith(" -->") or not github._owns_comment(item):
+            continue
+        try:
+            record = parse_json(header[len(REVIEW_MARKER):-len(" -->")])
+        except WireError:
+            # Older review comments stored only the head SHA.
+            continue
+        if not isinstance(record, dict) or record.get("head_sha") != pull.head:
+            continue
+        scores = [record.get(field) for field in REVIEW_SCORE_FIELDS]
+        if any(type(score) is not int or not 1 <= score <= 5 for score in scores):
+            continue
+        verdict, sufficient, total = record.get("verdict"), record.get("sufficient"), record.get("total_score")
+        if (verdict not in ("pass", "needs_human", "reject") or type(sufficient) is not bool
+                or type(total) is not int or total != sum(scores)
+                or (sufficient and (verdict != "pass" or min(scores) < 4))):
+            continue
+        return record
+    return None
 
 
 def merged_gate(github: GitHub, root: Path, manifest: Manifest) -> dict:

@@ -14,6 +14,8 @@ import re
 import secrets
 import sys
 import time
+from contextlib import ExitStack
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
@@ -25,17 +27,32 @@ from scripts.common import (
     EXTRA_SECRET_RE,
     MAX_FILE_BYTES,
     SECRET_RE,
+    Manifest,
     NonEmpty,
     WireError,
     WireModel,
+    identity_matches,
     read_limited,
     required_env,
+    version_number,
     wire_json,
 )
-from scripts.github import REVIEW_LABELS, GitHub, Pull, Superseded, gate_evidence
+from scripts.github import (
+    REVIEW_LABELS,
+    REVIEW_MARKER,
+    REVIEW_SCORE_FIELDS,
+    GitHub,
+    GitHubError,
+    Pull,
+    Superseded,
+    gate_evidence,
+    review_evidence,
+)
 from scripts.pr_gate import StagingBundle, load_bundle
 
-REVIEW_MARKER = "<!-- paperflow-ai-review-v1 "
+TERMINAL_LABELS = {"gate:failed", "ai-review:done"}
+MERGE_LABELS = {"gate:passed", "ai-review:pass", "ai-review:done"}
+MERGE_BLOCKING_LABELS = {"gate:failed", "ai-review:needs-human", "ai-review:reject"}
 JSON_FENCE = re.compile(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```", re.IGNORECASE | re.DOTALL)
 THINK_PREFIX = re.compile(r"\A(?:<think>.*?</think>\s*)+", re.IGNORECASE | re.DOTALL)
 SUSPICIOUS_HINT = re.compile(
@@ -258,11 +275,11 @@ def call_reviewer(http: httpx.Client, bundle: Bundle) -> Rubric:
     return result
 
 
-def auto_merge_allowed(*, gate_succeeded: bool, rubric: Rubric, title_similarity: float,
-                        collisions: list[int], same_version: bool, zero_scripts: bool) -> bool:
+def auto_merge_allowed(gate: dict, review: dict) -> bool:
+    title = gate.get("title_similarity")
     return (
-        gate_succeeded and rubric.sufficient and title_similarity >= 0.85
-        and not collisions and not same_version and zero_scripts
+        review.get("sufficient") is True and type(title) in (int, float) and title >= 0.85
+        and gate.get("same_version") is False and gate.get("zero_scripts") is True
     )
 
 
@@ -276,19 +293,183 @@ def safe_review_text(value: str) -> str:
 
 
 def review_comment(pull: Pull, rubric: Rubric) -> str:
-    verdict = {"pass": "通过", "needs_human": "需要人工复核", "reject": "建议拒绝"}[rubric.verdict]
-    lines = [f"{REVIEW_MARKER}{pull.head} -->", "", f"### PaperFlow 语义审核 · {verdict}", "",
+    scores = {field: getattr(rubric, field) for field in REVIEW_SCORE_FIELDS}
+    evidence = dict(scores, head_sha=pull.head, verdict=rubric.verdict, sufficient=rubric.sufficient,
+                    total_score=sum(scores.values()))
+    verdict = {"pass": "通过", "needs_human": "需要人工复核", "reject": "未通过"}[rubric.verdict]
+    lines = [f"{REVIEW_MARKER}{wire_json(evidence).decode()} -->", "", f"### PaperFlow 语义审核 · {verdict}", "",
              f"译文 {rubric.translation_accuracy}/5 · 术语 {rubric.terminology_consistency}/5 · "
              f"解读 {rubric.insight_fidelity}/5 · 内容安全 {rubric.safety_clean}/5",
              "", safe_review_text(rubric.summary_zh)]
     if rubric.issues:
         lines += ["", *(f"- {safe_review_text(issue)}" for issue in rubric.issues)]
+    if rubric.verdict == "reject":
+        lines += ["", "本 PR 未通过语义审核，将自动关闭。感谢分享。"]
     return "\n".join(lines)
+
+
+def merge_enabled() -> bool:
+    return os.getenv("AUTO_MERGE_ENABLED", "false").lower() == "true"
+
+
+def mutation_client(github: GitHub) -> GitHub:
+    token = os.getenv("AUTO_MERGE_GITHUB_TOKEN")
+    return GitHub(github.http, github.repo, token) if token else github
+
+
+def open_collision_group(github: GitHub, pull: Pull, manifest: Manifest) -> list[tuple[Pull, Manifest]]:
+    remaining = {
+        peer.number: (peer, candidate) for peer, candidate in github.open_submissions()
+        if peer.state == "open" and peer.base == "main"
+    }
+    source = remaining.get(pull.number)
+    current = source[0] if source is not None else github.pull(pull.number)
+    if current.state == "open" and current.base == "main":
+        if current.head != pull.head:
+            raise Superseded("PR head changed during collision discovery")
+        remaining.setdefault(current.number, (current, manifest))
+
+    # Optional secondary identifiers can connect two PRs through a third PR.
+    group = []
+    identities = [manifest]
+    for identity in identities:
+        matches = [number for number, (_, candidate) in remaining.items() if identity_matches(identity, candidate)]
+        for number in matches:
+            peer, candidate = remaining.pop(number)
+            group.append((peer, candidate))
+            identities.append(candidate)
+    return sorted(group, key=lambda pair: pair[0].number)
+
+
+@dataclass(frozen=True)
+class MergeCandidate:
+    pull: Pull
+    manifest: Manifest
+    gate: tuple[int, dict]
+    review: dict
+    version: int
+
+    def rank(self) -> tuple[int, int, int, int, int, int]:
+        return (self.version, self.review["total_score"], self.review["translation_accuracy"],
+                self.review["terminology_consistency"], self.review["insight_fidelity"], -self.pull.number)
+
+
+def has_merge_labels(pull: Pull) -> bool:
+    return MERGE_LABELS <= pull.labels and not MERGE_BLOCKING_LABELS.intersection(pull.labels)
+
+
+def merge_candidate(github: GitHub, pull: Pull, manifest: Manifest, main_sha: str) -> MergeCandidate | None:
+    if pull.state != "open" or not has_merge_labels(pull):
+        return None
+    gate = gate_evidence(github, pull)
+    if gate is None or gate[1].get("revision") != manifest.revision:
+        return None
+    review = review_evidence(github, pull)
+    if review is None or not auto_merge_allowed(gate[1], review):
+        return None
+    try:
+        version = version_number(gate[1].get("arxiv_version")) or 0
+    except WireError:
+        return None
+    if not github.main_advance_is_disjoint(gate[1].get("main_sha"), main_sha, manifest):
+        print(f"PR #{pull.number} auto-merge requires a fresh Layer 1 gate")
+        return None
+    return MergeCandidate(pull, manifest, gate, review, version)
+
+
+def already_merged(github: GitHub, pull: Pull) -> bool:
+    current = github.pull(pull.number)
+    return current.merged and current.head == pull.head
+
+
+def close_collision_losers(
+    github: GitHub, merger: GitHub, group: list[tuple[Pull, Manifest]], winner: MergeCandidate,
+) -> None:
+    for pull, manifest in group:
+        if pull.number == winner.pull.number or not identity_matches(manifest, winner.manifest):
+            continue
+        try:
+            current = github.assert_open_head(pull)
+            if not TERMINAL_LABELS.intersection(current.labels):
+                continue
+            gate = gate_evidence(github, current)
+            resolved = gate[1].get("arxiv_version") if gate and gate[1].get("revision") == manifest.revision else None
+            try:
+                version = max(version_number(manifest.arxiv_version) or 0, version_number(resolved) or 0)
+            except WireError:
+                continue
+            # An unresolved arXiv version could be newer than the winner.
+            if version > winner.version or (version == 0 and manifest.arxiv_id is not None):
+                continue
+            marker = f"<!-- paperflow-collision-resolved-v1 pr-{winner.pull.number} -->"
+            score = winner.review["total_score"]
+            note = (f"同篇论文的 #{winner.pull.number} 已按版本和 AI 质检结果自动合入（总分 {score}/20）。"
+                    "本 PR 将自动关闭，感谢分享。")
+            github.comment(pull.number, marker, f"{marker}\n\n{note}")
+            fresh = github.assert_open_head(pull)
+            if fresh.labels == current.labels and not merger.close_pull(fresh):
+                print(f"PR #{pull.number} collision close was declined")
+        except Superseded:
+            continue
+
+
+def resolve_collisions(github: GitHub, merger: GitHub, pull: Pull, manifest: Manifest) -> None:
+    # GITHUB_TOKEN suppresses the push and PR-closed workflows in Actions.
+    if merger is github and os.getenv("GITHUB_ACTIONS") == "true":
+        raise WireError("Auto-merge in Actions requires AUTO_MERGE_GITHUB_TOKEN")
+    group = open_collision_group(github, pull, manifest)
+    if not group or any(not TERMINAL_LABELS.intersection(peer.labels) for peer, _ in group):
+        return
+    main_sha = github.main_head()
+    candidates = (merge_candidate(github, peer, candidate, main_sha) for peer, candidate in group)
+    winner = max((item for item in candidates if item is not None), key=MergeCandidate.rank, default=None)
+    if winner is None:
+        return
+
+    for attempt in range(2):
+        try:
+            current = github.assert_open_head(winner.pull)
+        except Superseded:
+            if already_merged(github, winner.pull):
+                break
+            return
+        if open_collision_group(github, pull, manifest) != group:
+            if already_merged(github, winner.pull):
+                break
+            return
+        if (not has_merge_labels(current) or gate_evidence(github, current) != winner.gate
+                or review_evidence(github, current) != winner.review):
+            return
+        main_sha = github.main_head()
+        if not github.main_advance_is_disjoint(winner.gate[1].get("main_sha"), main_sha, winner.manifest):
+            return
+        if github.main_head() != main_sha:
+            continue
+        if merger.squash_merge(current) or already_merged(github, current):
+            break
+        if attempt == 0:
+            time.sleep(2)
+    else:
+        print(f"PR #{winner.pull.number} squash merge deferred")
+        return
+
+    print(f"PR #{winner.pull.number} squash merge completed")
+    close_collision_losers(github, merger, group, winner)
+
+
+def close_rejected(github: GitHub, closer: GitHub, pull: Pull) -> None:
+    try:
+        current = github.assert_open_head(pull)
+    except Superseded:
+        return
+    if {"gate:passed", "ai-review:reject", "ai-review:done"} <= current.labels:
+        if not closer.close_pull(current):
+            print(f"PR #{pull.number} semantic rejection close was declined")
 
 
 def review_pr(http: httpx.Client, github: GitHub, number: int) -> bool:
     pull = github.pull(number)
-    if pull.state != "open" or pull.base != "main" or "gate:passed" not in pull.labels or "ai-review:done" in pull.labels:
+    if pull.state != "open" or pull.base != "main" or "gate:passed" not in pull.labels:
         return False
     gate = gate_evidence(github, pull)
     if gate is None:
@@ -297,50 +478,48 @@ def review_pr(http: httpx.Client, github: GitHub, number: int) -> bool:
     manifest = github.submission(pull, require_regular=True).manifest
     if record.get("revision") != manifest.revision:
         return False
-    bundle = load_bundle(StagingBundle.from_env(github.http, manifest), manifest)
-    rubric = call_reviewer(http, bundle)
-    current = github.assert_open_head(pull)
-    latest = gate_evidence(github, current)
-    if latest is None or latest[0] != check_id or "gate:passed" not in current.labels:
-        return False
-    merge_enabled = os.getenv("AUTO_MERGE_ENABLED", "false").lower() == "true"
-    merge_token = os.getenv("AUTO_MERGE_GITHUB_TOKEN")
-    if merge_enabled and not merge_token and os.getenv("GITHUB_ACTIONS") == "true":
-        raise WireError("Auto-merge in Actions requires AUTO_MERGE_GITHUB_TOKEN")
-    github.comment(number, REVIEW_MARKER, review_comment(pull, rubric))
-    label = "ai-review:" + rubric.verdict.replace("_", "-")
-    github.replace_labels(pull, REVIEW_LABELS, (label, "ai-review:done"))
-    title = record.get("title_similarity")
-    if merge_enabled and isinstance(title, (int, float)) and type(title) is not bool:
-        # A merge made by GITHUB_TOKEN would suppress the push and PR-closed workflows.
-        merger = GitHub(github.http, github.repo, merge_token) if merge_token else github
-        for attempt in range(2):
-            fresh = github.assert_open_head(pull)
-            latest = gate_evidence(github, fresh)
-            if not auto_merge_allowed(
-                gate_succeeded=latest is not None and latest[0] == check_id and "gate:passed" in fresh.labels,
-                rubric=rubric, title_similarity=title,
-                collisions=record.get("collisions") or github.collisions(pull, manifest),
-                same_version=record.get("same_version") is not False,
-                zero_scripts=record.get("zero_scripts") is True,
-            ):
-                break
-            main_sha = github.main_head()
-            if not github.main_advance_is_disjoint(record.get("main_sha"), main_sha, manifest):
-                print(f"PR #{number} auto-merge requires a fresh Layer 1 gate")
-                break
-            if github.main_head() != main_sha:
-                continue
-            # GitHub can temporarily decline the merge while recalculating mergeability.
-            # Retry once with fresh PR, gate, and main evidence.
-            if merger.squash_merge(pull):
-                print(f"PR #{number} squash merge completed")
-                break
-            if attempt == 0:
-                time.sleep(2)
-        else:
-            print(f"PR #{number} squash merge deferred")
+    if "ai-review:done" in pull.labels:
+        evidence = review_evidence(github, pull)
+        if evidence is None:
+            return False
+        verdict = evidence["verdict"]
+    else:
+        bundle = load_bundle(StagingBundle.from_env(github.http, manifest), manifest)
+        rubric = call_reviewer(http, bundle)
+        current = github.assert_open_head(pull)
+        latest = gate_evidence(github, current)
+        if (latest is None or latest[0] != check_id
+                or "gate:passed" not in current.labels or "ai-review:done" in current.labels):
+            return False
+        verdict = rubric.verdict
+        github.comment(number, REVIEW_MARKER, review_comment(pull, rubric))
+        label = "ai-review:" + verdict.replace("_", "-")
+        github.replace_labels(pull, REVIEW_LABELS, (label, "ai-review:done"))
+    auto_merge = merge_enabled()
+    if verdict == "reject" or auto_merge:
+        merger = mutation_client(github)
+        if verdict == "reject":
+            close_rejected(github, merger, pull)
+        if auto_merge:
+            resolve_collisions(github, merger, pull, manifest)
     return True
+
+
+def resolve_failed_pr(github: GitHub, number: int) -> None:
+    if not merge_enabled():
+        return
+    pull = github.pull(number)
+    if pull.base != "main" or "gate:failed" not in pull.labels:
+        return
+    try:
+        manifest = github.submission(pull, require_regular=True).manifest
+    except GitHubError:
+        raise
+    except WireError:
+        return
+    current = github.pull(number)
+    if current.head == pull.head and current.base == "main" and "gate:failed" in current.labels:
+        resolve_collisions(github, mutation_client(github), current, manifest)
 
 
 def poll_once(http: httpx.Client, github: GitHub, etag: str | None = None) -> tuple[int, str | None]:
@@ -365,37 +544,45 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--pr", type=int)
+    mode.add_argument("--resolve-collisions-for", type=int, metavar="PR_NUMBER",
+                      help="Resolve collisions after a Layer 1 failure without calling the review model")
     mode.add_argument("--poll", action="store_true")
     mode.add_argument("--bundle", type=Path)
     parser.add_argument("--repo")
     parser.add_argument("--interval", type=int, default=300, help="Seconds between polls (default: 300)")
     parser.add_argument("--proxy", help="GitHub/Worker proxy URL (defaults to REVIEW_GITHUB_PROXY)")
     args = parser.parse_args()
-    if args.interval < 1 or (args.pr is not None and args.pr < 1):
+    if args.interval < 1 or any(number is not None and number < 1 for number in (args.pr, args.resolve_collisions_for)):
         parser.error("PR number and polling interval must be positive")
+    resolve_only = args.resolve_collisions_for is not None
     try:
-        if not os.getenv("REVIEW_LLM_BASE_URL"):
+        if not resolve_only and not os.getenv("REVIEW_LLM_BASE_URL"):
             print("AI review skipped because REVIEW_LLM_BASE_URL is unset")
             return 0
         timeout = httpx.Timeout(90, connect=15)
-        with httpx.Client(timeout=timeout, trust_env=False) as model_http:
+        with ExitStack() as stack:
+            if not resolve_only:
+                model_http = stack.enter_context(httpx.Client(timeout=timeout, trust_env=False))
             if args.bundle:
                 bundle = Bundle.read(read_limited(args.bundle, MAX_FILE_BYTES))
                 print(wire_json(call_reviewer(model_http, bundle).model_dump()).decode())
                 return 0
             proxy = validate_proxy(args.proxy if args.proxy is not None else os.getenv("REVIEW_GITHUB_PROXY"))
-            with httpx.Client(timeout=timeout, trust_env=False, proxy=proxy) as github_http:
-                github = GitHub.from_env(github_http, args.repo)
-                if args.pr is not None:
-                    review_pr(model_http, github, args.pr)
-                    return 0
-                etag = None
-                while True:
-                    try:
-                        _, etag = poll_once(model_http, github, etag)
-                    except WireError as exc:
-                        print(f"Polling deferred: {exc}", file=sys.stderr)
-                    time.sleep(args.interval)
+            github_http = stack.enter_context(httpx.Client(timeout=timeout, trust_env=False, proxy=proxy))
+            github = GitHub.from_env(github_http, args.repo)
+            if resolve_only:
+                resolve_failed_pr(github, args.resolve_collisions_for)
+                return 0
+            if args.pr is not None:
+                review_pr(model_http, github, args.pr)
+                return 0
+            etag = None
+            while True:
+                try:
+                    _, etag = poll_once(model_http, github, etag)
+                except WireError as exc:
+                    print(f"Polling deferred: {exc}", file=sys.stderr)
+                time.sleep(args.interval)
     except (KeyboardInterrupt, Superseded):
         return 0
     except (WireError, OSError) as exc:

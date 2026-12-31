@@ -1,6 +1,7 @@
 import json
 import sys
 from contextlib import nullcontext
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import Mock
 from xml.etree import ElementTree
@@ -22,9 +23,9 @@ from scripts.ai_pr_reviewer import (
 )
 from scripts.bundle import Bundle
 from scripts.common import WireError, wire_json
-from scripts.github import GitHub, Pull
+from scripts.github import REVIEW_MARKER, GitHub, Pull
 from scripts.pr_gate import LocalBundle
-from tests.conftest import ADVANCED_MAIN, GITHUB_BASE, HEAD
+from tests.conftest import ADVANCED_MAIN, ANON_STAGING, GITHUB_BASE, HEAD
 
 RUBRIC = {
     "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5, "safety_clean": 5,
@@ -142,20 +143,25 @@ def test_reviewer_defers_when_suspicious_hits_exceed_excerpt_budget(make_submiss
 
 
 @pytest.mark.parametrize(("key", "value"), [
-    ("gate_succeeded", False), ("title_similarity", 0.849999), ("same_version", True),
-    ("collisions", [21]), ("zero_scripts", False), ("translation_accuracy", 3),
-    ("terminology_consistency", 3), ("insight_fidelity", 3), ("safety_clean", 3),
-    ("injection_or_spam_detected", True), ("verdict", "reject"), ("verdict", "needs_human"),
+    ("title_similarity", 0.849999), ("title_similarity", True), ("title_similarity", None),
+    ("same_version", True), ("same_version", None), ("zero_scripts", False), ("zero_scripts", 1),
+    ("sufficient", False), ("sufficient", 1),
 ])
 def test_auto_merge_guard_matrix(key, value):
-    inputs = dict(gate_succeeded=True, title_similarity=0.85, same_version=False, collisions=[], zero_scripts=True)
-    rubric = RUBRIC.copy()
-    assert auto_merge_allowed(**inputs, rubric=Rubric.model_validate(rubric))
-    if key in inputs:
-        inputs[key] = value
-    else:
-        rubric[key] = value
-    assert not auto_merge_allowed(**inputs, rubric=Rubric.model_validate(rubric))
+    gate = dict(title_similarity=0.85, same_version=False, zero_scripts=True)
+    review = dict(sufficient=True)
+    assert auto_merge_allowed(gate, review)
+    (gate if key in gate else review)[key] = value
+    assert not auto_merge_allowed(gate, review)
+
+
+@pytest.mark.parametrize(("key", "value"), [
+    ("translation_accuracy", 3), ("terminology_consistency", 3), ("insight_fidelity", 3), ("safety_clean", 3),
+    ("injection_or_spam_detected", True), ("verdict", "reject"), ("verdict", "needs_human"),
+])
+def test_rubric_sufficiency(key, value):
+    assert Rubric.model_validate(RUBRIC).sufficient
+    assert not Rubric.model_validate(RUBRIC | {key: value}).sufficient
 
 
 @pytest.mark.parametrize("invalid", [False, True])
@@ -289,6 +295,78 @@ def test_reviewer_does_not_retry_rate_limit_errors(make_submission, respx_mock, 
     assert route.call_count == 1
 
 
+@pytest.fixture
+def review_repo(make_submission, monkeypatch):
+    monkeypatch.setenv("AUTO_MERGE_ENABLED", "true")
+    monkeypatch.delenv("AUTO_MERGE_GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv("GITHUB_COMMENT_LOGIN", raising=False)
+    github = Mock(spec=GitHub, http=None, repo="paperflow/library")
+    pulls, manifests, roots, checks, comments = {}, {}, {}, {}, {}
+    events = []
+
+    def add(number, *, version="v2", review=None, labels=("gate:passed",), head=None, **manifest_options):
+        manifest, root = make_submission(github_login=None, staging=ANON_STAGING, version=version, **manifest_options)
+        label_set = set(labels)
+        if review is not None:
+            rubric = Rubric.model_validate(RUBRIC | review)
+            label_set.update(("ai-review:done", "ai-review:" + rubric.verdict.replace("_", "-")))
+        pull = Pull(number, head or f"{number:040x}", "main", github.repo, f"submit/{manifest.slug}-{manifest.revision}",
+                    "app[bot]", "Bot", "Submitted anonymously through PaperFlow.", "open", False, frozenset(label_set))
+        record = {
+            "pr": number, "head_sha": pull.head, "main_sha": HEAD, "revision": manifest.revision,
+            "staging_id": manifest.staging_id, "title_similarity": 1.0, "arxiv_version": manifest.arxiv_version,
+            "collisions": [999], "same_version": False, "zero_scripts": True, "status": "passed",
+        }
+        checks[number] = record
+        pulls[number], manifests[number], roots[number], comments[number] = pull, manifest, root, []
+        if review is not None:
+            comments[number].append({"user": {"login": "github-actions[bot]"},
+                                     "body": ai_pr_reviewer.review_comment(pull, rubric)})
+        return pull
+
+    def comment(number, marker, body):
+        events.append(("comment", number))
+        comments[number] = [item for item in comments[number] if not item["body"].startswith(marker)]
+        comments[number].append({"user": {"login": "github-actions[bot]"}, "body": body})
+
+    def labels(pull, remove, add):
+        events.append(("labels", pull.number))
+        pulls[pull.number] = replace(pull, labels=(pull.labels - set(remove)) | set(add))
+
+    def squash_merge(pull):
+        events.append(("merge", pull.number))
+        pulls[pull.number] = replace(pull, state="closed", merged=True)
+        return True
+
+    def close_pull(pull):
+        events.append(("close", pull.number))
+        pulls[pull.number] = replace(pull, state="closed")
+        return True
+
+    github.pull.side_effect = pulls.__getitem__
+    github.assert_open_head.side_effect = lambda pull: GitHub.assert_open_head(github, pull)
+    github.submission.side_effect = lambda pull, **_: SimpleNamespace(manifest=manifests[pull.number])
+    github.open_submissions.side_effect = lambda: ((p, manifests[p.number]) for p in pulls.values() if p.state == "open")
+    github.latest_gate.side_effect = lambda pull: {
+        "id": pull.number, "status": "completed", "conclusion": "success",
+        "output": {"summary": wire_json(checks[pull.number]).decode()},
+    }
+    github.pages.side_effect = lambda route: iter(comments[int(route.split("/")[2])])
+    github._owns_comment.side_effect = lambda item: GitHub._owns_comment(github, item)
+    github.comment.side_effect = comment
+    github.replace_labels.side_effect = labels
+    github.main_head.return_value = HEAD
+    github.main_advance_is_disjoint.return_value = True
+    github.squash_merge.side_effect = squash_merge
+    github.close_pull.side_effect = close_pull
+    monkeypatch.setattr(ai_pr_reviewer.StagingBundle, "from_env", lambda _, manifest: next(
+        LocalBundle(roots[number]) for number, candidate in manifests.items() if candidate == manifest
+    ))
+    return SimpleNamespace(github=github, add=add, pulls=pulls, manifests=manifests,
+                           checks=checks, comments=comments, events=events)
+
+
 @pytest.mark.parametrize(("change", "first_status", "attempts"), [
     ("unchanged", None, 1), ("disjoint", None, 1),
     ("disjoint", 405, 2), ("disjoint", 409, 2),
@@ -296,21 +374,11 @@ def test_reviewer_does_not_retry_rate_limit_errors(make_submission, respx_mock, 
     ("workflow", None, 0), ("truncated", None, 0), ("same_arxiv", 409, 1),
 ])
 def test_review_auto_merge_rechecks_main_and_retries_declined_merges(
-    make_submission, mock_main_advance, respx_mock, monkeypatch, change, first_status, attempts,
+    review_repo, mock_main_advance, respx_mock, monkeypatch, change, first_status, attempts,
 ):
-    manifest, root = make_submission(doi="10.1234/test")
+    pull = review_repo.add(5, head=HEAD, doi="10.1234/test")
+    manifest = review_repo.manifests[pull.number]
     compare = None if change == "unchanged" else mock_main_advance(change, manifest)
-    pull = Pull(5, HEAD, "main", "paperflow/library", "submit", "app[bot]", "Bot", "", "open", False,
-                frozenset({"gate:passed"}))
-    record = {
-        "status": "passed", "pr": pull.number, "head_sha": pull.head, "main_sha": HEAD,
-        "revision": manifest.revision, "title_similarity": 1.0, "collisions": [],
-        "same_version": False, "zero_scripts": True,
-    }
-    monkeypatch.setenv("AUTO_MERGE_ENABLED", "true")
-    monkeypatch.delenv("AUTO_MERGE_GITHUB_TOKEN", raising=False)
-    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
-    monkeypatch.setattr(ai_pr_reviewer.StagingBundle, "from_env", lambda *_: LocalBundle(root))
     monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", lambda *_: Rubric.model_validate(RUBRIC))
     responses = [httpx.Response(200, json={"merged": True})]
     if first_status:
@@ -321,29 +389,221 @@ def test_review_auto_merge_rechecks_main_and_retries_declined_merges(
 
     with httpx.Client() as http:
         real_github = GitHub(http, "paperflow/library", "fixture")
-        github = Mock(spec=GitHub, http=http, repo=real_github.repo)
-        github.pull.return_value = github.assert_open_head.return_value = pull
-        github.latest_gate.return_value = {
-            "id": 42, "status": "completed", "conclusion": "success",
-            "output": {"summary": wire_json(record).decode()},
-        }
-        github.submission.return_value = SimpleNamespace(manifest=manifest)
-        github.collisions.return_value = []
+        github = review_repo.github
         github.main_advance_is_disjoint.side_effect = real_github.main_advance_is_disjoint
         github.squash_merge.side_effect = real_github.squash_merge
         if first_status:
-            github.main_head.side_effect = [HEAD, HEAD, ADVANCED_MAIN, ADVANCED_MAIN]
+            github.main_head.side_effect = [HEAD, HEAD, HEAD, ADVANCED_MAIN, ADVANCED_MAIN]
         else:
             github.main_head.return_value = HEAD if change == "unchanged" else ADVANCED_MAIN
 
         assert ai_pr_reviewer.review_pr(http, github, pull.number)
 
     github.replace_labels.assert_called_once_with(pull, ai_pr_reviewer.REVIEW_LABELS, ("ai-review:pass", "ai-review:done"))
+    assert "@None" not in github.comment.call_args.args[-1]
     assert merge.call_count == attempts
     assert pauses == ([(2, 1)] if first_status else [])
     if compare is not None:
         assert compare.called
     assert all(json.loads(call.request.content) == {"merge_method": "squash", "sha": HEAD} for call in merge.calls)
+
+
+@pytest.mark.parametrize(("verdict", "token"), [("reject", "app-token"), ("reject", None), ("needs_human", "app-token")])
+def test_semantic_reject_closes_even_with_auto_merge_disabled(review_repo, monkeypatch, verdict, token):
+    pull = review_repo.add(5)
+    github = review_repo.github
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("AUTO_MERGE_ENABLED", "false")
+    if token:
+        monkeypatch.setenv("AUTO_MERGE_GITHUB_TOKEN", token)
+    app = Mock(spec=GitHub)
+    app.close_pull.side_effect = github.close_pull.side_effect
+    create_client = Mock(return_value=app)
+    monkeypatch.setattr(ai_pr_reviewer, "GitHub", create_client)
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", lambda *_: Rubric.model_validate(RUBRIC | {"verdict": verdict}))
+
+    assert ai_pr_reviewer.review_pr(None, github, pull.number)
+    body = github.comment.call_args.args[-1]
+    assert body.startswith(REVIEW_MARKER + "{")
+    assert review_repo.events[:2] == [("comment", 5), ("labels", 5)]
+    if verdict == "reject":
+        assert "未通过语义审核，将自动关闭" in body
+        assert {"ai-review:reject", "ai-review:done"} <= review_repo.pulls[5].labels
+        assert review_repo.events == [("comment", 5), ("labels", 5), ("close", 5)]
+        if token:
+            create_client.assert_called_once_with(github.http, github.repo, token)
+            app.close_pull.assert_called_once()
+            github.close_pull.assert_not_called()
+        else:
+            create_client.assert_not_called()
+            github.close_pull.assert_called_once()
+    else:
+        assert {"ai-review:needs-human", "ai-review:done"} <= review_repo.pulls[5].labels
+        assert "自动关闭" not in body
+        assert review_repo.pulls[5].state == "open"
+        app.close_pull.assert_not_called()
+        github.close_pull.assert_not_called()
+
+
+def test_transient_model_error_does_not_label_or_close(review_repo, monkeypatch):
+    pull = review_repo.add(5)
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", Mock(side_effect=WireError("Review model returned HTTP 429")))
+    with pytest.raises(WireError, match="HTTP 429"):
+        ai_pr_reviewer.review_pr(None, review_repo.github, pull.number)
+    assert review_repo.events == []
+
+
+@pytest.mark.parametrize(("version_five", "version_six", "score_five", "score_six", "winner"), [
+    ("v2", "v2", {}, {"terminology_consistency": 5}, 6),
+    ("v1", "v2", {"terminology_consistency": 5}, {}, 6),
+    ("v2", "v2", {"translation_accuracy": 4, "terminology_consistency": 5}, {}, 6),
+    ("v2", "v2", {}, {"terminology_consistency": 5, "insight_fidelity": 4}, 6),
+    ("v2", "v2", {"insight_fidelity": 4}, {"safety_clean": 4}, 6),
+    ("v2", "v2", {}, {}, 5),
+], ids=["total", "version", "translation", "terminology", "insight", "pr-number"])
+@pytest.mark.parametrize("source", [5, 6])
+def test_collision_ranking_and_close_order(review_repo, source, version_five, version_six, score_five, score_six, winner):
+    submissions = {5: (version_five, score_five), 6: (version_six, score_six)}
+    for number in (source, 11 - source):
+        version, review = submissions[number]
+        review_repo.add(number, version=version, review=review)
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, review_repo.pulls[source], review_repo.manifests[source])
+    loser = 11 - winner
+    assert review_repo.events == [("merge", winner), ("comment", loser), ("close", loser)]
+    _, _, comment = github.comment.call_args.args
+    assert f"#{winner}" in comment and "/20" in comment
+
+
+@pytest.mark.parametrize("pending_labels", [(), ("gate:passed",)])
+def test_pending_peer_defers_all_mutations(review_repo, pending_labels):
+    pull = review_repo.add(5, review={})
+    review_repo.add(6, labels=pending_labels)
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    assert review_repo.events == []
+    github.main_head.assert_not_called()
+
+
+def test_collision_with_no_eligible_review_leaves_prs_open(review_repo):
+    pull = review_repo.add(5, review={"verdict": "needs_human"})
+    review_repo.add(6, review={})
+    review_repo.checks[6]["same_version"] = True
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    assert review_repo.events == []
+
+
+@pytest.mark.parametrize("merged_head", [None, "same", "changed"])
+def test_declined_merge_closes_losers_only_if_github_confirms_same_head(review_repo, monkeypatch, merged_head):
+    pull = review_repo.add(5, review={})
+    review_repo.add(6, review={})
+    github = review_repo.github
+
+    def decline(winner):
+        review_repo.events.append(("declined", winner.number))
+        if merged_head is not None:
+            head = winner.head if merged_head == "same" else ADVANCED_MAIN
+            review_repo.pulls[winner.number] = replace(winner, head=head, state="closed", merged=True)
+        return False
+
+    github.squash_merge.side_effect = decline
+    pause = Mock()
+    monkeypatch.setattr(ai_pr_reviewer.time, "sleep", pause)
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    if merged_head == "same":
+        assert review_repo.events == [("declined", 5), ("comment", 6), ("close", 6)]
+        pause.assert_not_called()
+    else:
+        assert review_repo.events == [("declined", 5)] * (2 if merged_head is None else 1)
+        pause.assert_called_once_with(2)
+
+
+def test_newer_and_changed_head_losers_are_preserved(review_repo):
+    pull = review_repo.add(5, version="v2", review={})
+    review_repo.add(6, version="v3", review={"verdict": "needs_human"})
+    review_repo.add(7, version="v1", review={})
+    github = review_repo.github
+    merge = github.squash_merge.side_effect
+
+    def racing_merge(winner):
+        review_repo.add(7, version="v4", head=ADVANCED_MAIN)
+        return merge(winner)
+
+    github.squash_merge.side_effect = racing_merge
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    assert review_repo.events == [("merge", 5)]
+    assert review_repo.pulls[6].state == review_repo.pulls[7].state == "open"
+
+
+def test_loser_with_unresolved_arxiv_version_stays_open(review_repo):
+    pull = review_repo.add(5, review={})
+    review_repo.add(6, version=None, labels=("gate:failed",))
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    assert review_repo.events == [("merge", 5)]
+
+
+def test_shared_doi_and_arxiv_component_uses_one_winner_and_closes_direct_matches(review_repo):
+    source = review_repo.add(5, key="doi:10.1234/test", review={})
+    review_repo.add(6, doi="10.1234/test", review={})
+    review_repo.add(7, review={"terminology_consistency": 5})
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, source, review_repo.manifests[5])
+    assert review_repo.events == [("merge", 7), ("comment", 6), ("close", 6)]
+    assert review_repo.pulls[5].state == "open"
+
+
+def test_new_pending_peer_during_selection_prevents_merge(review_repo):
+    pull = review_repo.add(5, review={})
+    github = review_repo.github
+    first = list(github.open_submissions())
+    review_repo.add(6)
+    second = list(github.open_submissions())
+    github.open_submissions.side_effect = [first, second]
+    ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
+    assert review_repo.events == []
+
+
+def test_last_passing_review_can_select_an_earlier_peer(review_repo, monkeypatch):
+    review_repo.add(5, review={"terminology_consistency": 5})
+    source = review_repo.add(6)
+    github = review_repo.github
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", lambda *_: Rubric.model_validate(RUBRIC))
+
+    assert ai_pr_reviewer.review_pr(None, github, source.number)
+    assert review_repo.events == [("comment", 6), ("labels", 6), ("merge", 5), ("comment", 6), ("close", 6)]
+
+
+def test_rejection_unblocks_a_passing_peer(review_repo, monkeypatch):
+    review_repo.add(5, review={})
+    pull = review_repo.add(6)
+    github = review_repo.github
+    ai_pr_reviewer.resolve_collisions(github, github, review_repo.pulls[5], review_repo.manifests[5])
+    assert review_repo.events == []
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", lambda *_: Rubric.model_validate(RUBRIC | {"verdict": "reject"}))
+    assert ai_pr_reviewer.review_pr(None, github, pull.number)
+    assert review_repo.events == [("comment", 6), ("labels", 6), ("close", 6), ("merge", 5)]
+
+
+@pytest.mark.parametrize("failed_state", ["open", "closed"])
+def test_resolve_only_cli_unblocks_peer_without_model_configuration(review_repo, monkeypatch, failed_state):
+    review_repo.add(5, review={})
+    failed = review_repo.add(6, labels=("gate:failed",))
+    review_repo.pulls[6] = replace(failed, state=failed_state)
+    github = review_repo.github
+    monkeypatch.setattr(sys, "argv", ["reviewer", "--resolve-collisions-for", str(failed.number)])
+    monkeypatch.delenv("REVIEW_LLM_BASE_URL", raising=False)
+    monkeypatch.setattr(GitHub, "from_env", lambda *_: github)
+    model = Mock()
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", model)
+
+    assert ai_pr_reviewer.main() == 0
+    model.assert_not_called()
+    expected = [("merge", 5)]
+    if failed_state == "open":
+        expected.extend([("comment", 6), ("close", 6)])
+    assert review_repo.events == expected
 
 
 def test_devbox_poll_filters_reviewed_and_failed_prs(monkeypatch):

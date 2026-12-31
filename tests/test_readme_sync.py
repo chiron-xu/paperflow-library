@@ -5,6 +5,7 @@ from markdown_it import MarkdownIt
 
 from scripts.common import WireError
 from scripts.readme_sync import CATALOG_END, CATALOG_START, sync_readme_catalog
+from tests.conftest import ANON_STAGING
 
 
 def test_sync_updates_only_table_and_escapes_titles(tmp_path, make_submission):
@@ -45,6 +46,17 @@ def test_sync_shows_newest_twenty_papers(tmp_path, make_submission):
     expected = [papers[2], papers[1], *reversed(papers[4:])]
     assert re.findall(r"arxiv.org/abs/(\d{4}\.\d{5})", content) == [paper.arxiv_id for paper in expected]
     assert content.count("当前共收录 **22** 篇（仅展示最新 20 篇）") == 1
+
+
+def test_sync_renders_anonymous_contributor(tmp_path, make_submission):
+    manifest, _ = make_submission(github_login=None, staging=ANON_STAGING)
+    readme = tmp_path / "README.md"
+    readme.write_text(f"{CATALOG_START}\n{CATALOG_END}\n", encoding="utf-8")
+
+    assert sync_readme_catalog(tmp_path, [manifest])
+    updated = readme.read_text(encoding="utf-8")
+    rendered = MarkdownIt().enable("table").render(updated)
+    assert re.search(r"<td[^>]*>匿名</td>", rendered)
 
 
 def test_sync_fails_closed_on_ambiguous_catalog_markers(tmp_path):

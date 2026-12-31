@@ -8,7 +8,7 @@ import pytest
 from scripts import publish as publish_mod
 from scripts.publish import CATALOG_KEY, publish
 from scripts.s3_client import S3Error
-from tests.conftest import PNG
+from tests.conftest import ANON_STAGING, PNG, STAGING as AUTH_STAGING_ID
 
 STAGING, PUBLIC = "nowlab-paperflow-staging", "nowlab-paperflow"
 
@@ -61,8 +61,12 @@ def gate_for(manifest):
     return {"pr": 3, "arxiv_version": 10, "staging_id": manifest.staging_id, "revision": manifest.revision}
 
 
-def test_explicit_promotion_lean_catalog_and_idempotent_rerun(make_submission):
-    manifest, root = make_submission(version=None, assets={"assets/listed.png": PNG})
+@pytest.mark.parametrize(("github_login", "staging_id"), [
+    ("Reader-One", AUTH_STAGING_ID), (None, ANON_STAGING),
+], ids=["github", "anonymous"])
+def test_explicit_promotion_lean_catalog_and_idempotent_rerun(make_submission, github_login, staging_id):
+    manifest, root = make_submission(github_login=github_login, staging=staging_id,
+                                     version=None, assets={"assets/listed.png": PNG})
     store = Store()
     populate(store, manifest, root)
     hidden = f"staging/{manifest.staging_id}/assets/unlisted.png"
@@ -70,6 +74,7 @@ def test_explicit_promotion_lean_catalog_and_idempotent_rerun(make_submission):
     store.put_object(STAGING, "preview-index/pr-3.json", b"{}", content_type="application/json", cache_control="private")
     catalog, copied = publish(store, [manifest], gate_for=gate_for, assert_main=lambda: None)
     assert copied == 3
+    assert (STAGING, f"staging/{staging_id}/bundle.json") not in store.data
     assert (STAGING, hidden) in store.data
     assert (STAGING, "preview-index/pr-3.json") not in store.data
     out = [action[-1] for action in store.calls if action[0] == "copy"]
@@ -83,6 +88,7 @@ def test_explicit_promotion_lean_catalog_and_idempotent_rerun(make_submission):
     paper = json.loads(data)["papers"][0]
     assert paper["published_prefix"] == manifest.prefix
     assert paper["arxiv_version"] == "v10"
+    assert paper["contributor"] == {"github_login": github_login}
     assert {"staging_id", "files", "abstract_en", "abstract_zh"}.isdisjoint(paper)
     store.calls.clear()
     assert publish(store, [manifest], gate_for=gate_for, assert_main=lambda: None) == (catalog, 0)

@@ -285,7 +285,12 @@ def verify_submission_binding(pull: Pull, manifest: Manifest) -> None:
     expected = f"submit/{manifest.slug}-{manifest.revision}"
     if pull.head_ref not in {expected, f"{expected}-{manifest.staging_id[-12:]}"}:
         raise WireError("PR branch does not match the submission revision")
-    if pull.body.strip().casefold() != f"submitted by @{manifest.contributor.github_login.casefold()} through paperflow.":
+    login = manifest.contributor.github_login
+    declaration = (
+        "submitted anonymously through paperflow."
+        if login is None else f"submitted by @{login.casefold()} through paperflow."
+    )
+    if pull.body.strip().casefold() != declaration:
         raise WireError("GitHub App declaration does not match the contributor")
 
 

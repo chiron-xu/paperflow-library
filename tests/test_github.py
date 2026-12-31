@@ -3,8 +3,8 @@ import base64
 import httpx
 import pytest
 
-from scripts.common import WireError
-from scripts.github import GATE_MARKER, GitHub, GitHubError, Pull, gate_evidence
+from scripts.common import WireError, wire_json
+from scripts.github import GATE_MARKER, REVIEW_MARKER, GitHub, GitHubError, Pull, as_pull, gate_evidence, review_evidence
 from tests.conftest import ADVANCED_MAIN, GITHUB_BASE, HEAD, compare_json
 
 BASE = GITHUB_BASE
@@ -40,7 +40,7 @@ def test_detect_colliding_open_pr_by_secondary_doi(make_submission, respx_mock):
     alternate, root = make_submission(key="doi:10.1234/test")
     raw = (root / "manifest.json").read_bytes()
     respx_mock.get(f"{BASE}/pulls").respond(json=[pull_json(), pull_json(6, OTHER_HEAD)])
-    respx_mock.get(f"{BASE}/pulls/6").respond(json=pull_json(6, OTHER_HEAD))
+    respx_mock.get(f"{BASE}/pulls/6").respond(json=pull_json(6, OTHER_HEAD, ("gate:passed",)))
     respx_mock.get(f"{BASE}/pulls/6/files").respond(json=[{
         "filename": f"papers/{alternate.slug}/manifest.json", "sha": BLOB, "status": "added",
     }])
@@ -49,7 +49,10 @@ def test_detect_colliding_open_pr_by_secondary_doi(make_submission, respx_mock):
     })
     pull = Pull(5, HEAD, "main", "paperflow/library", "submit", "app[bot]", "Bot", "", "open", False, frozenset())
     with httpx.Client() as http:
-        assert GitHub(http, "paperflow/library", "fixture").collisions(pull, manifest) == [6]
+        github = GitHub(http, "paperflow/library", "fixture")
+        assert github.collisions(pull, manifest) == [6]
+        (peer, _), = github.open_submissions(exclude=5)
+        assert peer.labels == {"gate:passed"}
 
 
 @pytest.mark.parametrize("latest_status", ["in_progress", "completed"])
@@ -81,6 +84,52 @@ def test_squash_merge_is_pinned_to_head(respx_mock):
     with httpx.Client() as http:
         assert GitHub(http, "paperflow/library", "fixture").squash_merge(pull)
     assert route.calls.last.request.content == f'{{"merge_method":"squash","sha":"{HEAD}"}}'.encode()
+
+
+@pytest.mark.parametrize(("status", "state", "closed"), [(200, "closed", True), (200, "open", False), (422, None, False)])
+def test_close_pull_response(respx_mock, status, state, closed):
+    route = respx_mock.patch(f"{BASE}/pulls/5").respond(status, json={"state": state})
+    with httpx.Client() as http:
+        assert GitHub(http, "paperflow/library", "fixture").close_pull(as_pull(pull_json())) is closed
+    assert route.calls.last.request.content == b'{"state":"closed"}'
+
+
+REVIEW_RECORD = {
+    "head_sha": HEAD, "verdict": "pass", "sufficient": True, "total_score": 19,
+    "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5, "safety_clean": 5,
+}
+
+
+@pytest.mark.parametrize("owned", [False, True])
+def test_review_evidence_ignores_spoofed_comments_and_accepts_legacy_format(respx_mock, monkeypatch, owned):
+    monkeypatch.delenv("GITHUB_COMMENT_LOGIN", raising=False)
+    forged = dict(REVIEW_RECORD, total_score=20, terminology_consistency=5)
+    comments = [
+        {"user": {"login": "contributor"}, "body": f"{REVIEW_MARKER}{wire_json(forged).decode()} -->"},
+        {"user": {"login": "github-actions[bot]"}, "body": f"{REVIEW_MARKER}{HEAD} -->\n\nLegacy review"},
+    ]
+    if owned:
+        comments.append({"user": {"login": "github-actions[bot]"},
+                         "body": f"{REVIEW_MARKER}{wire_json(REVIEW_RECORD).decode()} -->\n\nNew review"})
+    respx_mock.get(f"{BASE}/issues/5/comments").respond(json=comments)
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        assert review_evidence(github, as_pull(pull_json())) == (REVIEW_RECORD if owned else None)
+
+
+@pytest.mark.parametrize(("field", "value"), [
+    ("head_sha", OTHER_HEAD), ("translation_accuracy", True), ("terminology_consistency", 0),
+    ("insight_fidelity", 6), ("safety_clean", 5.0), ("total_score", 20), ("sufficient", "true"),
+    ("verdict", "needs_human"),
+])
+def test_review_evidence_rejects_stale_or_invalid_metadata(respx_mock, monkeypatch, field, value):
+    monkeypatch.setenv("GITHUB_COMMENT_LOGIN", "paperflow-reviewer[bot]")
+    record = REVIEW_RECORD | {field: value}
+    respx_mock.get(f"{BASE}/issues/5/comments").respond(json=[
+        {"user": {"login": "paperflow-reviewer[bot]"}, "body": f"{REVIEW_MARKER}{wire_json(record).decode()} -->"},
+    ])
+    with httpx.Client() as http:
+        assert review_evidence(GitHub(http, "paperflow/library", "fixture"), as_pull(pull_json())) is None
 
 
 @pytest.mark.parametrize("change", ["disjoint", "reverted_workflow", "transient_identity"])

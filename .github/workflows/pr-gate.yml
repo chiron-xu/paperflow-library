@@ -54,7 +54,9 @@ jobs:
 
   review:
     needs: audit
-    if: needs.audit.outputs.gate == 'passed'
+    if: >-
+      ${{ !cancelled() && (needs.audit.outputs.gate == 'passed' ||
+          (needs.audit.outputs.gate == 'failed' && vars.AUTO_MERGE_ENABLED == 'true')) }}
     permissions:
       contents: read
       pull-requests: write
@@ -63,6 +65,7 @@ jobs:
     uses: ./.github/workflows/pr-ai-review.yml
     with:
       pr_number: ${{ github.event.pull_request.number }}
+      resolve_only: ${{ needs.audit.outputs.gate == 'failed' }}
     secrets:
       WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
       REVIEW_LLM_BASE_URL: ${{ secrets.REVIEW_LLM_BASE_URL }}

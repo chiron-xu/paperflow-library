@@ -26,7 +26,9 @@ DOI = re.compile(r'10\.\d{4,9}/[^\s<>"{}|\\^`]+')
 SLUG = re.compile(r"[a-z0-9._-]+")
 REVISION = re.compile(r"[0-9a-f]{12}")
 LOGIN = re.compile(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
-STAGING = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+STAGING = re.compile(
+    r"(?:_anon|[a-z0-9]+(?:-[a-z0-9]+)*)/[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+)
 MANIFEST_PATH = re.compile(r"papers/[a-z0-9._-]+/manifest\.json")
 
 PAPER_DOMAIN_LABELS = {
@@ -168,11 +170,12 @@ class WireModel(BaseModel):
 
 
 class CatalogContributor(WireModel):
-    github_login: str
+    github_login: str | None = None
 
     @model_validator(mode="after")
     def check_login(self) -> Self:
-        if len(self.github_login) > 39 or not LOGIN.fullmatch(self.github_login):
+        login = self.github_login
+        if login is not None and (len(login) > 39 or not LOGIN.fullmatch(login)):
             raise WireError("Invalid GitHub login")
         return self
 
@@ -281,11 +284,11 @@ class Manifest(PaperCard):
     def check_manifest(self) -> Self:
         if self.slug != slug_for(self.canonical_key):
             raise WireError("Slug disagrees with the canonical key")
-        if self.staging_id is not None and (
-            not STAGING.fullmatch(self.staging_id)
-            or self.staging_id.split("/")[0] != self.contributor.github_login.lower()
-        ):
-            raise WireError("Staging ID is invalid or belongs to a different contributor")
+        if self.staging_id is not None:
+            login = self.contributor.github_login
+            owner = "_anon" if login is None else login.lower()
+            if not STAGING.fullmatch(self.staging_id) or self.staging_id.split("/", 1)[0] != owner:
+                raise WireError("Staging ID is invalid or belongs to a different contributor")
         check_files(self.files)
         return self
 

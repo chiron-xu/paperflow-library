@@ -6,14 +6,18 @@ import pytest
 
 from scripts.github import Pull
 from scripts.pr_cleanup import cleanup
-from tests.conftest import HEAD
+from tests.conftest import ANON_STAGING, HEAD, STAGING
 
 
 @pytest.mark.parametrize("merged", [False, True])
-def test_cleanup_keeps_merged_staging_but_retires_preview(make_submission, monkeypatch, merged):
-    manifest, _ = make_submission()
+@pytest.mark.parametrize(("github_login", "staging", "body"), [
+    ("Reader-One", STAGING, "Submitted by @Reader-One through PaperFlow."),
+    (None, ANON_STAGING, "Submitted anonymously through PaperFlow."),
+], ids=["github", "anonymous"])
+def test_cleanup_keeps_merged_staging_but_retires_preview(make_submission, monkeypatch, merged, github_login, staging, body):
+    manifest, _ = make_submission(github_login=github_login, staging=staging)
     pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
-                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "closed", merged, frozenset())
+                "paperflow-app[bot]", "Bot", body, "closed", merged, frozenset())
     github = Mock(repo="paperflow/library")
     github.pull.return_value = pull
     github.submission.return_value = SimpleNamespace(manifest=manifest)
@@ -26,6 +30,7 @@ def test_cleanup_keeps_merged_staging_but_retires_preview(make_submission, monke
     assert cleanup(github, storage, 17, HEAD, failed=False, bucket="staging") == (0 if merged else 1)
     expected = [call("staging", "preview-index/pr-17.json")]
     if not merged:
+        storage.list_objects_v2.assert_called_once_with("staging", prefix=f"staging/{staging}/")
         expected.append(call("staging", staged))
     assert storage.delete_object.call_args_list == expected
 

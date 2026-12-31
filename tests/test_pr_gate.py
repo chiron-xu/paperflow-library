@@ -23,7 +23,7 @@ from scripts.pr_gate import (
     compare_main,
     verify_submission_binding,
 )
-from tests.conftest import HEAD, PDF, PNG, STAGING
+from tests.conftest import ANON_STAGING, HEAD, PDF, PNG, STAGING
 
 
 def offline(manifest, root, main=None):
@@ -344,25 +344,27 @@ def test_comparison_on_both_ids_and_numeric_versions(make_submission):
     assert compare_main(v10, [v10], 10).same_version
 
 
-def test_manifest_owner_and_github_app_binding(make_submission):
-    manifest, _ = make_submission()
+@pytest.mark.parametrize(("github_login", "staging", "body", "mismatched_body"), [
+    ("Reader-One", STAGING, "Submitted by @Reader-One through PaperFlow.", "Submitted anonymously through PaperFlow."),
+    (None, ANON_STAGING, "Submitted anonymously through PaperFlow.", "Submitted by @Reader-One through PaperFlow."),
+], ids=["github", "anonymous"])
+def test_github_app_submission_binding(make_submission, github_login, staging, body, mismatched_body):
+    manifest, _ = make_submission(github_login=github_login, staging=staging)
     pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
-                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
+                "paperflow-app[bot]", "Bot", body, "open", False, frozenset())
     assert trusted_submitter(pull, "paperflow/library", "paperflow-app[bot]")
     assert not trusted_submitter(replace(pull, author="reader-one"), "paperflow/library", "paperflow-app[bot]")
     verify_submission_binding(pull, manifest)
-    verify_submission_binding(replace(pull, head_ref=f"{pull.head_ref}-{STAGING[-12:]}"), manifest)
-    verify_submission_binding(replace(pull, body="  SUBMITTED BY @reader-one THROUGH paperflow.\n"), manifest)
-    with pytest.raises(WireError, match="declaration"):
-        verify_submission_binding(replace(pull, body="Submitted by @other through PaperFlow."), manifest)
-    raw = dict(manifest.model_dump(), staging_id=STAGING.replace("reader-one/", "other/"))
-    with pytest.raises(ValueError):
-        Manifest.model_validate(raw)
+    verify_submission_binding(replace(pull, head_ref=f"{pull.head_ref}-{staging[-12:]}"), manifest)
+    verify_submission_binding(replace(pull, body=f"  {body.swapcase()}\n"), manifest)
+    for invalid_body in (mismatched_body, "Submitted by @other through PaperFlow."):
+        with pytest.raises(WireError, match="declaration"):
+            verify_submission_binding(replace(pull, body=invalid_body), manifest)
 
 
 def test_low_bandwidth_requests_range_and_full_assets(make_submission, respx_mock):
     svg = b'<svg xmlns="http://www.w3.org/2000/svg"><rect/></svg>'
-    manifest, root = make_submission(assets={"assets/plot.svg": svg})
+    manifest, root = make_submission(github_login=None, staging=ANON_STAGING, assets={"assets/plot.svg": svg})
     origin = "https://worker.example"
     base = f"{origin}/internal/staging/staging/{manifest.staging_id}"
     bundle_route = respx_mock.get(base + "/bundle.json").respond(200, content=(root / "bundle.json").read_bytes())
@@ -495,10 +497,10 @@ def test_full_ci_checks_main_and_writes_index_before_success(
     from scripts import pr_gate
     from tests.conftest import ADVANCED_MAIN
 
-    manifest, root = make_submission(doi="10.1234/test")
+    manifest, root = make_submission(github_login=None, staging=ANON_STAGING, doi="10.1234/test")
     compare = mock_main_advance(change, manifest)
     pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
-                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
+                "paperflow-app[bot]", "Bot", "Submitted anonymously through PaperFlow.", "open", False, frozenset())
     operations = []
     github = Mock(
         repo="paperflow/library",
@@ -543,8 +545,12 @@ def test_full_ci_checks_main_and_writes_index_before_success(
     assert args[:2] == (759, "success")
     assert args[-1]["head_sha"] == HEAD
     assert args[-1]["main_sha"] == HEAD
+    assert args[-1]["staging_id"] == ANON_STAGING
     index = json.loads(storage.put_object.call_args.args[-1])
     assert index["head_sha"] == HEAD
+    assert index["staging_id"] == ANON_STAGING
     assert set(index["files"]) == {"bundle.json", "origin.pdf"}
-    assert "?preview_pr=17&preview_token=" in github.comment.call_args.args[-1]
+    comment = github.comment.call_args.args[-1]
+    assert "?preview_pr=17&preview_token=" in comment
+    assert "@None" not in comment
     assert output.read_text() == "gate=passed\n"

@@ -9,6 +9,9 @@ name: Paper semantic review
       pr_number:
         required: true
         type: number
+      resolve_only:
+        type: boolean
+        default: false
     secrets:
       WORKER_INTERNAL_SECRET:
         required: false
@@ -46,27 +49,33 @@ jobs:
       HAS_APP_CREDS: ${{ secrets.SUBMISSION_APP_ID != '' && secrets.SUBMISSION_APP_PRIVATE_KEY != '' }}
     steps:
       - name: Skip unconfigured reviewer
-        if: env.REVIEW_LLM_BASE_URL == ''
+        if: ${{ !inputs.resolve_only && env.REVIEW_LLM_BASE_URL == '' }}
         run: echo 'Semantic review is disabled for this repository.'
-      - name: Mint GitHub App token for auto-merge
+      - name: Mint GitHub App token
         id: app_token
-        if: env.REVIEW_LLM_BASE_URL != '' && vars.AUTO_MERGE_ENABLED == 'true' && env.HAS_AUTO_MERGE_PAT != 'true' && env.HAS_APP_CREDS == 'true'
+        if: (inputs.resolve_only || env.REVIEW_LLM_BASE_URL != '') && env.HAS_AUTO_MERGE_PAT != 'true' && env.HAS_APP_CREDS == 'true'
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ secrets.SUBMISSION_APP_ID }}
           private-key: ${{ secrets.SUBMISSION_APP_PRIVATE_KEY }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.REVIEW_LLM_BASE_URL != ''
+        if: inputs.resolve_only || env.REVIEW_LLM_BASE_URL != ''
         with:
           ref: main
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        if: env.REVIEW_LLM_BASE_URL != ''
+        if: inputs.resolve_only || env.REVIEW_LLM_BASE_URL != ''
       - run: uv sync --locked --no-dev --python 3.12
-        if: env.REVIEW_LLM_BASE_URL != ''
-      - run: uv run --no-sync python -m scripts.ai_pr_reviewer --pr "$PR_NUMBER"
-        if: env.REVIEW_LLM_BASE_URL != ''
+        if: inputs.resolve_only || env.REVIEW_LLM_BASE_URL != ''
+      - run: |
+          mode=--pr
+          if [[ "$RESOLVE_ONLY" == "true" ]]; then
+            mode=--resolve-collisions-for
+          fi
+          uv run --no-sync python -m scripts.ai_pr_reviewer "$mode" "$PR_NUMBER"
+        if: inputs.resolve_only || env.REVIEW_LLM_BASE_URL != ''
         env:
+          RESOLVE_ONLY: ${{ inputs.resolve_only }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
           GITHUB_TOKEN: ${{ github.token }}
           WORKER_ORIGIN: ${{ vars.WORKER_ORIGIN }}
