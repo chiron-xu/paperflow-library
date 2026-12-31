@@ -91,6 +91,7 @@ class Brief(WireModel):
     tex_macros: dict[str, str] = Field(default_factory=dict)
     suggested_tags: list[str] = Field(default_factory=list)
     suggested_questions: list[str] = Field(default_factory=list)
+    organization_reviewed: bool = False
 
 
 class Overview(WireModel):

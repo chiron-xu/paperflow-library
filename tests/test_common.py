@@ -1,5 +1,6 @@
 import pytest
 
+from scripts.bundle import Brief
 from scripts.common import CatalogContributor, Manifest
 from tests.conftest import ANON_STAGING, STAGING_UUID
 
@@ -30,3 +31,8 @@ def test_manifest_rejects_invalid_staging_binding(make_submission, github_login,
 def test_non_null_github_login_remains_strict(login):
     with pytest.raises(ValueError, match="Invalid GitHub login"):
         CatalogContributor(github_login=login)
+
+
+def test_brief_accepts_organization_reviewed_flag():
+    brief = Brief.model_validate({"domain": "AI", "organization_reviewed": True})
+    assert brief.organization_reviewed is True
