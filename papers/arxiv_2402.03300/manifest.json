@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2402.03300",
   "slug": "arxiv_2402.03300",
-  "revision": "452fc75a4238",
+  "revision": "56f2a3e69d4f",
   "arxiv_version": "v3",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:25:24+00:00",
+    "submitted_at": "2026-12-31T18:05:53+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
@@ -53,14 +54,20 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 1098965,
-      "sha256": "ed6f51d3cdd78804517d73f720e2160017128b0d595f14ea4516fe60d575c2ab",
+      "size": 1099001,
+      "sha256": "239b93ed6fac04188c27fdc13a459919b8f2cf7924bb780e77ca0d172d12ad31",
       "content_type": "application/json"
     },
     {
       "path": "origin.pdf",
       "size": 1772062,
       "sha256": "ae0b7149e60d8e3c85beb33171e3fc9aa81269910a452c47486b3a3a1298c8d6",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 3273350,
+      "sha256": "faea3c655b18a16f93741cf14a633fa27b8ef626b84eae5d966f2d9b3e7c466c",
       "content_type": "application/pdf"
     },
     {
@@ -172,5 +179,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/620ca469-b023-401b-a167-6e120287f28c"
+  "staging_id": null
 }

@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2503.14476",
   "slug": "arxiv_2503.14476",
-  "revision": "9611e0114213",
+  "revision": "254d661f2c0c",
   "arxiv_version": "v2",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:27:01+00:00",
+    "submitted_at": "2026-12-31T18:02:24+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
@@ -58,7 +59,7 @@
   "primary_org": "Bytedance Seed",
   "org_domain": "seed.bytedance.com",
   "icon_kind": "org",
-  "ai_rating": 4,
+  "ai_rating": 4.0,
   "arxiv_id": "2503.14476",
   "doi": null,
   "tags": [
@@ -77,14 +78,20 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 572244,
-      "sha256": "4ed3bb68f9a17821fd548ff00a9e73605ec97e4b6c241e505ec3f073df9103d8",
+      "size": 572280,
+      "sha256": "55aab03e8bade7254a182782e232bf53922afca1af9c47df1a4e1185a02c340e",
       "content_type": "application/json"
     },
     {
       "path": "origin.pdf",
       "size": 673304,
       "sha256": "ee05cf1d1f41d54da0304c090efc8042778ec8b21d652b328f3512324a656cea",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2137173,
+      "sha256": "f5a125ad22badf6855770e22725f811bc19191397d875c81cfb1079030c17ed2",
       "content_type": "application/pdf"
     },
     {
@@ -154,5 +161,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/c994a336-40a3-4b90-878a-a24dc2c0420d"
+  "staging_id": null
 }

@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2501.12599",
   "slug": "arxiv_2501.12599",
-  "revision": "9fb4985091b1",
+  "revision": "77d1446d2041",
   "arxiv_version": "v4",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:26:07+00:00",
+    "submitted_at": "2026-12-31T18:04:03+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "Kimi k1.5: Scaling Reinforcement Learning with LLMs",
@@ -139,14 +140,20 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 997498,
-      "sha256": "d886a2f9d39524f882fa7975bbb255d2b3475edc4e46b262594a752ec5822d53",
+      "size": 997534,
+      "sha256": "e59655e685678b285de7ba81b00757168f523e796667dfa118198b3b02c92d3c",
       "content_type": "application/json"
     },
     {
       "path": "origin.pdf",
       "size": 797134,
       "sha256": "7e34101942cd0898aaf266267551f093cc5eb298635f0e4c231045f629772040",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2565972,
+      "sha256": "6c377f3f7092e2e465cf1b7e0def1ebd61efc7a6c942d6e57eb9f476c05e330c",
       "content_type": "application/pdf"
     },
     {
@@ -246,5 +253,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/deca1dce-2f63-4059-8515-c02347a1b314"
+  "staging_id": null
 }

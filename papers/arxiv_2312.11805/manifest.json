@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2312.11805",
   "slug": "arxiv_2312.11805",
-  "revision": "ad270aeeac37",
+  "revision": "8eb79083b482",
   "arxiv_version": "v5",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:11:50+00:00",
+    "submitted_at": "2026-12-31T18:10:01+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "Gemini: A Family of Highly Capable Multimodal Models",
@@ -1374,7 +1375,7 @@
   "primary_org": "Gemini Team",
   "org_domain": "deepmind.google",
   "icon_kind": "org",
-  "ai_rating": 4,
+  "ai_rating": 4.0,
   "arxiv_id": "2312.11805",
   "doi": null,
   "tags": [
@@ -1394,14 +1395,20 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 2092599,
-      "sha256": "4a537cd5a4d94f5efd5c71af8284ee39ead0269f77f773974ef0b782c3fb9b2f",
+      "size": 2092635,
+      "sha256": "45cbf65326447c660ca140a6cceb8d256794198b00c34d6669baec23ce231895",
       "content_type": "application/json"
     },
     {
       "path": "origin.pdf",
       "size": 27298578,
       "sha256": "575fb60f7fc533b9eeab8d3946e2c3932548880ec7074370ff9d243aab1a64a7",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 30557205,
+      "sha256": "56e441f6ae7df772599296e2b63bccfa59335e6c7074f4434373ea2996c333a6",
       "content_type": "application/pdf"
     },
     {
@@ -1669,5 +1676,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/f4e7f35a-bd6d-4f3e-bcc6-11b430cfdea9"
+  "staging_id": null
 }
