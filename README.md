@@ -61,6 +61,7 @@
 | DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
+| 直接偏好优化：你的语言模型其实是一个 Reward Model | 2023 | [`2305.18290`](https://arxiv.org/abs/2305.18290) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290) |
 | 利用人类反馈训练语言模型遵循指令 | 2022 | [`2203.02155`](https://arxiv.org/abs/2203.02155) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155) |
 | 思维链提示激发大语言模型的推理能力 | 2022 | [`2201.11903`](https://arxiv.org/abs/2201.11903) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903) |
 
