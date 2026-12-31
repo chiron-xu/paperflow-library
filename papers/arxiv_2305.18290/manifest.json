@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2305.18290",
+  "slug": "arxiv_2305.18290",
+  "revision": "85550e924cb1",
+  "arxiv_version": "v3",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:04:18+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+  "title_zh": "直接偏好优化：你的语言模型其实是一个 Reward Model",
+  "authors": [
+    "Rafael Rafailov",
+    "Archit Sharma",
+    "Eric Mitchell",
+    "Stefano Ermon",
+    "Christopher D. Manning",
+    "Chelsea Finn"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Stanford University",
+  "org_domain": "stanford.edu",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "2305.18290",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "DPO",
+    "RLHF",
+    "离线偏好学习",
+    "Bradley–Terry 模型",
+    "KL 正则化",
+    "隐式奖励"
+  ],
+  "one_line_summary": "DPO用参考策略校准偏好对的对数概率差，把独立奖励建模和PPO优化合并为一次离线分类训练，并在IMDb奖励–KL前沿和TL;DR人评中胜过所测PPO。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 165,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1267778,
+      "sha256": "e91145b01d89139c008058ca5aca8f88279d9272754d48ad0aa7f3c48df524d8",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1221530,
+      "sha256": "d15dba00d1f3f69d9c4cf672391e4ebf3026943f4d3c8ca0d919e7e226b6167a",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 5666,
+      "sha256": "0ccd722cf629d017032587ce5deb13f9931872cabd292403cda48ca785798383",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 55268,
+      "sha256": "73ab6b1de62cfe56b2d25fc5b6dcaf839dd78dda71af61b2e3b498a73fac05c2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 51148,
+      "sha256": "3e2abc8a3c8a7f20c77ff7273db7192a3c21953487dcedb5db3323d8ef84a524",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 47274,
+      "sha256": "54114af417c82e45e91ec6dfbc15dffdbf2e59a216b73048e465c6bd51edc629",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 5396,
+      "sha256": "48fa6fb50a6c38f8d1b91a582092af1ce3f5f69571c083e11f6033cfcf8718d7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 107522,
+      "sha256": "9e5ec4735b0edd76d6d54cb63e84fbc32e2ad5d185088994f6e70437fc174599",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 19548,
+      "sha256": "646cc1346a405eaf083a5232bb1b9687b9e7a342feadcd1a6dcfd7498441ea7a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 293026,
+      "sha256": "e3dca076c3013370a34809ccb375bbbf8ceeaf52a581d1c7c924d110dbe3cb29",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 168092,
+      "sha256": "25f6c34a154fc9da6781507de7d537f86ca0219d1a507baa04757341cc11cdd9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 180498,
+      "sha256": "b320490f15848cae1f55b140c1d4d09e9fc978d3d5c0b794b899f724b856021a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 139538,
+      "sha256": "be79a0c54ffbb77521c72ceb0450a64233a00939ddca0852b5c432724da8c2fb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 195134,
+      "sha256": "0d3573885e4ab042354de5edca67846c47fffe6c6ae3d55dae5535088fdc4992",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 75058,
+      "sha256": "526d17318cf6d0bf8f7364f638c73112af52a9841bba803a1d8baaa5e03d02fa",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 232976,
+      "sha256": "43694bfa1ef00334a9eb712709637c899246dc9c7bd715bad1e889d35309a62d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 74512,
+      "sha256": "08446f17b3bafba0fc2c1f775235a279fb28fc5091c6eff38174e0bad99fc4f3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 215144,
+      "sha256": "3629a3d006852123efc2c9c9568ce6dd868b3878eba1643c4e049e602c0503bc",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/9ad44b9a-95bd-4ec1-910c-418362e3cd14"
+}
