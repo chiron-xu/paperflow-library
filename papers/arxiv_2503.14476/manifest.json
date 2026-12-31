@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2503.14476",
+  "slug": "arxiv_2503.14476",
+  "revision": "9611e0114213",
+  "arxiv_version": "v2",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:27:01+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "DAPO: An Open-Source LLM Reinforcement Learning System at Scale",
+  "title_zh": "DAPO：开源的大规模 LLM 强化学习系统",
+  "authors": [
+    "Qiying Yu",
+    "Zheng Zhang",
+    "Ruofei Zhu",
+    "Yufeng Yuan",
+    "Xiaochen Zuo",
+    "Yu Yue",
+    "Weinan Dai",
+    "Tiantian Fan",
+    "Gaohong Liu",
+    "Lingjun Liu",
+    "Xin Liu",
+    "Haibin Lin",
+    "Zhiqi Lin",
+    "Bole Ma",
+    "Guangming Sheng",
+    "Yuxuan Tong",
+    "Chi Zhang",
+    "Mofan Zhang",
+    "Wang Zhang",
+    "Hang Zhu",
+    "Jinhua Zhu",
+    "Jiaze Chen",
+    "Jiangjie Chen",
+    "Chengyi Wang",
+    "Hongli Yu",
+    "Yuxuan Song",
+    "Xiangpeng Wei",
+    "Hao Zhou",
+    "Jingjing Liu",
+    "Wei-Ying Ma",
+    "Ya-Qin Zhang",
+    "Lin Yan",
+    "Mu Qiao",
+    "Yonghui Wu",
+    "Mingxuan Wang"
+  ],
+  "year": 2025,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Bytedance Seed",
+  "org_domain": "seed.bytedance.com",
+  "icon_kind": "org",
+  "ai_rating": 4,
+  "arxiv_id": "2503.14476",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "GRPO",
+    "可验证奖励强化学习",
+    "非对称裁剪",
+    "动态采样",
+    "词元级策略梯度",
+    "超长奖励塑形"
+  ],
+  "one_line_summary": "DAPO改动了GRPO的裁剪、采样、损失归一化和长度奖励，在Qwen2.5-32B Base上将AIME 2024的avg@32从30%提到50%。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 120,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 572244,
+      "sha256": "4ed3bb68f9a17821fd548ff00a9e73605ec97e4b6c241e505ec3f073df9103d8",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 673304,
+      "sha256": "ee05cf1d1f41d54da0304c090efc8042778ec8b21d652b328f3512324a656cea",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 548,
+      "sha256": "162f6a6e3147d6d3700b7a2eca6ed13e041fee6014931444e6e6ff9e38179552",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 43158,
+      "sha256": "522ff21c7e30e619e3c3e5d4901188afd23c6bf3fcfce49024e45bfa0f7173b8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 50402,
+      "sha256": "4c02ec4422215047b5f73727655093ba97d7e00fde7df0230ff5dc389801bda0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 54742,
+      "sha256": "6aa1bd147b273b873476689ead05e0640256394ced2bee0b9b638db2b03b16d3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 46732,
+      "sha256": "f2f423ed98a978b44ad3705decebfc685492a662613f2b8e60bf3837c1d3c3e0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 61248,
+      "sha256": "f86ef1c3fc14b531c2d9b65ca8203237586f434220cb19feb78b1cc6ae51d1d8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 23014,
+      "sha256": "336e83245972874aeb0fba12367d0f56fad589c29446fbd38b1ccde8fa910153",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 103776,
+      "sha256": "450b34608a7c97f3a30d5bf0a5931b35560463767c70ecac38a241edb2316a25",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 188656,
+      "sha256": "e952c077c7101951d89a675e164369d09ccae315d0e776fc762bc506ef03b0b3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 108556,
+      "sha256": "410029836abd57556460ce4fb472fe6a2b4c4f786950edc5e6b527b2bd51c6ae",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 48662,
+      "sha256": "7c93dcd5de957f778785e2272c2f95f62b7bce9c9ac322d37a508def7604b169",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/c994a336-40a3-4b90-878a-a24dc2c0420d"
+}
