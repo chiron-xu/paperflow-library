@@ -48,6 +48,7 @@
 
 | 论文 | 年份 | arXiv / DOI | 贡献者 | 入口 |
 | :--- | :---: | :---: | :--- | :--- |
+| GLM-5：从氛围编程（Vibe Coding）到智能体工程（Agentic Engineering） | 2026 | [`2602.15763`](https://arxiv.org/abs/2602.15763) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2602.15763) |
 | Gemma 4 技术报告 | 2026 | [`2607.02770`](https://arxiv.org/abs/2607.02770) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2607.02770) |
 | Kimi K3：开放的前沿智能 | 2026 | [`2607.24653`](https://arxiv.org/abs/2607.24653) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2607.24653) |
 | Kimi K2.5：视觉 Agent 智能 | 2026 | [`2602.02276`](https://arxiv.org/abs/2602.02276) | 匿名 | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2602.02276) |
@@ -67,9 +68,8 @@
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
 | Gemini：一个能力卓越的多模态模型家族 | 2023 | [`2312.11805`](https://arxiv.org/abs/2312.11805) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2312.11805) |
 | LLaMA：开放且高效的基座语言模型 | 2023 | [`2302.13971`](https://arxiv.org/abs/2302.13971) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2302.13971) |
-| 直接偏好优化：你的语言模型其实是一个 Reward Model | 2023 | [`2305.18290`](https://arxiv.org/abs/2305.18290) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290) |
 
-当前共收录 **23** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+当前共收录 **24** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
