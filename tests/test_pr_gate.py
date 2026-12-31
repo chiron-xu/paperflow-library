@@ -301,6 +301,62 @@ def test_br_separated_contributions_roster_with_punctuation_variants_passes(make
     assert offline(manifest, root)["translated_blocks"] == 2
 
 
+def test_subteam_role_marker_rosters_code_blocks_and_latex_urls_pass(make_submission):
+    subteam_en = (
+        "Sandhini Agarwal, Suchir Balaji, Mo Bavarian, Che Chang, "
+        "Sheila Dunning, Leo Gao, Jonathan Gordon, Peter Hoeschele"
+    )
+    subteam_zh = subteam_en.replace(", ", "、")
+    role_en = "<br/>".join([
+        "Core contributors", "Aishwarya Kamath", "Johan Ferret", "Shreya Pathak",
+        "Nino Vieillard", "Ramona Merhej", "Sarah Perrin", "Tatiana Matejovicova",
+    ])
+    role_zh = "核心贡献者：" + "、".join([
+        "Aishwarya Kamath", "Johan Ferret", "Shreya Pathak",
+        "Nino Vieillard", "Ramona Merhej", "Sarah Perrin", "Tatiana Matejovicova",
+    ])
+    marker_en = "<br/>".join([
+        "a", "Sneha Kudugunta", "Dan Banica", "François-Xavier Aubet",
+        "Anton Älgmyr", "Trevor Strohman", "Tomasz Kępa", "Ágoston Weisz",
+    ])
+    marker_zh = "a Sneha Kudugunta Dan Banica François-Xavier Aubet Anton Älgmyr Trevor Strohman Tomasz Kępa Ágoston Weisz"
+    go_code = (
+        'package main\nimport ("crypto/md5"\n"net/http")\n'
+        'type User struct { ID string }\n'
+        'func (u *User) token(secret string) string { key := []byte(secret); return string(key) }'
+    )
+
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].extend([
+            dict(block, block_id="subteam", order_index=1, section_title="Distributed training infrastructure",
+                 en_html=f"<p>{subteam_en}</p>", draft_zh_html=f"<p>{subteam_zh}</p>"),
+            dict(block, block_id="role_header", order_index=2, section_title="8 Discussion and Conclusion",
+                 en_html=f"<p>{role_en}</p>", draft_zh_html=f"<p>{role_zh}</p>"),
+            dict(block, block_id="marker_roster", order_index=3, section_title="11 Contributions and Acknowledgments",
+                 en_html=f"<p>{marker_en}</p>", draft_zh_html=f"<p>{marker_zh}</p>"),
+            dict(block, block_id="go_prompt", order_index=4, section_title="F.4 Prompt",
+                 en_html=f"<p>{go_code}</p>", draft_zh_html=f"<p>{go_code}</p>"),
+            dict(block, block_id="bib_latex_url", order_index=5, kind="passthrough", translatable=False,
+                 section_title="References",
+                 en_html="<p>{https://gamefaqs.gamespot.com/gameboy/367023-Pok\\'emon-red-version/faqs/64175}</p>",
+                 draft_zh_html=""),
+        ])
+
+    manifest, root = make_submission(mutate=mutate)
+    assert offline(manifest, root)["translated_blocks"] == 5
+
+
+def test_real_backslash_href_attribute_is_still_rejected(make_submission):
+    def mutate(bundle):
+        bundle["blocks"][0]["en_html"] = '<p><a href="https://example.com\\bad">link</a></p>'
+
+    manifest, root = make_submission(mutate=mutate)
+    with pytest.raises(WireError, match="Unsafe link URL"):
+        offline(manifest, root)
+
+
 @pytest.mark.parametrize("kind", ["paragraph", "abstract", "theorem"])
 def test_zero_cjk_paragraph_fails_even_when_document_and_share_pass(make_submission, kind):
     def mutate(bundle):

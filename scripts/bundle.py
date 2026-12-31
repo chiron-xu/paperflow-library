@@ -344,7 +344,7 @@ LOCAL_PATH = re.compile(
 HTTP_URL = re.compile(r"""\bhttps?://(?=[\w\[])[^\s<>"`\\]+""", re.IGNORECASE)
 MARKUP = re.compile(r"<(?:[a-z][a-z0-9:_-]*(?=[\s/>])|[?!])", re.IGNORECASE)
 MARKDOWN = MarkdownIt("commonmark", {"html": True})
-WEB_URL = re.compile(r"""(?:https?:)?//[a-z0-9-][^\s<>"'`\]\[，。；]+""", re.IGNORECASE)
+WEB_URL = re.compile(r"""(?:https?:)?//[a-z0-9-][^\s<>"'`\\\]\[{}，。；]+""", re.IGNORECASE)
 SPAM_HOSTS = frozenset({
     "bit.ly", "tinyurl.com", "t.co", "goo.gl", "rebrand.ly", "cutt.ly", "is.gd",
     "doubleclick.net", "googlesyndication.com", "adservice.google.com",
@@ -394,6 +394,25 @@ ROSTER_HEADING = re.compile(
 ROSTER_SEPARATOR = re.compile(r"[\n,，、;；·]+")
 ROSTER_PUNCT = re.compile(r"[’'-]+")
 ROSTER_LABEL = re.compile(r"^[^:：]{1,72}[:：]\s*|^[^.]{2,72}\.\s+(?=[A-Z][a-z])")
+ROSTER_ROLE_LINE = re.compile(
+    r"^(?:core\s+)?(?:contributors?|authors?|support(?:\s+staff)?|sponsors?|"
+    r"(?:technical\s+)?advisors?|leads?|leadership|team|acknowledg(?:e)?ments?|credits?)"
+    r"(?:\s*\([^)]{1,40}\))?\s*$",
+    re.IGNORECASE,
+)
+ROSTER_CJK_PREFIX = re.compile(r"^[\u3400-\u9fff（）()\s]{2,24}(?=[A-Z][A-Za-z])")
+ROSTER_NAME_PARTICLES = frozenset({
+    "al", "ben", "bin", "da", "de", "del", "della", "den", "der", "di", "du", "e",
+    "el", "ibn", "la", "le", "mac", "mc", "st", "ter", "van", "von", "y",
+})
+CODE_DECLARATION = re.compile(
+    r"\b(?:package\s+[A-Za-z_]\w*|import\s*(?:\(|\"|[\w.]+)|"
+    r"func\s+(?:\([^)]*\)\s*)?[A-Za-z_]\w*\s*\(|"
+    r"type\s+[A-Za-z_]\w*\s+struct\s*\{|"
+    r"def\s+[A-Za-z_]\w*\s*\(|class\s+[A-Za-z_]\w*\s*[:({]|"
+    r"return\s+[\w&*({\[\"']|#include\s*<)",
+)
+CODE_SYNTAX_CHARS = re.compile(r"[{}()\[\];:=<>]")
 FORBIDDEN_ATTRS = frozenset("""
     action formaction srcdoc ping manifest background poster data codebase archive profile
     http-equiv contenteditable autofocus attributionsrc sizes xml:base base longdesc
@@ -627,13 +646,23 @@ def roster_text(markup: str) -> str:
 def is_preserved_contributor_roster(
     section_title: str, original: str, translation: str, *, original_html: str = "", translation_html: str = "",
 ) -> bool:
-    if not ROSTER_HEADING.search(section_title):
-        return False
-
+    has_roster_heading = bool(ROSTER_HEADING.search(section_title))
     source_raw = (roster_text(original_html) if original_html else "") or original
     target_raw = (roster_text(translation_html) if translation_html else "") or translation
-    source = ROSTER_SEPARATOR.split(source_raw)
-    source[0] = ROSTER_LABEL.sub("", source[0], count=1)
+    source = [item.strip() for item in ROSTER_SEPARATOR.split(source_raw) if item.strip()]
+    if not source:
+        return False
+    source[0] = ROSTER_LABEL.sub("", source[0], count=1).strip()
+
+    dropped_marker: str | None = None
+    if len(source) >= 7:
+        first = source[0]
+        if ROSTER_ROLE_LINE.fullmatch(first):
+            source = source[1:]
+        elif len(first) == 1 and first.islower():
+            dropped_marker = first
+            source = source[1:]
+
     names = [words for item in source if (words := WORD.findall(item))]
 
     # The heading alone is insufficient. Check each source entry's name shape and token sequence.
@@ -645,11 +674,30 @@ def is_preserved_contributor_roster(
         for name in names
     ):
         return False
+    if not has_roster_heading and any(
+        len(word) >= 2 and word[0].islower() and word.casefold() not in ROSTER_NAME_PARTICLES
+        for name in names for word in name
+    ):
+        return False
 
     norm = lambda word: ROSTER_PUNCT.sub("", word).casefold()
     flat_source = [norm(word) for item in names for word in item]
-    flat_target = [norm(word) for word in WORD.findall(ROSTER_LABEL.sub("", target_raw, count=1))]
+    target_stripped = ROSTER_LABEL.sub("", target_raw, count=1).strip()
+    target_stripped = ROSTER_CJK_PREFIX.sub("", target_stripped, count=1).strip()
+    flat_target = [norm(word) for word in WORD.findall(target_stripped)]
+    if dropped_marker and flat_target and flat_target[0] == dropped_marker:
+        flat_target = flat_target[1:]
     return flat_source == flat_target
+
+
+def is_preserved_code_block(original: str, translation: str) -> bool:
+    if len(CODE_DECLARATION.findall(original)) < 2 or len(CODE_SYNTAX_CHARS.findall(original)) < 8:
+        return False
+    if "{" not in original and "def " not in original:
+        return False
+    src_tokens = [word.casefold() for word in WORD.findall(original)]
+    tgt_tokens = [word.casefold() for word in WORD.findall(translation)]
+    return len(src_tokens) >= 12 and src_tokens == tgt_tokens
 
 
 def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
@@ -731,7 +779,7 @@ def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
             continue
         if is_preserved_contributor_roster(
             block.section_title, original, text, original_html=block.en_html, translation_html=markup,
-        ):
+        ) or is_preserved_code_block(original, text):
             continue
         if length >= 150 and not cjk:
             raise WireError("Substantial translated prose of at least 150 characters has no CJK text")
