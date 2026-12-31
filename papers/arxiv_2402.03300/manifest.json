@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2402.03300",
+  "slug": "arxiv_2402.03300",
+  "revision": "452fc75a4238",
+  "arxiv_version": "v3",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:25:24+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+  "title_zh": "DeepSeekMath：突破开放语言模型的数学推理极限",
+  "authors": [
+    "Zhihong Shao",
+    "Peiyi Wang",
+    "Qihao Zhu",
+    "Runxin Xu",
+    "Junxiao Song",
+    "Xiao Bi",
+    "Haowei Zhang",
+    "Mingchuan Zhang",
+    "Y. K. Li",
+    "Y. Wu",
+    "Daya Guo"
+  ],
+  "year": 2024,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "DeepSeek-AI",
+  "org_domain": "deepseek.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2402.03300",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "foundation",
+    "GRPO",
+    "数学继续预训练",
+    "fastText 网页筛选",
+    "过程监督",
+    "自一致性解码"
+  ],
+  "one_line_summary": "先看表 1 的等词元语料对照，再看表 5 和图 7：迭代筛选提高了基座分数，GRPO 将 7B 模型的无工具 MATH 单答推到 51.7%，却没有提高所测的 Pass@K。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 188,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1098965,
+      "sha256": "ed6f51d3cdd78804517d73f720e2160017128b0d595f14ea4516fe60d575c2ab",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1772062,
+      "sha256": "ae0b7149e60d8e3c85beb33171e3fc9aa81269910a452c47486b3a3a1298c8d6",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 2250,
+      "sha256": "6cf08eb0b86d2da9041ee44ceab72196aa14925961e1007461741c3ba3ec135f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 61914,
+      "sha256": "2f5a2bd3f1eb1cf53dbed8990fbde186a600f38f67809730ad80f7125427929d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 40144,
+      "sha256": "8b7863c483be109b6a0e3419e01f7c5c3a1335fdfa66b7ad9dab1486a3092825",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 76804,
+      "sha256": "7c3a0233cf6917902d0820213137edd119ce8e562014628a4ff27699babe16bf",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 48442,
+      "sha256": "79a5d90f56e62a055f8a87396953a583019f575dc19ed53352f1082d568f9df8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 34778,
+      "sha256": "3c0a052162ccc3f2b90b1fd2160a3dba61b81e13f96fd760a4bc1696fa51d8cd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 173232,
+      "sha256": "309b02ca9de3174d7357f6eb1e275f5466a452450f72ece0cfda7fa385840df4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 66872,
+      "sha256": "34c9434e4b2fff3ed055f03215d0a728ccfddd67923e589f674b0b11ea886906",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 64358,
+      "sha256": "0edd634f7aa33494ddcbc176412c36478d0732b34147d61c235f503e4dfe467f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 58642,
+      "sha256": "090570c77deca8024065eb9caf1507fe92cea9e67f3795ab0ac659df41baf1cc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 15876,
+      "sha256": "14a2ec3d4e74d2466f581b344bc48698715c8e18607064a09c70007df9bfa80d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 46688,
+      "sha256": "3833ff07b53c1d2ec5c5bafac1593dc84d651f417eb173b1df2394c4dac04c80",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 119792,
+      "sha256": "c01b5c624706c7092b910a175ef3d7f06083c2ad1d2b2be959d06e02270cdec5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 361052,
+      "sha256": "71b0d1e6d9d8849a96c55ead77d35551cb4a2e102ebd1b55674509fdbfdbbe67",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 49020,
+      "sha256": "0082d8ce6ea44a09032f6725e4c8d77fbec8af8133d56e61be82e5835bdcf626",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 122060,
+      "sha256": "7b5d743f83c6667842f1b071329eea7e99abc317184e708dba9e5221aca364e8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 78678,
+      "sha256": "92c6672e24ba76aa915c1f7a7d85dd3733300a4f5e99500f083d73ef117c5378",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 85482,
+      "sha256": "76fa2c9ae04776554969e607ddcfaa1719f98dda8809dbdd8f27089fa0aca14b",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/620ca469-b023-401b-a167-6e120287f28c"
+}
