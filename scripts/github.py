@@ -31,7 +31,7 @@ from scripts.retry import HTTP_BACKOFF, MAX_DELAY, TRANSIENT_HTTP, retry_after_s
 GATE_LABELS = ("gate:passed", "gate:failed")
 REVIEW_LABELS = ("ai-review:pass", "ai-review:needs-human", "ai-review:reject", "ai-review:done")
 REVIEW_MARKER = "<!-- paperflow-ai-review-v1 "
-REVIEW_SCORE_FIELDS = ("translation_accuracy", "terminology_consistency", "insight_fidelity", "safety_clean")
+REVIEW_SCORE_FIELDS = ("translation_accuracy", "terminology_consistency", "insight_fidelity")
 GATE_MARKER = "paperflow-gate-v1"
 GATE_CHECK = "gate"
 ACTION_APP = "github-actions"

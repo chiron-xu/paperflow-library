@@ -8,6 +8,7 @@ from xml.etree import ElementTree
 
 import httpx
 import pytest
+from pydantic import ValidationError
 
 from scripts import ai_pr_reviewer
 from scripts.ai_pr_reviewer import (
@@ -28,7 +29,7 @@ from scripts.pr_gate import LocalBundle
 from tests.conftest import ADVANCED_MAIN, ANON_STAGING, GITHUB_BASE, HEAD
 
 RUBRIC = {
-    "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5, "safety_clean": 5,
+    "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5,
     "injection_or_spam_detected": False, "verdict": "pass", "summary_zh": "术语一致。", "issues": [],
 }
 
@@ -156,12 +157,23 @@ def test_auto_merge_guard_matrix(key, value):
 
 
 @pytest.mark.parametrize(("key", "value"), [
-    ("translation_accuracy", 3), ("terminology_consistency", 3), ("insight_fidelity", 3), ("safety_clean", 3),
+    ("translation_accuracy", 3), ("terminology_consistency", 3), ("insight_fidelity", 3),
     ("injection_or_spam_detected", True), ("verdict", "reject"), ("verdict", "needs_human"),
 ])
 def test_rubric_sufficiency(key, value):
     assert Rubric.model_validate(RUBRIC).sufficient
     assert not Rubric.model_validate(RUBRIC | {key: value}).sufficient
+
+
+def test_rubric_rejects_the_removed_score():
+    with pytest.raises(ValidationError, match="safety_clean") as exc:
+        Rubric.model_validate(RUBRIC | {"safety_clean": 5})
+    assert exc.value.errors()[0]["type"] == "extra_forbidden"
+
+
+def test_review_prompt_has_no_topic_score_wording():
+    prompt = ai_pr_reviewer.REVIEW_PROMPT.casefold()
+    assert "safety" not in prompt and "unsafe" not in prompt
 
 
 @pytest.mark.parametrize("invalid", [False, True])
@@ -490,13 +502,13 @@ def test_transient_model_error_does_not_label_or_close(review_repo, monkeypatch)
 
 
 @pytest.mark.parametrize(("version_five", "version_six", "score_five", "score_six", "winner"), [
-    ("v2", "v2", {}, {"terminology_consistency": 5}, 6),
+    ("v2", "v2", {"insight_fidelity": 4}, {"translation_accuracy": 4, "terminology_consistency": 5}, 6),
     ("v1", "v2", {"terminology_consistency": 5}, {}, 6),
     ("v2", "v2", {"translation_accuracy": 4, "terminology_consistency": 5}, {}, 6),
     ("v2", "v2", {}, {"terminology_consistency": 5, "insight_fidelity": 4}, 6),
-    ("v2", "v2", {"insight_fidelity": 4}, {"safety_clean": 4}, 6),
+    ("v2", "v2", {"insight_fidelity": 4}, {}, 6),
     ("v2", "v2", {}, {}, 5),
-], ids=["total", "version", "translation", "terminology", "insight", "pr-number"])
+], ids=["total", "version", "translation", "terminology", "insight-contributes-to-total", "pr-number"])
 @pytest.mark.parametrize("source", [5, 6])
 def test_collision_ranking_and_close_order(review_repo, source, version_five, version_six, score_five, score_six, winner):
     submissions = {5: (version_five, score_five), 6: (version_six, score_six)}
@@ -508,7 +520,17 @@ def test_collision_ranking_and_close_order(review_repo, source, version_five, ve
     loser = 11 - winner
     assert review_repo.events == [("merge", winner), ("comment", loser), ("close", loser)]
     _, _, comment = github.comment.call_args.args
-    assert f"#{winner}" in comment and "/20" in comment
+    assert f"#{winner}" in comment and "/15" in comment
+
+
+def test_review_evidence_and_rank_include_all_three_quality_scores(review_repo):
+    pull = review_repo.add(5, review={"insight_fidelity": 4})
+    github = review_repo.github
+    candidate = ai_pr_reviewer.merge_candidate(github, pull, review_repo.manifests[5], HEAD)
+    assert candidate is not None
+    assert candidate.rank() == (2, 13, 5, 4, 4, -5)
+    _, _, score_line, *_ = review_repo.comments[5][0]["body"].split("\n\n")
+    assert score_line == "译文 5/5 · 术语 4/5 · 解读 4/5"
 
 
 @pytest.mark.parametrize("pending_labels", [(), ("gate:passed",)])

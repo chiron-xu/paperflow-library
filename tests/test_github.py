@@ -227,18 +227,20 @@ def test_replace_labels_checks_against_its_own_successful_deletion(respx_mock):
 
 
 REVIEW_RECORD = {
-    "head_sha": HEAD, "verdict": "pass", "sufficient": True, "total_score": 19,
-    "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5, "safety_clean": 5,
+    "head_sha": HEAD, "verdict": "pass", "sufficient": True, "total_score": 14,
+    "translation_accuracy": 5, "terminology_consistency": 4, "insight_fidelity": 5,
 }
 
 
 @pytest.mark.parametrize("owned", [False, True])
-def test_review_evidence_ignores_spoofed_comments_and_accepts_legacy_format(respx_mock, monkeypatch, owned):
+def test_review_evidence_ignores_spoofed_and_legacy_comments(respx_mock, monkeypatch, owned):
     monkeypatch.delenv("GITHUB_COMMENT_LOGIN", raising=False)
-    forged = dict(REVIEW_RECORD, total_score=20, terminology_consistency=5)
+    forged = dict(REVIEW_RECORD, total_score=15, terminology_consistency=5)
+    legacy = dict(REVIEW_RECORD, total_score=19, safety_clean=5)
     comments = [
         {"user": {"login": "contributor"}, "body": f"{REVIEW_MARKER}{wire_json(forged).decode()} -->"},
         {"user": {"login": "github-actions[bot]"}, "body": f"{REVIEW_MARKER}{HEAD} -->\n\nLegacy review"},
+        {"user": {"login": "github-actions[bot]"}, "body": f"{REVIEW_MARKER}{wire_json(legacy).decode()} -->"},
     ]
     if owned:
         comments.append({"user": {"login": "github-actions[bot]"},
@@ -251,7 +253,7 @@ def test_review_evidence_ignores_spoofed_comments_and_accepts_legacy_format(resp
 
 @pytest.mark.parametrize(("field", "value"), [
     ("head_sha", OTHER_HEAD), ("translation_accuracy", True), ("terminology_consistency", 0),
-    ("insight_fidelity", 6), ("safety_clean", 5.0), ("total_score", 20), ("sufficient", "true"),
+    ("insight_fidelity", 6), ("insight_fidelity", 5.0), ("total_score", 15), ("total_score", 16), ("sufficient", "true"),
     ("verdict", "needs_human"),
 ])
 def test_review_evidence_rejects_stale_or_invalid_metadata(respx_mock, monkeypatch, field, value):
