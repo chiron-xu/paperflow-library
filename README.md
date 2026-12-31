@@ -59,6 +59,7 @@
 | Qwen-Image 技术报告 | 2025 | [`2508.02324`](https://arxiv.org/abs/2508.02324) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2508.02324) |
 | Qwen3 技术报告 | 2025 | [`2505.09388`](https://arxiv.org/abs/2505.09388) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2505.09388) |
 | DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
+| 以最优方式扩展 LLM 的测试时算力，可能比扩大模型参数规模更有效 | 2024 | [`2408.03314`](https://arxiv.org/abs/2408.03314) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2408.03314) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
 | 直接偏好优化：你的语言模型其实是一个 Reward Model | 2023 | [`2305.18290`](https://arxiv.org/abs/2305.18290) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290) |
