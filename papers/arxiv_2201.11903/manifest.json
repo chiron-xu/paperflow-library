@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2201.11903",
+  "slug": "arxiv_2201.11903",
+  "revision": "a4c301f44126",
+  "arxiv_version": "v6",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:02:14+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+  "title_zh": "思维链提示激发大语言模型的推理能力",
+  "authors": [
+    "Jason Wei",
+    "Xuezhi Wang",
+    "Dale Schuurmans",
+    "Maarten Bosma",
+    "Brian Ichter",
+    "Fei Xia",
+    "Ed Chi",
+    "Quoc Le",
+    "Denny Zhou"
+  ],
+  "year": 2022,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Google Research, Brain Team",
+  "org_domain": "research.google",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "2201.11903",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "Chain-of-Thought Prompting",
+    "Few-Shot In-Context Learning",
+    "Model Scaling",
+    "Arithmetic Reasoning",
+    "Symbolic Length Generalization"
+  ],
+  "one_line_summary": "把逐步解题过程放在少样本示例的答案之前，能让大模型在多步题上显著超过直接作答；GSM8K上PaLM 540B提高了39个百分点。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 224,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1364280,
+      "sha256": "f2583e0fe0aebf56b8af5b961cdca12702b14d4b86f3349357547c5f59211c72",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 819559,
+      "sha256": "1222d0c4eaee46f6b8ac902dc182cc684fca1a06ab978fce7b7dea11d71b4ee0",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 540,
+      "sha256": "f8968f7c16987dbd85bf6d639f0feeb8bdc4479044acb3d821179325ab4a093e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_11.webp",
+      "size": 45530,
+      "sha256": "e5cd3e180fda005582a641a243d31f3e4454a54828c2f4cae9017829afa4046d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 4640,
+      "sha256": "81dac6de3b664883f3f1afa17878f46b2203908b3e2d1f9780068891c49773b5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 54326,
+      "sha256": "3de0d981a62853f21ed58751f73c58069b03d0e6cd37a5ce9ef57a121606a6ab",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 2530,
+      "sha256": "bea3a1bc73a1fa5bccd4c8c046b85b36b59459b6ad267c8f4e6efd9c135966f4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 3644,
+      "sha256": "e995601f8234d4d6b21cd32efb17d91827d81909594d67ecef59e931e3279a61",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 42336,
+      "sha256": "2b7fe24986192d21fdc5294bab901b51b737641f3a4c516efa0f3918efbd445f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_8.webp",
+      "size": 4276,
+      "sha256": "d8e792cafc8b82b8b9cabfcbbaeca5625f78dcff927c91f0c6fd7745345a0254",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 87340,
+      "sha256": "4b2eb21abd599380c81d3b3ca7b73f754e8865f25c8e6628916e663cd1910cfb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 212286,
+      "sha256": "5411f738d15496029e79af21e21d48ba9fb5c9a585005c3bc97d0b4dd23fe6ee",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_11.webp",
+      "size": 165010,
+      "sha256": "bd13226ea06bc776d92f23609a0989ba82959b36d8afcce9db1584a8bebf3eea",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_12.webp",
+      "size": 148732,
+      "sha256": "7adbb62a06ffc6e3cba1f0ab411d9b2afe60800662b915e1429a11b6241d1f25",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_13.webp",
+      "size": 49634,
+      "sha256": "7f0d8c71fb148af8e533dd8206ae99f04694eeb05d8c45de2b1f6723fafae059",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_14.webp",
+      "size": 65934,
+      "sha256": "65edb5e6756f2b83d623a23bf7898f4e759652259126f394eda3cd9387afdf4b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_15.webp",
+      "size": 140454,
+      "sha256": "5b092f43e92feddb2c7786564db35a5ea2df01dda550034378a0894130471b5e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_16.webp",
+      "size": 105168,
+      "sha256": "68a34d320d36036a07697588a148c4f06e404e01475694c3eba4c1740fae8d4f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_17.webp",
+      "size": 121588,
+      "sha256": "f1ada39907a1b7b77be288eb6d73ae47c0e7ff1b6a1269fae52aa21dba45b2b3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_18.webp",
+      "size": 114514,
+      "sha256": "d2b6f54332ee67319a167f3619de5cab9d36f7a2bf15fab123ab1d4d084a1dd4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_19.webp",
+      "size": 144798,
+      "sha256": "d066d6dc2eb86202248e6ac49db5b1f0ccf23515c6b663bcff3d5392835e1429",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 95590,
+      "sha256": "ec1be5103254cdda33677f016243c801a2ecb3fadd87a6c1e33c6852c61b9fa2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_20.webp",
+      "size": 216126,
+      "sha256": "e5bad55f6a52a86580375d1211ee88df98cfc69b0f272896dbcd5d3c8740c967",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_21.webp",
+      "size": 119494,
+      "sha256": "b2fdbcbdc524e60b20eae62b02980a3801d4bc7d09a108c62c76d1c59c7d7cec",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_22.webp",
+      "size": 77950,
+      "sha256": "7c33f21418c8faacaf2b9d4ee6802b8fbab3ae21b5c768a07f351f2a0d45fca6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_23.webp",
+      "size": 238734,
+      "sha256": "ca7a22e3c9fcc6527c0c686071e04a94cceca6d008231202d2f4892e0ed051be",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_24.webp",
+      "size": 219714,
+      "sha256": "7462c0b5333b5445af78738904870c75ffee143d9c571379d2542d5c43477be2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_25.webp",
+      "size": 156554,
+      "sha256": "db3babd874862e91eafc0105c88b7929e10dc583e31113f48d78d0362ddc8a5e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_26.webp",
+      "size": 173626,
+      "sha256": "78882117256a30d5057ee93c6c7d26a7dba6e7fc5a4cbf8094828af4156f7a98",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_27.webp",
+      "size": 164616,
+      "sha256": "e1d5fcf26544c5dd3a65c0923a194efbc04c9eb6d2a50370e0fbe6eca9d556ff",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_28.webp",
+      "size": 227218,
+      "sha256": "88b21ad268ca09659e511e50aa583870c8e712f0ced67ea9c3028719ab963281",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_29.webp",
+      "size": 218934,
+      "sha256": "a261fb8783761bf1d698077fa42a3de4e7cbc9715ec694fef4f46d2cb2f39fd6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 79302,
+      "sha256": "e8edc7e043856a971f22c58c3caefef215b6a7e21484e5e0830a1b8b5c6b3ce1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_30.webp",
+      "size": 248540,
+      "sha256": "c304f15acd1606cd150fe18083d2bbc04070dbe67ba3d3d34d6430e8ebc5984e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 103282,
+      "sha256": "ee27bc002f38d736f9c4af1a3b7fbc9ea6ee6cb5e162554d4e8155defda685ae",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 85878,
+      "sha256": "830b46b0776fba867335a630cd3a36913c1a0e90df60c5155cb3a47355e79929",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 76270,
+      "sha256": "a698cb37f1dbc5ba858354159ae291bd8f4713190c6e7a63a7a572ec616aadea",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 52710,
+      "sha256": "13a18be9fd454d3db59ba57049872a1fbb90c90f17c2bba5d6ecf3c908b68e56",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 114236,
+      "sha256": "eae03a7a4e5bd3f610f625f0c66c307302ea47d385007e7552590b4d6234142d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 302998,
+      "sha256": "7353b0200678d49fdf12ee2df957d4e7a05ce2db91658ff3486fc39bcd02a378",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 211392,
+      "sha256": "80a71f0dffb18abc4833ae6ccdc74b0b49d98eaa5ef422d4a98bafef9b1a1b1a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_10.webp",
+      "size": 589124,
+      "sha256": "a35c54367441ac2b4ce6101f0f2b547ac881ed8ab0ef161bdcabf482284966b8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 566428,
+      "sha256": "9378b9aeeeac2e25762700406627715d432aefe03759a5343527a53bf167d5d4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 86864,
+      "sha256": "26b680b26c416a5e3efacb1725fff464e2b6d18afba1dc89b2d2e4bce0ca1894",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/7c8d49fc-ad50-4ff7-8464-86b1be4b88eb"
+}
