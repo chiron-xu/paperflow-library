@@ -66,10 +66,10 @@
 | 以最优方式扩展 LLM 的测试时算力，可能比扩大模型参数规模更有效 | 2024 | [`2408.03314`](https://arxiv.org/abs/2408.03314) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2408.03314) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
 | DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
+| 让我们逐步验证 | 2023 | [`2305.20050`](https://arxiv.org/abs/2305.20050) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2305.20050) |
 | Gemini：一个能力卓越的多模态模型家族 | 2023 | [`2312.11805`](https://arxiv.org/abs/2312.11805) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2312.11805) |
-| LLaMA：开放且高效的基座语言模型 | 2023 | [`2302.13971`](https://arxiv.org/abs/2302.13971) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2302.13971) |
 
-当前共收录 **25** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+当前共收录 **26** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
