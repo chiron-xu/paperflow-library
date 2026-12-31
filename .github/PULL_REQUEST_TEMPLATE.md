@@ -6,5 +6,5 @@
 ## Checklist
 
 - [ ] This submission contains only public academic papers (no internal, private, or confidential documents).
-- [ ] Manifests follow `papers/<canonical_key>/manifest.json` and contain no binary files in Git.
+- [ ] Manifests follow `papers/<slug>/manifest.json` and contain no binary files in Git.
 - [ ] `uv run pytest -q` passes locally (for tooling or workflow changes).
