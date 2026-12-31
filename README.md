@@ -65,6 +65,7 @@
 | 直接偏好优化：你的语言模型其实是一个 Reward Model | 2023 | [`2305.18290`](https://arxiv.org/abs/2305.18290) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290) |
 | 利用人类反馈训练语言模型遵循指令 | 2022 | [`2203.02155`](https://arxiv.org/abs/2203.02155) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155) |
 | 思维链提示激发大语言模型的推理能力 | 2022 | [`2201.11903`](https://arxiv.org/abs/2201.11903) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903) |
+| 语言模型能够进行少样本学习 | 2020 | [`2005.14165`](https://arxiv.org/abs/2005.14165) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165) |
 
 <!-- PAPERFLOW_CATALOG_END -->
 
