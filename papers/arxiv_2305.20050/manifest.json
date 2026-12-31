@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2305.20050",
+  "slug": "arxiv_2305.20050",
+  "revision": "dd31d7478887",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:23:52+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "Let’s Verify Step by Step",
+  "title_zh": "让我们逐步验证",
+  "authors": [
+    "Hunter Lightman",
+    "Vineet Kosaraju",
+    "Yura Burda",
+    "Harri Edwards",
+    "Bowen Baker",
+    "Teddy Lee",
+    "Jan Leike",
+    "John Schulman",
+    "Ilya Sutskever",
+    "Karl Cobbe"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "OpenAI",
+  "org_domain": "openai.com",
+  "icon_kind": "org",
+  "ai_rating": 4,
+  "arxiv_id": "2305.20050",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "Process Supervision",
+    "Reward Modeling",
+    "Best-of-N",
+    "Active Learning",
+    "Mathematical Reasoning"
+  ],
+  "one_line_summary": "同一生成器给出候选时，逐步监督训练的 PRM 比 ORM 和多数投票更容易选中正确答案，且优势随候选数扩大。",
+  "icon_rel_path": "assets/org_icon.svg",
+  "cover_rel_path": "assets/pdf_fig_1.webp",
+  "translatable_blocks": 131,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 594276,
+      "sha256": "815fdeeca1e072fa921465dfb69b368a2a2b7d903a8a76ff7a16bb4c9d94137a",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 4323569,
+      "sha256": "390880228898d1ff5c88a04e7908687e2927b4e0343ee6441ffabdcc6cbfc064",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.svg",
+      "size": 2210,
+      "sha256": "77b5cb2b432987eaa5c7fdc0228ed2b53f7f294bf4a543d3b6e0650882eca739",
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "assets/pdf_audit_p23_3477dad6.webp",
+      "size": 66224,
+      "sha256": "96a7da925b19985b452435cd024f756652abc7b402c44b8fd490eec42ca38219",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p24_5ffff7c7.webp",
+      "size": 41536,
+      "sha256": "0b32282e695eac4593ef264ce889b75ddcfcf3add45590ae8a30eaf6e1193a3a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p24_dd3e1d90.webp",
+      "size": 77222,
+      "sha256": "e0995aeb5d57b46a057dfae91ce435cee31276ad3a212c84001af2e0bc284bcb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p25_58b8f2e3.webp",
+      "size": 64780,
+      "sha256": "c5b6c010b7b418b5ac52998a1a3067bc3dc6fe2cda10ed34bb7f1482a5a893f4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p25_e37eed40.webp",
+      "size": 52844,
+      "sha256": "98abbaecafa90d16a33ed8d198089f0f24fc20868a1dc89441fd2d3b20448014",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p26_6a988b8f.webp",
+      "size": 48568,
+      "sha256": "4b9261d8f6f3d69e595fe36a13d072995eda2f16384cdebd7fd0786661f9a49d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p26_9cd9f505.webp",
+      "size": 48386,
+      "sha256": "5cb1fe00c46fdbeaf30e637f44f647972916b3176536b0aa836fdab88c2d190b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p27_5da7df5f.webp",
+      "size": 66708,
+      "sha256": "a28a006011a70e455429abc92f3ba337afc00c7618fec8cf869fd3298b721731",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p27_b687531d.webp",
+      "size": 56266,
+      "sha256": "407413224abfebfc3620652e1df2995ba8b6fc1e240589361e86b621de976829",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p28_c616c4ea.webp",
+      "size": 57038,
+      "sha256": "1e01b0e7e274cf421532cb128ad61e30b1746ddf4d2cbad6730f8202367384a6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p28_e2029044.webp",
+      "size": 58478,
+      "sha256": "59df22dcf93b85365deb3b3c64507dda098c184a7fbdebf35e323a8597074c26",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p29_e9773977.webp",
+      "size": 68018,
+      "sha256": "2d6d3045679a81d2bd1a51a1f342d95ac85b856e06bcb4489080aad6b53489cd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_1.webp",
+      "size": 35782,
+      "sha256": "873cb7b026a4815f1221aa3dad12bff6398c02da6b6748e973f79a60a9bbaa03",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 139594,
+      "sha256": "dc67576753075566c4ca674a4b5d3a17e4319ece43f4c92e8dbb0aead9f313fc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 38608,
+      "sha256": "4a4be3241096f887a4398286d5f6fa1ee5bd48b6445585f4060e84d1bcb2fe96",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 70884,
+      "sha256": "b25ca0d5a544e1755200b6474b44aa068d6bf1cf4110ee9314ce078aa8846ecf",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 18834,
+      "sha256": "35d65380a7b3f28a4212e73ea6e25339e46a4461abc75abf8caa175ae332cd1b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 21662,
+      "sha256": "37f33a72e6ba8f760792bd16bc65d687c19655e24da26c3a382737dfe2c4d93a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 28600,
+      "sha256": "1fa39ab0a943199084f85aa545fd0d43231c9a4280f79f1ce0e9a5ad61131cd8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 32714,
+      "sha256": "a926a81ca85c5046f8bacee26321b1a59e92b765b0f6c4412fa7b3f961a13195",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 11092,
+      "sha256": "61f3e8ae49dabbe15b7629e3152b0281badf88f2ea0a7b3d7f4897b1f5f6b60a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 4830,
+      "sha256": "cc6952a878802b1cf9b2891bc88487a55651b1ba181319525919cb20f08c480b",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/79cd3658-7f08-4b17-80e2-5919d0daad7a"
+}
