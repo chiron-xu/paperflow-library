@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2305.20050",
   "slug": "arxiv_2305.20050",
-  "revision": "dd31d7478887",
+  "revision": "336cc013e53a",
   "arxiv_version": "v1",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:23:52+00:00",
+    "submitted_at": "2026-12-31T17:07:25+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "Let’s Verify Step by Step",
@@ -33,7 +34,7 @@
   "primary_org": "OpenAI",
   "org_domain": "openai.com",
   "icon_kind": "org",
-  "ai_rating": 4,
+  "ai_rating": 4.0,
   "arxiv_id": "2305.20050",
   "doi": null,
   "tags": [
@@ -51,8 +52,8 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 594276,
-      "sha256": "815fdeeca1e072fa921465dfb69b368a2a2b7d903a8a76ff7a16bb4c9d94137a",
+      "size": 594312,
+      "sha256": "729d6b98c4013df383d6f5be6eab8978eb2d7080624f412a178ac7ce35cb4944",
       "content_type": "application/json"
     },
     {
@@ -62,9 +63,15 @@
       "content_type": "application/pdf"
     },
     {
+      "path": "dual.pdf",
+      "size": 5733768,
+      "sha256": "f54ddcad59cb8ab698a2bdaff44f74e363a61189f39bef3ce9f43509059b308c",
+      "content_type": "application/pdf"
+    },
+    {
       "path": "assets/org_icon.svg",
-      "size": 2210,
-      "sha256": "77b5cb2b432987eaa5c7fdc0228ed2b53f7f294bf4a543d3b6e0650882eca739",
+      "size": 2178,
+      "sha256": "e0d04bda36ba450725c76f000c77018f628db1eb2e0e1a6babc95ab8997af654",
       "content_type": "image/svg+xml"
     },
     {
@@ -200,5 +207,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/79cd3658-7f08-4b17-80e2-5919d0daad7a"
+  "staging_id": null
 }

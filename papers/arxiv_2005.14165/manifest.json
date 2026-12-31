@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2005.14165",
   "slug": "arxiv_2005.14165",
-  "revision": "07f293235297",
+  "revision": "8ec902ff2603",
   "arxiv_version": "v4",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:08:12+00:00",
+    "submitted_at": "2026-12-31T16:27:11+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "Language Models are Few-Shot Learners",
@@ -54,7 +55,7 @@
   "primary_org": "OpenAI",
   "org_domain": "openai.com",
   "icon_kind": "org",
-  "ai_rating": 5,
+  "ai_rating": 5.0,
   "arxiv_id": "2005.14165",
   "doi": null,
   "tags": [
@@ -73,8 +74,8 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 2788267,
-      "sha256": "db262777eeafb09fc26faa8e951be942cf7aad4768b424d8dfb543b0f9e5794e",
+      "size": 2788303,
+      "sha256": "46a5e2cfe7f55123213a4cf5a9175e078c7a7cb455e0572654b78fa9a6bc3666",
       "content_type": "application/json"
     },
     {
@@ -84,9 +85,15 @@
       "content_type": "application/pdf"
     },
     {
+      "path": "dual.pdf",
+      "size": 8484496,
+      "sha256": "8ebc07d18d3bac62b0ae5b8f7771bf61ec09bf6db370a0a364d1d94aa5c9c2c7",
+      "content_type": "application/pdf"
+    },
+    {
       "path": "assets/org_icon.svg",
-      "size": 2210,
-      "sha256": "77b5cb2b432987eaa5c7fdc0228ed2b53f7f294bf4a543d3b6e0650882eca739",
+      "size": 2178,
+      "sha256": "e0d04bda36ba450725c76f000c77018f628db1eb2e0e1a6babc95ab8997af654",
       "content_type": "image/svg+xml"
     },
     {
@@ -726,5 +733,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/9e196a28-80c1-4b0c-98be-de428a213c05"
+  "staging_id": null
 }

@@ -2,15 +2,16 @@
   "schema_version": 1,
   "canonical_key": "arxiv:2203.02155",
   "slug": "arxiv_2203.02155",
-  "revision": "226a20bcbee2",
+  "revision": "b4ec71a45a5f",
   "arxiv_version": "v1",
   "contributor": {
     "github_login": "chiron-xu",
-    "submitted_at": "2026-12-31T16:02:40+00:00",
+    "submitted_at": "2026-12-31T16:17:37+00:00",
     "app_version": "0.1.2",
     "models_used": {
       "polish": "gpt",
-      "translate": "gpt"
+      "translate": "gpt",
+      "pdf_translate": "gpt"
     }
   },
   "title": "Training language models to follow instructions with human feedback",
@@ -43,7 +44,7 @@
   "primary_org": "OpenAI Alignment Team",
   "org_domain": "openai.com",
   "icon_kind": "org",
-  "ai_rating": 5,
+  "ai_rating": 5.0,
   "arxiv_id": "2203.02155",
   "doi": null,
   "tags": [
@@ -62,8 +63,8 @@
   "files": [
     {
       "path": "bundle.json",
-      "size": 1828222,
-      "sha256": "82f4a084de8e331dbc059b182a6486a85e997ac7648a3119ff374149d290cfb6",
+      "size": 1828258,
+      "sha256": "7fb4c5c8eee76d4c2e19178097f1701874e3e2fc927c9100846ddd7a155f3865",
       "content_type": "application/json"
     },
     {
@@ -73,9 +74,15 @@
       "content_type": "application/pdf"
     },
     {
+      "path": "dual.pdf",
+      "size": 3403282,
+      "sha256": "36f08846ff2eafee1dff7979e15113707f800181c1f70035fc4a81fa04c80db4",
+      "content_type": "application/pdf"
+    },
+    {
       "path": "assets/org_icon.svg",
-      "size": 2210,
-      "sha256": "77b5cb2b432987eaa5c7fdc0228ed2b53f7f294bf4a543d3b6e0650882eca739",
+      "size": 2178,
+      "sha256": "e0d04bda36ba450725c76f000c77018f628db1eb2e0e1a6babc95ab8997af654",
       "content_type": "image/svg+xml"
     },
     {
@@ -451,5 +458,5 @@
       "content_type": "image/webp"
     }
   ],
-  "staging_id": "chiron-xu/0394eea1-76df-43e0-894e-03804fe4dda7"
+  "staging_id": null
 }
