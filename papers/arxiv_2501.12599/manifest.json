@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2501.12599",
+  "slug": "arxiv_2501.12599",
+  "revision": "9fb4985091b1",
+  "arxiv_version": "v4",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:26:07+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "Kimi k1.5: Scaling Reinforcement Learning with LLMs",
+  "title_zh": "Kimi k1.5：利用大语言模型扩大强化学习的规模",
+  "authors": [
+    "Kimi Team",
+    "Angang Du",
+    "Bofei Gao",
+    "Bowei Xing",
+    "Changjiu Jiang",
+    "Cheng Chen",
+    "Cheng Li",
+    "Chenjun Xiao",
+    "Chenzhuang Du",
+    "Chonghua Liao",
+    "Chuning Tang",
+    "Congcong Wang",
+    "Dehao Zhang",
+    "Enming Yuan",
+    "Enzhe Lu",
+    "Fengxiang Tang",
+    "Flood Sung",
+    "Guangda Wei",
+    "Guokun Lai",
+    "Haiqing Guo",
+    "Han Zhu",
+    "Hao Ding",
+    "Hao Hu",
+    "Hao Yang",
+    "Hao Zhang",
+    "Haotian Yao",
+    "Haotian Zhao",
+    "Haoyu Lu",
+    "Haoze Li",
+    "Haozhen Yu",
+    "Hongcheng Gao",
+    "Huabin Zheng",
+    "Huan Yuan",
+    "Jia Chen",
+    "Jianhang Guo",
+    "Jianlin Su",
+    "Jianzhou Wang",
+    "Jie Zhao",
+    "Jin Zhang",
+    "Jingyuan Liu",
+    "Junjie Yan",
+    "Junyan Wu",
+    "Lidong Shi",
+    "Ling Ye",
+    "Longhui Yu",
+    "Mengnan Dong",
+    "Neo Zhang",
+    "Ningchen Ma",
+    "Qiwei Pan",
+    "Qucheng Gong",
+    "Shaowei Liu",
+    "Shengling Ma",
+    "Shupeng Wei",
+    "Sihan Cao",
+    "Siying Huang",
+    "Tao Jiang",
+    "Weihao Gao",
+    "Weimin Xiong",
+    "Weiran He",
+    "Weixiao Huang",
+    "Weixin Xu",
+    "Wenhao Wu",
+    "Wenyang He",
+    "Xianghui Wei",
+    "Xianqing Jia",
+    "Xingzhe Wu",
+    "Xinran Xu",
+    "Xinxing Zu",
+    "Xinyu Zhou",
+    "Xuehai Pan",
+    "Y. Charles",
+    "Yang Li",
+    "Yangyang Hu",
+    "Yangyang Liu",
+    "Yanru Chen",
+    "Yejie Wang",
+    "Yibo Liu",
+    "Yidao Qin",
+    "Yifeng Liu",
+    "Ying Yang",
+    "Yiping Bao",
+    "Yulun Du",
+    "Yuxin Wu",
+    "Yuzhi Wang",
+    "Zaida Zhou",
+    "Zhaoji Wang",
+    "Zhaowei Li",
+    "Zhen Zhu",
+    "Zheng Zhang",
+    "Zhexu Wang",
+    "Zhilin Yang",
+    "Zhiqi Huang",
+    "Zihao Huang",
+    "Ziyao Xu",
+    "Zonghan Yang",
+    "Zongyu Lin"
+  ],
+  "year": 2025,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Kimi Team",
+  "org_domain": "kimi.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2501.12599",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "infra",
+    "128k 长上下文 RL",
+    "在线策略镜像下降",
+    "Partial Rollout",
+    "long2short RL",
+    "训练与推理混合部署",
+    "结果奖励"
+  ],
+  "one_line_summary": "Kimi k1.5 用最终答案奖励和部分轨迹采样把图文强化学习扩至 128k，再用长度惩罚和采样限额压缩推理，短版以平均 3,272 token 在 AIME 2024 上取得 60.8 Pass@1。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 236,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 997498,
+      "sha256": "d886a2f9d39524f882fa7975bbb255d2b3475edc4e46b262594a752ec5822d53",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 797134,
+      "sha256": "7e34101942cd0898aaf266267551f093cc5eb298635f0e4c231045f629772040",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/img_85e6e900573269ba.webp",
+      "size": 3138,
+      "sha256": "75adf9496a36e42f502e85eab92a04b144f8635daf6fc5ba4b09a9763b52a21d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 7698,
+      "sha256": "7265a51b877c334f1211ff1599e28ad6e844ae16458af6c21f0080fdd74e35d1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p11_f84b4406.webp",
+      "size": 9214,
+      "sha256": "675b36aea6e200f0101d5675c1a9e054ab1c6f32bd8809587f5cd6c2232c3b8f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 38558,
+      "sha256": "199d5d6b65a5d05f18672dd3ed5a06af5529928d05c8115809e64ce1c7ef9159",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 48742,
+      "sha256": "5c06f9f6b8b7b0750b48dbda37fbf5ac370f41c05daf4ca5382475ad103de23f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 72408,
+      "sha256": "34b210178b705ae8ebc9a7a4af7a73c67356e1335f81bbae0091af81182bca8b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 79414,
+      "sha256": "c068221018332d2bb2a1c43df2a0e856b91d9728c40c296efd7617026466986b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_10.webp",
+      "size": 374600,
+      "sha256": "f9c631d88dc4af78b396e34b40cbafa07ef62d402ecdaf508423f0baff836a6a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_11.webp",
+      "size": 29290,
+      "sha256": "fba38aabcbd9433bb27816234d49011dbc169b40c99d190fc5a87f5822d9762b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 96308,
+      "sha256": "35c25c4dfe57d628decd2b860c94d9a7f2a14fae4b9fddda1c1ea102016445b9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 51686,
+      "sha256": "98f0095b70dc076731a50e69b9fde71ca7d69a6f2d44c70493a9bef716272856",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 512350,
+      "sha256": "9c07f0193b978afc320bdd20c7ddca47c280ae4ed15a4e90dc4adff236b31a73",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 286124,
+      "sha256": "a1359627d13be014bfd3bff1ac3dc541aafea431c2fee505207b57f663bed37d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 136254,
+      "sha256": "2c34293c5ce66705ed204484e43b4c602a9de7264c22d9fea54d0c40061ef53c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 125962,
+      "sha256": "93b4b25bc766de8955b526739a5f035ab5532be1b5a9b4f0fd6cd030d220bdd3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 101326,
+      "sha256": "cc81378b70b9e2489929cd5b99967e88cd69b595d72775de0f433d18efd4640f",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/deca1dce-2f63-4059-8515-c02347a1b314"
+}
