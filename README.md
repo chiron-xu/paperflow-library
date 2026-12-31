@@ -54,6 +54,7 @@
 | DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
 | Qwen3.8-Next 架构设计：评测、效率与训练稳定性 | 2026 | [`2608.30320`](https://arxiv.org/abs/2608.30320) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2608.30320) |
 | DeepSeek-V3.2：拓展开源大语言模型的前沿 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
+| Olmo 3 | 2025 | [`2512.13961`](https://arxiv.org/abs/2512.13961) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.13961) |
 | Qwen-Image 技术报告 | 2025 | [`2508.02324`](https://arxiv.org/abs/2508.02324) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2508.02324) |
 | Qwen3 技术报告 | 2025 | [`2505.09388`](https://arxiv.org/abs/2505.09388) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2505.09388) |
 | DeepSeek-R1：通过强化学习激发 LLM 的推理能力 | 2025 | [`2501.12948`](https://arxiv.org/abs/2501.12948) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948) |
