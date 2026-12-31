@@ -54,6 +54,7 @@
 | Kimi K2.5：视觉 Agent 智能 | 2026 | [`2602.02276`](https://arxiv.org/abs/2602.02276) | 匿名 | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2602.02276) |
 | DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
 | Qwen3.8-Next 架构设计：评测、效率与训练稳定性 | 2026 | [`2608.30320`](https://arxiv.org/abs/2608.30320) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2608.30320) |
+| DAPO：开源的大规模 LLM 强化学习系统 | 2025 | [`2503.14476`](https://arxiv.org/abs/2503.14476) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2503.14476) |
 | Kimi k1.5：利用大语言模型扩大强化学习的规模 | 2025 | [`2501.12599`](https://arxiv.org/abs/2501.12599) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.12599) |
 | GLM-4.5：面向智能体、推理与编程（ARC）的基础模型 | 2025 | [`2508.06471`](https://arxiv.org/abs/2508.06471) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2508.06471) |
 | MiniMax-01：利用 Lightning Attention 扩展基础模型 | 2025 | [`2501.08313`](https://arxiv.org/abs/2501.08313) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2501.08313) |
@@ -67,9 +68,8 @@
 | DeepSeek-V2：性能强劲、训练成本低且推理高效的混合专家语言模型 | 2024 | [`2405.04434`](https://arxiv.org/abs/2405.04434) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2405.04434) |
 | 以最优方式扩展 LLM 的测试时算力，可能比扩大模型参数规模更有效 | 2024 | [`2408.03314`](https://arxiv.org/abs/2408.03314) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2408.03314) |
 | DeepSeek-V3 技术报告 | 2024 | [`2412.19437`](https://arxiv.org/abs/2412.19437) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437) |
-| DeepSeekMoE：迈向混合专家语言模型的极致专家专门化 | 2024 | [`2401.06066`](https://arxiv.org/abs/2401.06066) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066) |
 
-当前共收录 **29** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+当前共收录 **30** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
