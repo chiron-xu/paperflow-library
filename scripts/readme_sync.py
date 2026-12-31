@@ -21,6 +21,14 @@ def _escape_cell(text: str) -> str:
     return re.sub(r"([\\`*_\[\]~|])", r"\\\1", html.escape(cleaned, quote=False))
 
 
+def _nowrap_cjk(text: str) -> str:
+    return "&#8288;".join(text)
+
+
+def _nowrap_handle(text: str) -> str:
+    return text.replace("-", "&#8288;-&#8288;")
+
+
 def catalog_row(manifest: Manifest) -> str:
     en_raw = " ".join(manifest.title.split())
     zh_raw = " ".join((manifest.title_zh or "").split())
@@ -32,13 +40,13 @@ def catalog_row(manifest: Manifest) -> str:
 
     year = manifest.year or "—"
     login = manifest.contributor.github_login
-    contributor = f"@{login}" if login else "匿名"
+    contributor = _nowrap_handle(f"@{login}") if login else _nowrap_cjk("匿名")
 
-    entry = f"[**精读**]({SITE}/?paper={manifest.slug})"
+    entry = f"[**{_nowrap_cjk('精读')}**]({SITE}/?paper={manifest.slug})"
     identifier = manifest.arxiv_id or manifest.doi
     if identifier:
         origin = "https://arxiv.org/abs/" if manifest.arxiv_id else "https://doi.org/"
-        entry = f"{entry}&nbsp;·&nbsp;[原文]({origin}{quote(identifier)})"
+        entry = f"{entry}&nbsp;·&nbsp;[{_nowrap_cjk('原文')}]({origin}{quote(identifier)})"
     return f"| {title} | {year} | {contributor} | {entry} |"
 
 
@@ -59,7 +67,10 @@ def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: in
     # The manifest schema records its creation time as contributor.submitted_at.
     papers = sorted(manifests, key=lambda paper: (paper.year or 0, paper.contributor.submitted_at, paper.slug), reverse=True)
     visible = papers if max_rows is None else papers[:max_rows]
-    rows = ["| 论文 | 年份 | 贡献者 | 入口 |", "| :--- | :---: | :---: | :---: |"]
+    rows = [
+        f"| 论文 | {_nowrap_cjk('年份')} | {_nowrap_cjk('贡献者')} | {_nowrap_cjk('入口')} |",
+        "| :--- | :---: | :---: | :---: |",
+    ]
     rows.extend(catalog_row(paper) for paper in visible)
     if max_rows is not None and len(papers) > max_rows:
         rows += ["", f"当前共收录 **{len(papers)}** 篇（仅展示最新 {max_rows} 篇），"

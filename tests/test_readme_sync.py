@@ -25,13 +25,13 @@ def test_sync_updates_only_table_and_escapes_titles(tmp_path, make_submission):
     assert updated.startswith(prefix) and updated.endswith(suffix)
     assert r"**Paper \| Title \[v1\] &lt;orig&gt; line2**<br><sub>A \| B \[example\] &lt;name&gt; continued</sub>" in updated
     table = updated[len(prefix):-len(suffix)]
-    assert "| 论文 | 年份 | 贡献者 | 入口 |" in table
+    assert "| 论文 | 年&#8288;份 | 贡&#8288;献&#8288;者 | 入&#8288;口 |" in table
     assert "arXiv / DOI" not in table
     assert "`10.1234/example(foo)`" not in table
     rendered = MarkdownIt("commonmark", {"html": True}).enable("table").render(table)
     assert "<strong>Paper | Title [v1] &lt;orig&gt; line2</strong><br><sub>A | B [example] &lt;name&gt; continued</sub>" in rendered
     assert 'href="https://doi.org/10.1234/example%28foo%29"' in rendered
-    assert "@Reader-One" in rendered
+    assert "@Reader\u2060-\u2060One" in rendered
     assert f"https://paperflow.nowlab.app/?paper={manifest.slug}" in rendered
     assert not sync_readme_catalog(tmp_path, [manifest])
     assert readme.read_bytes().decode() == updated
@@ -80,8 +80,8 @@ def test_sync_renders_anonymous_contributor(tmp_path, make_submission):
 
     assert sync_readme_catalog(tmp_path, [manifest])
     updated = readme.read_text(encoding="utf-8")
-    rendered = MarkdownIt().enable("table").render(updated)
-    assert re.search(r"<td[^>]*>匿名</td>", rendered)
+    rendered = MarkdownIt("commonmark", {"html": True}).enable("table").render(updated)
+    assert re.search(r"<td[^>]*>匿\u2060名</td>", rendered)
 
 
 def test_sync_fails_closed_on_ambiguous_catalog_markers(tmp_path):
