@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2302.13971",
+  "slug": "arxiv_2302.13971",
+  "revision": "e5df8f60f6df",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T16:07:33+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt"
+    }
+  },
+  "title": "LLaMA: Open and Efficient Foundation Language Models",
+  "title_zh": "LLaMA：开放且高效的基座语言模型",
+  "authors": [
+    "Hugo Touvron",
+    "Thibaut Lavril",
+    "Gautier Izacard",
+    "Xavier Martinet",
+    "Marie-Anne Lachaux",
+    "Timothée Lacroix",
+    "Baptiste Rozière",
+    "Naman Goyal",
+    "Eric Hambro",
+    "Faisal Azhar",
+    "Aurelien Rodriguez",
+    "Armand Joulin",
+    "Edouard Grave",
+    "Guillaume Lample"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Meta AI",
+  "org_domain": "llama.meta.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2302.13971",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "推理预算导向的预训练",
+    "公开语料混合",
+    "RMSNorm",
+    "SwiGLU",
+    "RoPE",
+    "选择性激活重计算"
+  ],
+  "one_line_summary": "LLaMA用1.0T至1.4T公开语料词元长训四档基座：单卡可运行的13B在多项评测超过GPT-3 175B，65B则在闭卷问答接近PaLM-540B，但五样本MMLU仍有差距。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 272,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1034311,
+      "sha256": "00c2b587c9880477ae73962805d93d827e55ac75b2ccdd2836564130c1d0d0a2",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 664716,
+      "sha256": "9b605b370a19a3a9d5bc6a4d1235900f005b4449f1119f593962853aa8f09901",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 3056,
+      "sha256": "05b16eef1557e49c3d2719d8bcd9c73e07957312d711c10dcd7a2e745683ad0d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 20922,
+      "sha256": "cfe1b6628e3830e2d632f80ba83c97c3e81d626780ff1dd7f605f132337e676b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 30960,
+      "sha256": "684414baa07d2385a646e447898a8fed5168ea35e9f726d37b584b5aa759fc9b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 28084,
+      "sha256": "284f2ebb30460dff2e931fe8d0ea78b56f84fe467d931ff22ece51834681a877",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_11.webp",
+      "size": 11870,
+      "sha256": "1b100e61f34ba93dac0ba6bc18ddb7279bcddcc30035f960a9767956b09f9e88",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_12.webp",
+      "size": 37736,
+      "sha256": "11eac2bc2ed175fb65e2ec953c9b43c7cd3ab26d7879929f074c901f91eaf84b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_13.webp",
+      "size": 29452,
+      "sha256": "4fd67f2de08f3f895e8893a0b5585bd91585cb392093e1bf5211dfdb7f11aaad",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_14.webp",
+      "size": 17696,
+      "sha256": "5d02c3bff4925efde990f474bd4d99b7b8a70b893998ff2d0508d6f1c41c16a5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_15.webp",
+      "size": 56564,
+      "sha256": "e827ebefda6f3984ff564cf6f3f8595bcd0920c0fb4160f45154a0575ab0f93f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_16.webp",
+      "size": 356104,
+      "sha256": "5545f06f25c6b25f07c0e68b3d23b8e16d1577d05e2193979fbf831d7ce94436",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 25848,
+      "sha256": "2ac23dad0269bddb9e1ed3e4682853321b3c301a4f80a5d37cb3657223f6cb75",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 64726,
+      "sha256": "37271fd1ba8c9b8d277e040244ac41e48e9cc62005e0526ac6061973a68cbcc5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 35420,
+      "sha256": "053d74e49240c20f11f4d1c71aae07a8bd3a09313e03898b75ecbbcf640e235b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 25278,
+      "sha256": "bcdad1af8d7c907a49113b4acd551464c3ba4fad8bd857d9917c4f1e60dba3b6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 20966,
+      "sha256": "245b5f424edca9903d3194a3ed2df6b132cee1e2e5f017946db3d88e0da9095d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 32298,
+      "sha256": "00d3830674624f483306eaa301b7bb75338d35b72e03f9b0d60eae1002438cb8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 39396,
+      "sha256": "059ed7d03f66b3fd431752701a7f9386c3a472a0429f4a367e670e786b1870b5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 54808,
+      "sha256": "1f6720f66b4f9980516a62769128bd28651a2b101590e50f7b8a7427be6a11bd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 67856,
+      "sha256": "cd642444d31072af88ec629c41c770501251d2fd27fd34ac2bc8b57f08a6d4a4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 214712,
+      "sha256": "aad578e2780dad67eae2dae36e1d815eb61a83e950d95590d54fc63cb2638348",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/59e2db92-6c71-4588-9990-48b59d6a5e5a"
+}
