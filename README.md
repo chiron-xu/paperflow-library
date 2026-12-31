@@ -48,6 +48,7 @@
 
 | 论文 | 年份 | arXiv / DOI | 贡献者 | 入口 |
 | :--- | :---: | :---: | :--- | :--- |
+| Kimi K2.5：视觉 Agent 智能 | 2026 | [`2602.02276`](https://arxiv.org/abs/2602.02276) | 匿名 | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2602.02276) |
 | DeepSeek-V4：迈向高效百万 Token 上下文智能 | 2026 | [`2606.19348`](https://arxiv.org/abs/2606.19348) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348) |
 | Qwen3.8-Next 架构设计：评测、效率与训练稳定性 | 2026 | [`2608.30320`](https://arxiv.org/abs/2608.30320) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2608.30320) |
 | DeepSeek-V3.2：拓展开源大语言模型的前沿 | 2025 | [`2512.02556`](https://arxiv.org/abs/2512.02556) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556) |
