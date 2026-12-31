@@ -386,8 +386,13 @@ ACTIVE_TAGS = frozenset("""
 NON_PROSE_KINDS = {"title", "heading", "passthrough"}
 SUBSTANTIAL_PROSE_KINDS = {"paragraph", "abstract", "theorem"}
 WORD = re.compile(r"[^\W\d_]+(?:[’'-][^\W\d_]+)*")
-ROSTER_HEADING = re.compile(r"\b(?:authors?|contributors?)(?![a-z])", re.IGNORECASE)
-ROSTER_SEPARATOR = re.compile(r"[,，、]")
+ROSTER_HEADING = re.compile(
+    r"\b(?:authors?|contributors?|contributions?|acknowledg(?:e)?ments?|credits?|team)(?![a-z])"
+    r"|(?:作者|贡献者?|致谢|团队)",
+    re.IGNORECASE,
+)
+ROSTER_SEPARATOR = re.compile(r"[\n,，、;；·]+")
+ROSTER_PUNCT = re.compile(r"[’'-]+")
 ROSTER_LABEL = re.compile(r"^[^:：]{1,72}[:：]\s*|^[^.]{2,72}\.\s+(?=[A-Z][a-z])")
 FORBIDDEN_ATTRS = frozenset("""
     action formaction srcdoc ping manifest background poster data codebase archive profile
@@ -609,25 +614,42 @@ def latin_word_count(text: str) -> int:
     )
 
 
-def is_preserved_contributor_roster(section_title: str, original: str, translation: str) -> bool:
+def roster_text(markup: str) -> str:
+    soup = html_tree(markup)
+    for element in soup.find_all(("svg", "math", "pre", "code", "ph", "style")):
+        if element.parent is not None:
+            element.decompose()
+    for br in soup.find_all("br"):
+        br.replace_with("\n")
+    return re.sub(r"[ \t\r\f\v]+", " ", "".join(str(node) for node in soup.strings)).strip()
+
+
+def is_preserved_contributor_roster(
+    section_title: str, original: str, translation: str, *, original_html: str = "", translation_html: str = "",
+) -> bool:
     if not ROSTER_HEADING.search(section_title):
         return False
 
-    source = ROSTER_SEPARATOR.split(original)
-    target = ROSTER_SEPARATOR.split(translation)
+    source_raw = (roster_text(original_html) if original_html else "") or original
+    target_raw = (roster_text(translation_html) if translation_html else "") or translation
+    source = ROSTER_SEPARATOR.split(source_raw)
     source[0] = ROSTER_LABEL.sub("", source[0], count=1)
-    target[0] = ROSTER_LABEL.sub("", target[0], count=1)
     names = [words for item in source if (words := WORD.findall(item))]
-    translated_names = [words for item in target if (words := WORD.findall(item))]
 
-    # The heading alone is insufficient. Check the ordered names and each entry's shape.
-    if names != translated_names or len({tuple(name) for name in names if len(name) >= 2}) < 6:
+    # The heading alone is insufficient. Check each source entry's name shape and token sequence.
+    if len({tuple(name) for name in names if len(name) >= 2}) < 6:
         return False
-    return all(
+    if not all(
         len(name) <= 6 and name[0][0].isupper()
         and (len(name) == 1 or sum(word[0].isupper() for word in name) >= 2)
         for name in names
-    )
+    ):
+        return False
+
+    norm = lambda word: ROSTER_PUNCT.sub("", word).casefold()
+    flat_source = [norm(word) for item in names for word in item]
+    flat_target = [norm(word) for word in WORD.findall(ROSTER_LABEL.sub("", target_raw, count=1))]
+    return flat_source == flat_target
 
 
 def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
@@ -707,7 +729,9 @@ def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
         length = sum(not char.isspace() for char in text)
         if length < 80 or latin_word_count(original) < 12:
             continue
-        if is_preserved_contributor_roster(block.section_title, original, text):
+        if is_preserved_contributor_roster(
+            block.section_title, original, text, original_html=block.en_html, translation_html=markup,
+        ):
             continue
         if length >= 150 and not cjk:
             raise WireError("Substantial translated prose of at least 150 characters has no CJK text")

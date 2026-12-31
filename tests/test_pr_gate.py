@@ -281,6 +281,26 @@ def test_preserved_contributor_roster_is_not_a_substantial_prose_paragraph(make_
     assert offline(manifest, root)["translated_blocks"] == 2
 
 
+def test_br_separated_contributions_roster_with_punctuation_variants_passes(make_submission):
+    en_names = "<br class='ltx_break'/>".join([
+        "Tongtong Bai", "Yifan Bai", "Yiping Bao", "M. C.", "Angang Du",
+        "H.S. Che", "Jianfeng Cai", "Xinyuan Cai", "Peizhou Cao",
+    ])
+    zh_names = "Tongtong Bai、Yifan Bai、Yiping Bao、M. C.、Ang’ang Du、H. S. Che、Jianfeng Cai、Xinyuan Cai、Peizhou Cao"
+
+    def mutate(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="roster_br", order_index=1, section_title="Appendix A Contributions",
+            en_html=f"<p>{en_names}</p>",
+            draft_zh_html=f"<p>{zh_names}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate)
+    assert offline(manifest, root)["translated_blocks"] == 2
+
+
 @pytest.mark.parametrize("kind", ["paragraph", "abstract", "theorem"])
 def test_zero_cjk_paragraph_fails_even_when_document_and_share_pass(make_submission, kind):
     def mutate(bundle):
