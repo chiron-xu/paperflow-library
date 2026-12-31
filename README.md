@@ -69,7 +69,7 @@
 | Gemini：一个能力卓越的多模态模型家族 | 2023 | [`2312.11805`](https://arxiv.org/abs/2312.11805) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2312.11805) |
 | LLaMA：开放且高效的基座语言模型 | 2023 | [`2302.13971`](https://arxiv.org/abs/2302.13971) | @chiron-xu | [**打开精读 ↗**](https://paperflow.nowlab.app/?paper=arxiv_2302.13971) |
 
-当前共收录 **24** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+当前共收录 **25** 篇（仅展示最新 20 篇），完整列表请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
