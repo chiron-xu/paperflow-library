@@ -8,7 +8,7 @@ Fork `chiron-xu/paperflow-library` to run an independent public or team-private 
 2. Create two S3-compatible buckets (Cloudflare R2 recommended):
    - Public CDN bucket (`nowlab-paperflow`) with a custom domain (`paperflow-cdn.nowlab.app`), CORS allowing `Range`, `If-None-Match`, `Origin` and exposing `Accept-Ranges`, `Content-Length`, `Content-Range`, `ETag`, and `r2.dev` disabled.
    - Private staging bucket (`nowlab-paperflow-staging`) with a 5-day lifecycle expiration rule on `staging/` and `preview-index/` (exceeding the 72-hour preview token TTL).
-3. Configure one Cloudflare Cache Rule (`[paperflow] Cache JSON on paperflow-cdn`) with `respect_origin`. `scripts/publish.py` writes `public, max-age=300, stale-while-revalidate=600` on `published/catalog.json` and `public, max-age=31536000, immutable` on versioned edition objects.
+3. Configure one Cloudflare Cache Rule (`[paperflow] Cache JSON on paperflow-cdn`) with `respect_origin`. `scripts/publish.py` writes `public, max-age=60, stale-while-revalidate=120` on `published/catalog.json` and `public, max-age=31536000, immutable` on versioned edition objects.
 
 ## 2. Repository Variables, Secrets &amp; Labels
 

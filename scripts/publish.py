@@ -8,11 +8,15 @@ if __package__ in {None, ""}:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass
 import os
 import sys
-from collections.abc import Callable
+import threading
+from collections.abc import Callable, Sequence
 from functools import cache
 from pathlib import Path
+from typing import TypeVar
 
 import httpx
 
@@ -35,8 +39,64 @@ from scripts.pr_gate import REPO_ROOT, checkout_sha
 from scripts.s3_client import S3Client, S3Error
 
 EDITION_CACHE = "public, max-age=31536000, immutable"
-CATALOG_CACHE = "public, max-age=300, stale-while-revalidate=600"
+CATALOG_CACHE = "public, max-age=60, stale-while-revalidate=120"
 CATALOG_KEY = "published/catalog.json"
+DEFAULT_S3_WORKERS = 16
+DEFAULT_GITHUB_WORKERS = 8
+
+T = TypeVar("T")
+R = TypeVar("R")
+
+
+@dataclass(frozen=True)
+class _PendingCopy:
+    manifest: Manifest
+    file: ManifestFile
+    source: str
+    destination: str
+    etag: str
+
+
+def _run_concurrent(
+    items: Sequence[T],
+    fn: Callable[[T], R],
+    *,
+    max_workers: int,
+) -> list[R]:
+    if not items:
+        return []
+    workers = max(1, min(max_workers, len(items)))
+    if workers == 1:
+        return [fn(item) for item in items]
+
+    abort = threading.Event()
+
+    def guarded(item: T) -> R | None:
+        if abort.is_set():
+            return None
+        try:
+            return fn(item)
+        except BaseException:
+            abort.set()
+            raise
+
+    results: list[R | None] = [None] * len(items)
+    first_error: BaseException | None = None
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {pool.submit(guarded, item): idx for idx, item in enumerate(items)}
+        for future in as_completed(futures):
+            idx = futures[future]
+            try:
+                results[idx] = future.result()
+            except BaseException as exc:
+                if first_error is None:
+                    first_error = exc
+                    abort.set()
+                    for pending in futures:
+                        pending.cancel()
+    if first_error is not None:
+        raise first_error
+    return results  # type: ignore[return-value]
 
 
 def catalog_paper(manifest: Manifest, arxiv_version: int | str | None = None) -> CatalogPaper:
@@ -65,40 +125,83 @@ def check_published(headers: httpx.Headers, file: ManifestFile, *, preseeded: bo
         raise S3Error("Published file is missing its media type or immutable cache metadata")
 
 
-def promote(storage: S3Client, manifest: Manifest, staging: str, public: str) -> int:
-    # Copy bundle.json last so older workers can use it as a completion hint.
-    files = sorted(manifest.files, key=lambda file: file.path == "bundle.json")
-    copied = 0
-    for file in files:
+def _promote_many(
+    storage: S3Client,
+    manifests: Sequence[Manifest],
+    staging: str,
+    public: str,
+    *,
+    max_workers: int = DEFAULT_S3_WORKERS,
+) -> int:
+    entries = [(manifest, file) for manifest in manifests for file in manifest.files]
+
+    def verify_one(entry: tuple[Manifest, ManifestFile]) -> _PendingCopy | None:
+        manifest, file = entry
         destination = f"published/{manifest.prefix}/{file.path}"
         existing = storage.head_object(public, destination)
         if existing is not None:
             check_published(existing, file, preseeded=manifest.staging_id is None)
-            continue
+            return None
         if manifest.staging_id is None:
             raise S3Error("A prepublished seed object is missing")
         source = f"staging/{manifest.staging_id}/{file.path}"
         etag = storage.verified_etag(staging, source, size=file.size, sha256=file.sha256)
-        storage.copy_object(staging, source, public, destination, content_type=file.mime,
-                            cache_control=EDITION_CACHE, sha256=file.sha256, source_etag=etag)
-        headers = storage.head_object(public, destination)
+        return _PendingCopy(
+            manifest=manifest,
+            file=file,
+            source=source,
+            destination=destination,
+            etag=etag,
+        )
+
+    def copy_one(item: _PendingCopy) -> None:
+        storage.copy_object(
+            staging, item.source, public, item.destination,
+            content_type=item.file.mime, cache_control=EDITION_CACHE,
+            sha256=item.file.sha256, source_etag=item.etag,
+        )
+        headers = storage.head_object(public, item.destination)
         if headers is None:
             raise S3Error("Copied object is missing")
-        check_published(headers, file)
-        copied += 1
-    return copied
+        check_published(headers, item.file)
+
+    # Phase 1: check all existing published objects and verify every staging source before writing.
+    pending = [item for item in _run_concurrent(entries, verify_one, max_workers=max_workers) if item is not None]
+    if not pending:
+        return 0
+
+    # Phase 2: copy assets concurrently, then copy bundle.json last as a completion marker.
+    non_bundles = [item for item in pending if item.file.path != "bundle.json"]
+    bundles = [item for item in pending if item.file.path == "bundle.json"]
+    _run_concurrent(non_bundles, copy_one, max_workers=max_workers)
+    _run_concurrent(bundles, copy_one, max_workers=max_workers)
+    return len(pending)
+
+
+def promote(
+    storage: S3Client,
+    manifest: Manifest,
+    staging: str,
+    public: str,
+    *,
+    max_workers: int = DEFAULT_S3_WORKERS,
+) -> int:
+    return _promote_many(storage, [manifest], staging, public, max_workers=max_workers)
 
 
 def publish(
     storage: S3Client, manifests: list[Manifest], *,
     staging: str = STAGING_BUCKET, public: str = PUBLIC_BUCKET,
     gate_for: Callable[[Manifest], dict], assert_main: Callable[[], None],
+    max_workers: int = DEFAULT_S3_WORKERS,
 ) -> tuple[Catalog, int]:
     # Check provenance before any externally visible writes.
-    gates = {paper.slug: gate_for(paper) for paper in manifests if paper.staging_id}
+    staged = [paper for paper in manifests if paper.staging_id]
+    gate_results = _run_concurrent(staged, gate_for, max_workers=min(DEFAULT_GITHUB_WORKERS, max_workers))
+    gates = {paper.slug: gate for paper, gate in zip(staged, gate_results, strict=True)}
     catalog = Catalog(papers=[catalog_paper(paper, gates.get(paper.slug, {}).get("arxiv_version"))
                               for paper in sorted(manifests, key=lambda item: item.slug)])
-    copied = sum(promote(storage, paper, staging, public) for paper in manifests)
+    copied = _promote_many(storage, manifests, staging, public, max_workers=max_workers)
     assert_main()
     catalog_bytes = wire_json(catalog.model_dump())
     previous = storage.get_object(public, CATALOG_KEY, allow_missing=True)
@@ -108,16 +211,16 @@ def publish(
                            cache_control=CATALOG_CACHE)
 
     # If a run stops mid-copy or mid-cleanup, a rerun finishes the remaining work.
-    for paper in manifests:
-        if not paper.staging_id:
-            continue
-        for file in paper.files:
-            key = f"staging/{paper.staging_id}/{file.path}"
-            if storage.head_object(staging, key) is not None:
-                storage.delete_object(staging, key)
-        index = f"preview-index/pr-{gates[paper.slug]['pr']}.json"
-        if storage.head_object(staging, index) is not None:
-            storage.delete_object(staging, index)
+    cleanup_keys = list(dict.fromkeys([
+        *(f"staging/{paper.staging_id}/{file.path}" for paper in staged for file in paper.files),
+        *(f"preview-index/pr-{gates[paper.slug]['pr']}.json" for paper in staged),
+    ]))
+
+    def delete_if_present(key: str) -> None:
+        if storage.head_object(staging, key) is not None:
+            storage.delete_object(staging, key)
+
+    _run_concurrent(cleanup_keys, delete_if_present, max_workers=max_workers)
     return catalog, copied
 
 
@@ -133,7 +236,11 @@ def main() -> int:
     args = parser.parse_args()
     try:
         manifests = load_manifests(args.repo_root)
-        with httpx.Client(timeout=httpx.Timeout(120, connect=10), trust_env=False) as http:
+        limits = httpx.Limits(
+            max_connections=max(32, DEFAULT_S3_WORKERS * 2),
+            max_keepalive_connections=max(20, DEFAULT_S3_WORKERS + 4),
+        )
+        with httpx.Client(timeout=httpx.Timeout(120, connect=10), limits=limits, trust_env=False) as http:
             github = GitHub.from_env(http)
             storage = S3Client.from_env(http, "PUBLISH_S3")
             head = checkout_sha(args.repo_root)
