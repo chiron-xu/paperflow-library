@@ -654,6 +654,7 @@ def test_resolve_only_cli_unblocks_peer_without_model_configuration(review_repo,
     model = Mock()
     monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", model)
 
+    assert not ai_pr_reviewer.review_pr(None, github, failed.number)
     assert ai_pr_reviewer.main() == 0
     model.assert_not_called()
     expected = [("merge", 5)]

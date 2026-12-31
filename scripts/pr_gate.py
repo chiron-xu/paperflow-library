@@ -64,6 +64,10 @@ class StagingUnavailable(WireError):
     pass
 
 
+class DuplicateSubmission(WireError):
+    """The paper is already published and no upgrade was verified."""
+
+
 class BundleReader(Protocol):
     def read(self, file: ManifestFile, full: bool) -> bytes: ...
 
@@ -224,14 +228,20 @@ def compare_main(candidate: Manifest, existing: list[Manifest], version: int | N
     if ((old.arxiv_id and not candidate.arxiv_id) or (old.doi and not candidate.doi)):
         raise WireError("A revision must preserve existing academic identifiers")
     old_version = version_number(old.arxiv_version)
-    if old_version is not None and version is not None:
+    if old_version is not None:
+        if version is None:
+            raise WireError("Cannot compare an unresolved arXiv version with main")
         if version < old_version:
-            raise WireError(f"arXiv version downgrade from v{old_version} to v{version}")
+            raise DuplicateSubmission(
+                f"arXiv version downgrade from v{old_version} to v{version}. "
+                "A newer version is already published in the library"
+            )
         if version > old_version:
             return Dedup(False, f"arXiv upgrade v{old_version} → v{version}")
-    if old_version is not None and version is None:
-        raise WireError("Cannot compare an unresolved arXiv version with main")
-    return Dedup(True, "Existing paper without a verified version increase")
+        raise DuplicateSubmission(f"arXiv v{version} is already published in the library")
+    raise DuplicateSubmission(
+        "This paper is already published in the library. A revision requires a verified arXiv version increase"
+    )
 
 
 def audit(http: httpx.Client, manifest: Manifest, reader: BundleReader, main: list[Manifest],
@@ -321,6 +331,7 @@ def run_ci(http: httpx.Client, repo_root: Path) -> int:
         return 0
     check = github.start_gate(pull)
     result = {"pr": number, "head_sha": pull.head, "status": "failed"}
+    auto_close = False
     storage = None
     preview_key = f"preview-index/pr-{number}.json"
     try:
@@ -341,7 +352,12 @@ def run_ci(http: httpx.Client, repo_root: Path) -> int:
             if (identity_matches(existing, manifest) and existing.arxiv_id
                     and existing.arxiv_version is None and existing.staging_id):
                 existing.arxiv_version = merged_gate(github, repo_root, existing)["arxiv_version"]
-        result.update(audit(http, manifest, StagingBundle.from_env(http, manifest), main))
+        try:
+            result.update(audit(http, manifest, StagingBundle.from_env(http, manifest), main))
+        except DuplicateSubmission:
+            if not github.main_advance_is_disjoint(main_sha, github.main_head(), manifest):
+                raise GitHubError("Main advanced during the gate; rerun against current main") from None
+            raise
         result["collisions"] = github.collisions(pull, manifest)
         for other in result["collisions"]:
             collision_comment(github, other, number, "An open submission also matches this academic record in")
@@ -370,17 +386,30 @@ def run_ci(http: httpx.Client, repo_root: Path) -> int:
         result.update(status="retry", reason=str(exc))
         conclusion, label = "action_required", ()
     except WireError as exc:
-        result.update(status="failed", reason=str(exc))
+        auto_close = isinstance(exc, DuplicateSubmission)
+        reason = f"{exc}. This PR will be closed automatically." if auto_close else str(exc)
+        result.update(status="failed", reason=reason)
         conclusion, label = "failure", ("gate:failed",)
 
     github.finish_gate(check, conclusion, "Layer 1 " + result["status"], result)
+    if auto_close:
+        # A close can succeed even if the response is lost. Keep failed cleanup eligible.
+        output_status("failed")
     try:
         github.assert_open_head(pull)
-        output_status(result["status"])
+        if not auto_close:
+            output_status(result["status"])
         github.comment(number, f"<!-- {GATE_MARKER} ", comment_body(result))
         github.replace_labels(pull, GATE_LABELS, label)
+        if auto_close:
+            current = github.assert_open_head(pull)
+            if "gate:failed" not in current.labels or "gate:passed" in current.labels:
+                raise Superseded("PR gate labels changed before the duplicate close")
+            if not github.close_pull(current):
+                print(f"GitHub declined to close duplicate PR #{number}", file=sys.stderr)
     except Superseded:
-        return 0
+        if not auto_close:
+            return 0
     return 1
 
 

@@ -15,8 +15,9 @@ from scripts.common import (
     verify_preview_token,
     version_number,
 )
-from scripts.github import Pull, trusted_submitter
+from scripts.github import Pull, Superseded, trusted_submitter
 from scripts.pr_gate import (
+    DuplicateSubmission,
     LocalBundle,
     StagingBundle,
     StagingUnavailable,
@@ -339,10 +340,14 @@ def test_comparison_on_both_ids_and_numeric_versions(make_submission):
     doi, _ = make_submission(key="doi:10.1234/test")
     with pytest.raises(WireError, match="different paper"):
         compare_main(doi, [v10], None)
-    with pytest.raises(WireError, match="downgrade from v10 to v2"):
+    with pytest.raises(DuplicateSubmission, match="downgrade from v10 to v2"):
         offline(v2, root, [v10])
-    assert "v2 → v10" in compare_main(v10, [v2], 10).note
-    assert compare_main(v10, [v10], 10).same_version
+    upgrade = compare_main(v10, [v2], 10)
+    assert not upgrade.same_version and "v2 → v10" in upgrade.note
+    with pytest.raises(DuplicateSubmission, match="arXiv v10 is already published"):
+        compare_main(v10, [v10], 10)
+    with pytest.raises(DuplicateSubmission, match="already published"):
+        compare_main(doi, [doi], None)
 
 
 @pytest.mark.parametrize(("github_login", "staging", "body", "mismatched_body"), [
@@ -590,3 +595,71 @@ def test_full_ci_checks_main_and_writes_index_before_success(
     assert "?preview_pr=17&preview_token=" in comment
     assert "@None" not in comment
     assert output.read_text() == "gate=passed\n"
+
+
+@pytest.mark.parametrize(("key", "version", "old_version", "reason"), [
+    ("arxiv:2501.12948", 2, 2, "arXiv v2 is already published in the library"),
+    ("arxiv:2501.12948", 2, 3, "arXiv version downgrade from v3 to v2"),
+    ("doi:10.1234/test", None, None, "This paper is already published in the library"),
+], ids=["same-arxiv-version", "downgrade", "same-doi"])
+@pytest.mark.parametrize("outcome", ["closed", "close-response-lost", "main-advanced"])
+def test_duplicate_ci_fails_gate_and_closes_only_for_current_main(
+    make_submission, monkeypatch, tmp_path, key, version, old_version, reason, outcome,
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock, call
+
+    from scripts import pr_gate
+    from tests.conftest import ADVANCED_MAIN
+
+    manifest, root = make_submission(key=key, version=f"v{version}" if version else None)
+    existing, _ = make_submission(key=key, version=f"v{old_version}" if old_version else None, staging=None)
+    pull = Pull(17, HEAD, "main", "paperflow/library", f"submit/{manifest.slug}-{manifest.revision}",
+                "paperflow-app[bot]", "Bot", "Submitted by @Reader-One through PaperFlow.", "open", False, frozenset())
+    failed_pull = replace(pull, labels=frozenset({"gate:failed"}))
+    github = Mock(spec=pr_gate.GitHub, repo=pull.head_repo)
+    github.pull.return_value = pull
+    github.start_gate.return_value = 759
+    github.submission.return_value = SimpleNamespace(manifest=manifest)
+    github.main_head.side_effect = [HEAD, ADVANCED_MAIN if outcome == "main-advanced" else HEAD]
+    github.main_advance_is_disjoint.side_effect = [True, outcome != "main-advanced"]
+    github.assert_open_head.side_effect = [pull, failed_pull]
+    github.close_pull.return_value = True
+    if outcome == "close-response-lost":
+        github.close_pull.side_effect = Superseded("PR already closed")
+    storage = Mock()
+    output = tmp_path / "github-output"
+    monkeypatch.setenv("PR_NUMBER", "17")
+    monkeypatch.setenv("PR_HEAD_SHA", HEAD)
+    monkeypatch.setenv("SUBMISSION_APP_LOGIN", pull.author)
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(pr_gate.GitHub, "from_env", lambda _: github)
+    monkeypatch.setattr(pr_gate.S3Client, "from_env", lambda *_: storage)
+    monkeypatch.setattr(pr_gate.StagingBundle, "from_env", lambda *_: LocalBundle(root))
+    monkeypatch.setattr(pr_gate, "checkout_sha", lambda _: HEAD)
+    monkeypatch.setattr(pr_gate, "load_manifests", lambda _: [existing])
+    monkeypatch.setattr(pr_gate, "verify_identity", lambda *_: SimpleNamespace(arxiv_version=version))
+
+    with httpx.Client() as http:
+        assert pr_gate.run_ci(http, tmp_path) == 1
+
+    storage.put_object.assert_not_called()
+    github.collisions.assert_not_called()
+    check, conclusion, _, result = github.finish_gate.call_args.args
+    assert check == 759 and result["head_sha"] == HEAD and result["staging_id"] == manifest.staging_id
+    if outcome == "main-advanced":
+        assert conclusion == "action_required" and result["status"] == "retry"
+        assert output.read_text() == "gate=retry\n"
+        github.close_pull.assert_not_called()
+        return
+    assert conclusion == "failure" and result["status"] == "failed"
+    assert output.read_text() == "gate=failed\n"
+    assert reason in result["reason"] and "This PR will be closed automatically." in result["reason"]
+    comment = github.comment.call_args
+    assert "Layer 1 · Failed" in comment.args[-1] and result["reason"] in comment.args[-1]
+    assert github.mock_calls[-4:] == [
+        call.comment(*comment.args),
+        call.replace_labels(pull, pr_gate.GATE_LABELS, ("gate:failed",)),
+        call.assert_open_head(pull),
+        call.close_pull(failed_pull),
+    ]

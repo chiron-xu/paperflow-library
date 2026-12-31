@@ -27,7 +27,8 @@ from scripts.s3_client import S3Client
 
 def cleanup(github: GitHub, storage: S3Client, number: int, head: str, *, failed: bool, bucket: str) -> int:
     pull = github.pull(number)
-    if pull.head != head or (pull.state != "open" if failed else pull.state != "closed"):
+    states = {"open", "closed"} if failed else {"closed"}
+    if pull.head != head or pull.state not in states or (failed and pull.merged):
         return 0
     gate = gate_evidence(github, pull, conclusion="failure") if failed else None
     if failed and gate is None:
@@ -54,12 +55,13 @@ def cleanup(github: GitHub, storage: S3Client, number: int, head: str, *, failed
     prefix = f"staging/{manifest.staging_id}/"
     objects = list(storage.list_objects_v2(bucket, prefix=prefix))
     current = github.pull(number)
-    if (current.head, current.state, current.merged) != (pull.head, pull.state, pull.merged):
+    if (
+        (current.head, current.merged) != (pull.head, pull.merged)
+        or (current.state != pull.state and not (failed and current.state == "closed"))
+    ):
         raise Superseded("PR changed while preparing cleanup")
-    if failed:
-        latest = gate_evidence(github, current, conclusion="failure")
-        if latest is None or latest[0] != gate[0]:
-            return 0
+    if gate is not None and gate_evidence(github, current, conclusion="failure") != gate:
+        return 0
     for entry in objects:
         storage.delete_object(bucket, entry.key)
     return len(objects)
