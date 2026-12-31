@@ -16,21 +16,34 @@ CATALOG_END = "<!-- PAPERFLOW_CATALOG_END -->"
 SITE = "https://paperflow.nowlab.app"
 
 
+def _escape_cell(text: str) -> str:
+    cleaned = " ".join(text.split())
+    return re.sub(r"([\\`*_\[\]~|])", r"\\\1", html.escape(cleaned, quote=False))
+
+
 def catalog_row(manifest: Manifest) -> str:
-    title = " ".join((manifest.title_zh or manifest.title).split())
-    title = re.sub(r"([\\`*_\[\]~|])", r"\\\1", html.escape(title, quote=False))
-    identifier = manifest.arxiv_id or manifest.doi
-    origin = "https://arxiv.org/abs/" if manifest.arxiv_id else "https://doi.org/"
-    source = f"[`{identifier}`]({origin}{quote(identifier)})" if identifier else "—"
+    en_raw = " ".join(manifest.title.split())
+    zh_raw = " ".join((manifest.title_zh or "").split())
+    en_title = _escape_cell(en_raw)
+    if zh_raw and zh_raw.casefold() != en_raw.casefold():
+        title = f"**{en_title}**<br><sub>{_escape_cell(zh_raw)}</sub>"
+    else:
+        title = f"**{en_title}**"
+
     year = manifest.year or "—"
     login = manifest.contributor.github_login
     contributor = f"@{login}" if login else "匿名"
-    entry = f"[**打开精读 ↗**]({SITE}/?paper={manifest.slug})"
-    return f"| {title} | {year} | {source} | {contributor} | {entry} |"
+
+    entry = f"[**精读**]({SITE}/?paper={manifest.slug})"
+    identifier = manifest.arxiv_id or manifest.doi
+    if identifier:
+        origin = "https://arxiv.org/abs/" if manifest.arxiv_id else "https://doi.org/"
+        entry = f"{entry}&nbsp;·&nbsp;[原文]({origin}{quote(identifier)})"
+    return f"| {title} | {year} | {contributor} | {entry} |"
 
 
-def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: int = 20) -> bool:
-    if max_rows < 0:
+def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: int | None = None) -> bool:
+    if max_rows is not None and max_rows < 0:
         raise WireError("README catalog row limit cannot be negative")
     readme = repo_root / "README.md"
     if readme.is_symlink():
@@ -45,11 +58,15 @@ def sync_readme_catalog(repo_root: Path, manifests: list[Manifest], max_rows: in
 
     # The manifest schema records its creation time as contributor.submitted_at.
     papers = sorted(manifests, key=lambda paper: (paper.year or 0, paper.contributor.submitted_at, paper.slug), reverse=True)
-    rows = ["| 论文 | 年份 | arXiv / DOI | 贡献者 | 入口 |", "| :--- | :---: | :---: | :--- | :--- |"]
-    rows.extend(catalog_row(paper) for paper in papers[:max_rows])
-    if len(papers) > max_rows:
+    visible = papers if max_rows is None else papers[:max_rows]
+    rows = ["| 论文 | 年份 | 贡献者 | 入口 |", "| :--- | :---: | :---: | :---: |"]
+    rows.extend(catalog_row(paper) for paper in visible)
+    if max_rows is not None and len(papers) > max_rows:
         rows += ["", f"当前共收录 **{len(papers)}** 篇（仅展示最新 {max_rows} 篇），"
                    f"完整列表请访问 [paperflow.nowlab.app]({SITE})。"]
+    elif papers:
+        rows += ["", f"共收录 **{len(papers)}** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；"
+                   f"在线书库请访问 [paperflow.nowlab.app]({SITE})。"]
     newline = "\r\n" if original.startswith("\r\n", start) else "\n"
     content = newline.join(["", "", *rows, "", ""])
     if content == original[start:end]:
