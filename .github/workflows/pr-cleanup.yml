@@ -46,6 +46,7 @@ jobs:
             uv run --no-sync python -m scripts.pr_cleanup
           fi
         env:
+          PAPERFLOW_RETRY_WINDOW_SECONDS: '420'
           GATE_FAILURE: ${{ inputs.pr_number > 0 }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ inputs.head_sha || github.event.pull_request.head.sha }}

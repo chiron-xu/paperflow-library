@@ -4,12 +4,87 @@ import httpx
 import pytest
 
 from scripts.common import WireError, wire_json
-from scripts.github import GATE_MARKER, REVIEW_MARKER, GitHub, GitHubError, Pull, as_pull, gate_evidence, review_evidence
+from scripts.github import (
+    GATE_MARKER, REVIEW_MARKER, GitHub, GitHubError, Pull, Superseded, as_pull, gate_evidence, review_evidence,
+)
 from tests.conftest import ADVANCED_MAIN, GITHUB_BASE, HEAD, compare_json
 
 BASE = GITHUB_BASE
 OTHER_HEAD = "b" * 40
 BLOB = "c" * 40
+
+
+@pytest.mark.parametrize("method", ["GET", "HEAD", "PUT", "DELETE", "PATCH"])
+def test_idempotent_github_requests_retry_transport_errors_and_overload(respx_mock, retry_sleeps, method):
+    route = respx_mock.request(method, f"{BASE}/test").mock(side_effect=[
+        httpx.ReadTimeout("temporary"),
+        httpx.Response(500),
+        httpx.Response(504, headers={"Retry-After": "45"}),
+        httpx.Response(200),
+    ])
+    with httpx.Client() as http:
+        assert GitHub(http, "paperflow/library", "fixture").request(method, "/test").status_code == 200
+    assert route.call_count == 4 and retry_sleeps == [5, 15, 45]
+
+
+@pytest.mark.parametrize(("method", "headers", "delay"), [
+    ("GET", {"Retry-After": "22"}, 22),
+    ("POST", {"Retry-After": "22"}, 22),
+    ("GET", {"Retry-After": ""}, None),
+    ("POST", {"Retry-After": "  "}, None),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1030"}, 30),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "998"}, 5),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "939"}, None),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1061"}, None),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1030", "Retry-After": "  "}, 30),
+    ("GET", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "invalid"}, None),
+    ("GET", {"X-RateLimit-Remaining": "1", "X-RateLimit-Reset": "1030"}, None),
+    ("POST", {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1030"}, None),
+])
+def test_github_forbidden_retries_require_rate_limit_evidence(respx_mock, monkeypatch, retry_sleeps, method, headers, delay):
+    monkeypatch.setattr("scripts.github.time", lambda: 1000)
+    route = respx_mock.request(method, f"{BASE}/test").mock(side_effect=[
+        httpx.Response(403, headers=headers), httpx.Response(200),
+    ])
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        if delay is None:
+            with pytest.raises(GitHubError, match="HTTP 403"):
+                github.request(method, "/test")
+        else:
+            assert github.request(method, "/test").status_code == 200
+    assert route.call_count == (1 if delay is None else 2)
+    assert retry_sleeps == ([] if delay is None else [delay])
+
+
+@pytest.mark.parametrize("response", [httpx.ConnectError("temporary"), 500, 502, 504])
+def test_github_post_never_replays_ambiguous_failure(respx_mock, retry_sleeps, response):
+    if isinstance(response, int):
+        response = httpx.Response(response)
+    route = respx_mock.post(f"{BASE}/check-runs").mock(side_effect=[response, httpx.Response(201)])
+    with httpx.Client() as http, pytest.raises(GitHubError):
+        GitHub(http, "paperflow/library", "fixture").request("POST", "/check-runs", expected=(201,))
+    assert route.call_count == 1 and retry_sleeps == []
+
+
+def test_github_post_retries_explicit_throttling_and_overload(respx_mock, retry_sleeps):
+    route = respx_mock.post(f"{BASE}/check-runs").mock(side_effect=[
+        httpx.Response(429),
+        httpx.Response(503, headers={"Retry-After": "25"}),
+        httpx.Response(429),
+        httpx.Response(201),
+    ])
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        assert github.request("POST", "/check-runs", expected=(201,)).status_code == 201
+    assert route.call_count == 4 and retry_sleeps == [5, 25, 30]
+
+
+def test_github_expected_status_skips_retry_even_on_rate_limit(respx_mock, retry_sleeps):
+    route = respx_mock.get(f"{BASE}/test").respond(429, headers={"Retry-After": "20"})
+    with httpx.Client() as http:
+        assert GitHub(http, "paperflow/library", "fixture").request("GET", "/test", expected=(429,)).status_code == 429
+    assert route.call_count == 1 and retry_sleeps == []
 
 
 def pull_json(number=5, head=HEAD, labels=()):
@@ -88,10 +163,67 @@ def test_squash_merge_is_pinned_to_head(respx_mock):
 
 @pytest.mark.parametrize(("status", "state", "closed"), [(200, "closed", True), (200, "open", False), (422, None, False)])
 def test_close_pull_response(respx_mock, status, state, closed):
+    respx_mock.get(f"{BASE}/pulls/5").respond(json=pull_json())
     route = respx_mock.patch(f"{BASE}/pulls/5").respond(status, json={"state": state})
     with httpx.Client() as http:
         assert GitHub(http, "paperflow/library", "fixture").close_pull(as_pull(pull_json())) is closed
     assert route.calls.last.request.content == b'{"state":"closed"}'
+
+
+@pytest.mark.parametrize(("method", "route", "result"), [
+    ("PATCH", "/pulls/5", httpx.Response(200, json={"state": "closed"})),
+    ("DELETE", "/issues/5/labels/gate%3Afailed", httpx.Response(204)),
+    ("POST", "/issues/5/labels", httpx.Response(200, json=[])),
+])
+@pytest.mark.parametrize("change", [None, "head", "labels"])
+def test_pull_mutations_revalidate_head_and_labels_before_retry(
+    respx_mock, retry_sleeps, method, route, result, change,
+):
+    original = pull_json(labels=("gate:failed",))
+    fresh = pull_json(
+        head=OTHER_HEAD if change == "head" else HEAD,
+        labels=("gate:passed",) if change == "labels" else ("gate:failed",),
+    )
+    mutation = respx_mock.request(method, BASE + route).mock(side_effect=[
+        httpx.Response(503, headers={"Retry-After": "12"}), result,
+    ])
+    respx_mock.get(f"{BASE}/pulls/5").mock(
+        side_effect=lambda _: httpx.Response(200, json=fresh if mutation.called else original),
+    )
+
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        pull = as_pull(original)
+
+        def mutate():
+            if method == "PATCH":
+                assert github.close_pull(pull)
+            elif method == "DELETE":
+                github.replace_labels(pull, ("gate:failed",))
+            else:
+                github.replace_labels(pull, (), ("ai-review:done",))
+
+        if change:
+            with pytest.raises(Superseded):
+                mutate()
+        else:
+            mutate()
+    assert mutation.call_count == (1 if change else 2)
+    assert retry_sleeps == [12]
+
+
+def test_replace_labels_checks_against_its_own_successful_deletion(respx_mock):
+    original = pull_json(labels=("gate:failed", "other"))
+    removed = respx_mock.delete(f"{BASE}/issues/5/labels/gate%3Afailed").respond(204)
+    respx_mock.get(f"{BASE}/pulls/5").mock(
+        side_effect=lambda _: httpx.Response(200, json=pull_json(labels=("other",)) if removed.called else original),
+    )
+    added = respx_mock.post(f"{BASE}/issues/5/labels").respond(json=[])
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        github.replace_labels(as_pull(original), ("gate:failed",), ("gate:passed",))
+    assert removed.call_count == added.call_count == 1
+    assert added.calls.last.request.content == b'{"labels":["gate:passed"]}'
 
 
 REVIEW_RECORD = {

@@ -232,18 +232,19 @@ def test_reviewer_discards_leading_reasoning_blocks(make_submission, respx_mock,
     "{}\n<think>Unexpected trailing text.</think>",
 ])
 def test_reviewer_rejects_content_beyond_an_optional_outer_json_fence(
-    make_submission, respx_mock, monkeypatch, wrapper,
+    make_submission, respx_mock, monkeypatch, retry_sleeps, wrapper,
 ):
     _, root = make_submission()
     bundle = Bundle.read((root / "bundle.json").read_bytes())
     monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
     monkeypatch.setenv("REVIEW_LLM_MODEL", "fixture")
-    respx_mock.post("https://model.example/v1/chat/completions").respond(json={
+    route = respx_mock.post("https://model.example/v1/chat/completions").respond(json={
         "choices": [{"message": {"content": wrapper.format(json.dumps(RUBRIC))}}],
     })
 
     with httpx.Client() as http, pytest.raises(WireError, match="invalid rubric"):
         call_reviewer(http, bundle)
+    assert route.call_count == 1 and retry_sleeps == []
 
 
 @pytest.mark.parametrize("status", [400, 422])
@@ -283,16 +284,34 @@ def test_reviewer_retries_without_unsupported_options(make_submission, respx_moc
             assert "max_tokens" not in request
 
 
-def test_reviewer_does_not_retry_rate_limit_errors(make_submission, respx_mock, monkeypatch):
+def test_reviewer_retries_transient_errors_with_same_options(make_submission, respx_mock, monkeypatch, retry_sleeps):
     _, root = make_submission()
     bundle = Bundle.read((root / "bundle.json").read_bytes())
     monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
     monkeypatch.setenv("REVIEW_LLM_MODEL", "fixture")
-    route = respx_mock.post("https://model.example/v1/chat/completions").respond(429)
+    route = respx_mock.post("https://model.example/v1/chat/completions").mock(side_effect=[
+        httpx.Response(429, headers={"Retry-After": "12"}),
+        httpx.Response(503),
+        httpx.ReadTimeout("temporary"),
+        httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(RUBRIC)}}]}),
+    ])
+    with httpx.Client() as http:
+        assert call_reviewer(http, bundle).sufficient
+    assert route.call_count == 4 and retry_sleeps == [12, 15, 30]
+    assert all(call.request.content == route.calls[0].request.content for call in route.calls)
 
-    with httpx.Client() as http, pytest.raises(WireError, match="HTTP 429"):
+
+@pytest.mark.parametrize(("status", "delays"), [(429, [5, 15, 30]), (403, [])])
+def test_reviewer_http_error_attempts_are_bounded(make_submission, respx_mock, monkeypatch, retry_sleeps, status, delays):
+    _, root = make_submission()
+    bundle = Bundle.read((root / "bundle.json").read_bytes())
+    monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
+    monkeypatch.setenv("REVIEW_LLM_MODEL", "fixture")
+    route = respx_mock.post("https://model.example/v1/chat/completions").respond(status)
+
+    with httpx.Client() as http, pytest.raises(WireError, match=f"HTTP {status}"):
         call_reviewer(http, bundle)
-    assert route.call_count == 1
+    assert route.call_count == len(delays) + 1 and retry_sleeps == delays
 
 
 @pytest.fixture
@@ -369,9 +388,9 @@ def review_repo(make_submission, monkeypatch):
 
 @pytest.mark.parametrize(("change", "first_status", "attempts"), [
     ("unchanged", None, 1), ("disjoint", None, 1),
-    ("disjoint", 405, 2), ("disjoint", 409, 2),
+    ("disjoint", 405, 2), ("disjoint", 409, 2), ("disjoint", 503, 2),
     ("same_slug", None, 0), ("same_arxiv", None, 0), ("same_doi", None, 0),
-    ("workflow", None, 0), ("truncated", None, 0), ("same_arxiv", 409, 1),
+    ("workflow", None, 0), ("truncated", None, 0), ("same_arxiv", 409, 1), ("same_arxiv", 503, 1),
 ])
 def test_review_auto_merge_rechecks_main_and_retries_declined_merges(
     review_repo, mock_main_advance, respx_mock, monkeypatch, change, first_status, attempts,
@@ -385,7 +404,7 @@ def test_review_auto_merge_rechecks_main_and_retries_declined_merges(
         responses.insert(0, httpx.Response(first_status))
     merge = respx_mock.put(f"{GITHUB_BASE}/pulls/{pull.number}/merge").mock(side_effect=responses)
     pauses = []
-    monkeypatch.setattr(ai_pr_reviewer.time, "sleep", lambda seconds: pauses.append((seconds, merge.call_count)))
+    monkeypatch.setattr("scripts.retry.sleep", lambda seconds: pauses.append((seconds, merge.call_count)))
 
     with httpx.Client() as http:
         real_github = GitHub(http, "paperflow/library", "fixture")
@@ -402,10 +421,27 @@ def test_review_auto_merge_rechecks_main_and_retries_declined_merges(
     github.replace_labels.assert_called_once_with(pull, ai_pr_reviewer.REVIEW_LABELS, ("ai-review:pass", "ai-review:done"))
     assert "@None" not in github.comment.call_args.args[-1]
     assert merge.call_count == attempts
-    assert pauses == ([(2, 1)] if first_status else [])
+    assert pauses == ([(5, 1)] if first_status else [])
     if compare is not None:
         assert compare.called
     assert all(json.loads(call.request.content) == {"merge_method": "squash", "sha": HEAD} for call in merge.calls)
+
+
+def test_collision_merge_revalidates_each_of_four_attempts(review_repo, respx_mock, retry_sleeps):
+    pull = review_repo.add(5, review={})
+    manifest = review_repo.manifests[pull.number]
+    github = review_repo.github
+    merge = respx_mock.put(f"{GITHUB_BASE}/pulls/{pull.number}/merge").mock(side_effect=[
+        httpx.Response(409),
+        httpx.Response(503, headers={"Retry-After": "12"}),
+        httpx.ConnectError("temporary"),
+        httpx.Response(200, json={"merged": True}),
+    ])
+    with httpx.Client() as http:
+        ai_pr_reviewer.resolve_collisions(github, GitHub(http, github.repo, "fixture"), pull, manifest)
+    assert merge.call_count == 4 and retry_sleeps == [5, 12, 20]
+    assert github.open_submissions.call_count == 5
+    assert github.latest_gate.call_count == github.pages.call_count == github.main_advance_is_disjoint.call_count == 5
 
 
 @pytest.mark.parametrize(("verdict", "token"), [("reject", "app-token"), ("reject", None), ("needs_human", "app-token")])
@@ -495,7 +531,7 @@ def test_collision_with_no_eligible_review_leaves_prs_open(review_repo):
 
 
 @pytest.mark.parametrize("merged_head", [None, "same", "changed"])
-def test_declined_merge_closes_losers_only_if_github_confirms_same_head(review_repo, monkeypatch, merged_head):
+def test_declined_merge_closes_losers_only_if_github_confirms_same_head(review_repo, retry_sleeps, merged_head):
     pull = review_repo.add(5, review={})
     review_repo.add(6, review={})
     github = review_repo.github
@@ -508,15 +544,13 @@ def test_declined_merge_closes_losers_only_if_github_confirms_same_head(review_r
         return False
 
     github.squash_merge.side_effect = decline
-    pause = Mock()
-    monkeypatch.setattr(ai_pr_reviewer.time, "sleep", pause)
     ai_pr_reviewer.resolve_collisions(github, github, pull, review_repo.manifests[5])
     if merged_head == "same":
         assert review_repo.events == [("declined", 5), ("comment", 6), ("close", 6)]
-        pause.assert_not_called()
+        assert retry_sleeps == []
     else:
-        assert review_repo.events == [("declined", 5)] * (2 if merged_head is None else 1)
-        pause.assert_called_once_with(2)
+        assert review_repo.events == [("declined", 5)] * (4 if merged_head is None else 1)
+        assert retry_sleeps == ([5, 10, 20] if merged_head is None else [5])
 
 
 def test_newer_and_changed_head_losers_are_preserved(review_repo):

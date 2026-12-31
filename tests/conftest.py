@@ -26,6 +26,14 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"fixture" * 900
 PDF = b"%PDF-1.7\n" + b"fixture" * 900
 
 
+@pytest.fixture(autouse=True)
+def retry_sleeps(monkeypatch):
+    delays = []
+    monkeypatch.setattr("scripts.retry.sleep", delays.append)
+    monkeypatch.setattr("scripts.retry._deadline", float("inf"))
+    return delays
+
+
 @pytest.fixture
 def make_submission(tmp_path):
     def make(*, mutate=None, assets=None, key="arxiv:2501.12948", version="v2", doi=None,

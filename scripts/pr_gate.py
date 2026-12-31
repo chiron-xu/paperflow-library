@@ -52,6 +52,7 @@ from scripts.github import (
     merged_gate,
     trusted_submitter,
 )
+from scripts.retry import HTTP_BACKOFF, retry_after_seconds, wait_before_retry
 from scripts.s3_client import S3Client, S3Error
 
 RANGE_SIZE = 4096
@@ -120,28 +121,40 @@ class StagingBundle:
         length = file.size if full else min(file.size, RANGE_SIZE)
         if not full:
             headers["Range"] = f"bytes=0-{RANGE_SIZE - 1}"
-        try:
-            with self.http.stream("GET", self.url + quote(file.path, safe="/"), headers=headers,
-                                  follow_redirects=False) as response:
-                if response.status_code == 404:
-                    raise WireError("Listed staging object was not found")
-                if response.status_code in {401, 403, 429} or response.status_code >= 500:
-                    raise StagingUnavailable(f"Worker staging read returned HTTP {response.status_code}")
-                if response.status_code != (200 if full else 206):
-                    raise WireError("Worker did not return the requested full object or byte range")
-                if response.headers.get("content-encoding", "identity").lower() != "identity":
-                    raise StagingUnavailable("Worker returned an encoded staging response")
-                if not full:
-                    expected = f"bytes 0-{length - 1}/{file.size}"
-                    if response.headers.get("content-range") != expected:
-                        raise WireError("Staging Content-Range disagrees with the manifest")
-                raw = bytearray()
-                for chunk in response.iter_bytes():
-                    if len(raw) + len(chunk) > length:
-                        raise WireError("Staging response exceeds the declared size")
-                    raw.extend(chunk)
-        except httpx.RequestError:
-            raise StagingUnavailable("Worker staging read failed") from None
+        url = self.url + quote(file.path, safe="/")
+        for delay in (*HTTP_BACKOFF, None):
+            retry_after = 0
+            try:
+                with self.http.stream("GET", url, headers=headers, follow_redirects=False) as response:
+                    status = response.status_code
+                    if status == 429 or status >= 500:
+                        retry_after = retry_after_seconds(response.headers.get("retry-after"))
+                    else:
+                        return self._read_response(response, file, full, length)
+                message = f"Worker staging read returned HTTP {status}"
+            except httpx.RequestError:
+                message = "Worker staging read failed"
+            if delay is None or not wait_before_retry(delay, retry_after):
+                raise StagingUnavailable(message) from None
+
+    @staticmethod
+    def _read_response(response: httpx.Response, file: ManifestFile, full: bool, length: int) -> bytes:
+        status = response.status_code
+        if status == 404:
+            raise WireError("Listed staging object was not found")
+        if status in {401, 403}:
+            raise StagingUnavailable(f"Worker staging read returned HTTP {status}")
+        if status != (200 if full else 206):
+            raise WireError("Worker did not return the requested full object or byte range")
+        if response.headers.get("content-encoding", "identity").lower() != "identity":
+            raise StagingUnavailable("Worker returned an encoded staging response")
+        if not full and response.headers.get("content-range") != f"bytes 0-{length - 1}/{file.size}":
+            raise WireError("Staging Content-Range disagrees with the manifest")
+        raw = bytearray()
+        for chunk in response.iter_bytes():
+            if len(raw) + len(chunk) > length:
+                raise WireError("Staging response exceeds the declared size")
+            raw.extend(chunk)
         if len(raw) != length:
             raise WireError("Staging response has the wrong byte length")
         return bytes(raw)

@@ -6,7 +6,8 @@ import hashlib
 import hmac
 import os
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from urllib.parse import quote, urlsplit
@@ -15,6 +16,7 @@ import httpx
 from lxml import etree
 
 from scripts.common import WireError, required_env
+from scripts.retry import HTTP_BACKOFF, retry_after_seconds, wait_before_retry
 
 
 class S3Error(WireError):
@@ -66,7 +68,8 @@ class S3Client:
 
     def _request(self, method: str, bucket: str, key: str = "", *, payload: bytes = b"",
                  headers: Mapping[str, str] | None = None, query: Mapping[str, str] | None = None,
-                 allow_missing: bool = False, stream: bool = False, now: datetime | None = None) -> httpx.Response:
+                 allow_missing: bool = False, now: datetime | None = None,
+                 verify: Callable[[httpx.Response], None] | None = None) -> httpx.Response:
         if (
             not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]", bucket)
             or ".." in bucket
@@ -77,12 +80,38 @@ class S3Client:
         query_string = "&".join(f"{k}={v}" for k, v in sorted(
             (_encode(k), _encode(v)) for k, v in (query or {}).items()
         ))
-        timestamp = (now or datetime.now(UTC)).astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
         digest = hashlib.sha256(payload).hexdigest()
         signed = {k.lower(): " ".join(v.split()) for k, v in (headers or {}).items()}
-        signed.update({"host": self.host, "x-amz-date": timestamp, "x-amz-content-sha256": digest})
+        signed.update({"host": self.host, "x-amz-content-sha256": digest})
         if self.session_token:
             signed["x-amz-security-token"] = self.session_token
+        url = self.endpoint + path + (f"?{query_string}" if query_string else "")
+
+        for delay in (*HTTP_BACKOFF, None):
+            retry_after = 0
+            response = None
+            try:
+                timestamp = (now or datetime.now(UTC)).astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
+                request_headers = self._sign(method, path, query_string, signed | {"x-amz-date": timestamp})
+                request = self.http.build_request(method, url, headers=request_headers, content=payload)
+                response = self.http.send(request, follow_redirects=False, stream=verify is not None)
+                if response.is_success or (allow_missing and response.status_code == 404):
+                    if verify is not None:
+                        with closing(response):
+                            verify(response)
+                    return response
+                response.close()
+                message = f"S3 {method} returned HTTP {response.status_code}"
+                if response.status_code != 429 and response.status_code < 500:
+                    raise S3Error(message)
+                retry_after = retry_after_seconds(response.headers.get("retry-after"))
+            except httpx.RequestError:
+                message = f"S3 {method} request failed" if response is None else "S3 source integrity read failed"
+            if delay is None or not wait_before_retry(delay, retry_after):
+                raise S3Error(message) from None
+
+    def _sign(self, method: str, path: str, query_string: str, signed: dict[str, str]) -> dict[str, str]:
+        timestamp, digest = signed["x-amz-date"], signed["x-amz-content-sha256"]
         names = ";".join(sorted(signed))
         canonical_headers = "".join(f"{k}:{signed[k]}\n" for k in sorted(signed))
         canonical_request = "\n".join((method, path, query_string, canonical_headers, names, digest))
@@ -95,16 +124,7 @@ class S3Client:
         signed["authorization"] = (
             f"AWS4-HMAC-SHA256 Credential={self.access_key}/{scope}, SignedHeaders={names}, Signature={signature}"
         )
-        url = self.endpoint + path + (f"?{query_string}" if query_string else "")
-        try:
-            request = self.http.build_request(method, url, headers=signed, content=payload)
-            response = self.http.send(request, follow_redirects=False, stream=stream)
-        except httpx.RequestError:
-            raise S3Error(f"S3 {method} request failed") from None
-        if not (response.is_success or (allow_missing and response.status_code == 404)):
-            response.close()
-            raise S3Error(f"S3 {method} returned HTTP {response.status_code}")
-        return response
+        return signed
 
     def head_object(self, bucket: str, key: str) -> httpx.Headers | None:
         response = self._request("HEAD", bucket, key, headers={"accept-encoding": "identity"}, allow_missing=True)
@@ -126,8 +146,7 @@ class S3Client:
 
     def verified_etag(self, bucket: str, key: str, *, size: int, sha256: str) -> str:
         # S3-compatible providers do not consistently expose an uploaded SHA-256 via HEAD.
-        response = self._request("GET", bucket, key, headers={"accept-encoding": "identity"}, stream=True)
-        try:
+        def verify(response: httpx.Response) -> None:
             length, digest = 0, hashlib.sha256()
             if response.headers.get("content-encoding", "identity").lower() != "identity":
                 raise S3Error("S3 verification requires an unencoded source object")
@@ -136,14 +155,11 @@ class S3Client:
                 if length > size:
                     raise S3Error("S3 source exceeds its declared size")
                 digest.update(chunk)
-            etag = response.headers.get("etag")
-            if length != size or digest.hexdigest() != sha256 or not etag:
+            if length != size or digest.hexdigest() != sha256 or not response.headers.get("etag"):
                 raise S3Error("S3 source checksum, size, or ETag verification failed")
-            return etag
-        except httpx.RequestError:
-            raise S3Error("S3 source integrity read failed") from None
-        finally:
-            response.close()
+
+        response = self._request("GET", bucket, key, headers={"accept-encoding": "identity"}, verify=verify)
+        return response.headers["etag"]
 
     def copy_object(self, source_bucket: str, source_key: str, bucket: str, key: str, *,
                     content_type: str, cache_control: str, sha256: str, source_etag: str | None = None) -> None:

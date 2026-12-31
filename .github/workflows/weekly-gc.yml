@@ -34,6 +34,7 @@ jobs:
           if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
           uv run --no-sync python -m scripts.weekly_gc "${args[@]}"
         env:
+          PAPERFLOW_RETRY_WINDOW_SECONDS: '960'
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           GITHUB_TOKEN: ${{ github.token }}
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}

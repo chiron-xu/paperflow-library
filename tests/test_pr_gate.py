@@ -19,6 +19,7 @@ from scripts.github import Pull, trusted_submitter
 from scripts.pr_gate import (
     LocalBundle,
     StagingBundle,
+    StagingUnavailable,
     audit,
     compare_main,
     verify_submission_binding,
@@ -380,12 +381,47 @@ def test_low_bandwidth_requests_range_and_full_assets(make_submission, respx_moc
 
 
 @pytest.mark.parametrize("content_range", ["bytes 0-4095/9000", "bytes 1-4096/6309", "bytes 0-4095/*"])
-def test_range_metadata_must_match(make_submission, respx_mock, content_range):
+def test_range_metadata_must_match(make_submission, respx_mock, retry_sleeps, content_range):
     manifest, _ = make_submission()
     path = f"https://worker.example/internal/staging/staging/{manifest.staging_id}/origin.pdf"
-    respx_mock.get(path).respond(206, content=PDF[:4096], headers={"Content-Range": content_range})
+    route = respx_mock.get(path).respond(206, content=PDF[:4096], headers={"Content-Range": content_range})
     with httpx.Client() as http, pytest.raises(WireError, match="Content-Range"):
         StagingBundle(http, "https://worker.example", "test", manifest.staging_id).read(manifest.files[1], False)
+    assert route.call_count == 1 and retry_sleeps == []
+
+
+def test_staging_retries_transient_reads(make_submission, respx_mock, retry_sleeps):
+    manifest, _ = make_submission()
+    origin = "https://worker.example"
+    path = f"{origin}/internal/staging/staging/{manifest.staging_id}/origin.pdf"
+    route = respx_mock.get(path).mock(side_effect=[
+        httpx.ConnectError("temporary"),
+        httpx.Response(429, headers={"Retry-After": "22"}),
+        httpx.Response(503),
+        httpx.Response(200, content=PDF),
+    ])
+    with httpx.Client() as http:
+        assert StagingBundle(http, origin, "test", manifest.staging_id).read(manifest.files[1], True) == PDF
+    assert route.call_count == 4 and retry_sleeps == [5, 22, 30]
+    assert all(call.request.headers["x-internal-secret"] == "test" for call in route.calls)
+
+
+@pytest.mark.parametrize(("response", "error", "message"), [
+    (httpx.Response(401, headers={"Retry-After": "30"}), StagingUnavailable, "HTTP 401"),
+    (httpx.Response(403, headers={"Retry-After": "30"}), StagingUnavailable, "HTTP 403"),
+    (httpx.Response(404), WireError, "not found"),
+    (httpx.Response(200, content=PDF[:-1]), WireError, "wrong byte length"),
+])
+def test_staging_permanent_errors_do_not_retry(make_submission, respx_mock, retry_sleeps, response, error, message):
+    manifest, _ = make_submission()
+    origin = "https://worker.example"
+    route = respx_mock.get(f"{origin}/internal/staging/staging/{manifest.staging_id}/origin.pdf").mock(
+        return_value=response,
+    )
+    with httpx.Client() as http, pytest.raises(error, match=message) as exc:
+        StagingBundle(http, origin, "test", manifest.staging_id).read(manifest.files[1], True)
+    assert type(exc.value) is error
+    assert route.call_count == 1 and retry_sleeps == []
 
 
 def test_wire_identity_and_preview_token(make_submission):

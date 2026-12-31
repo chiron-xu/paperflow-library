@@ -43,12 +43,14 @@ from scripts.github import (
     REVIEW_SCORE_FIELDS,
     GitHub,
     GitHubError,
+    GitHubUnavailable,
     Pull,
     Superseded,
     gate_evidence,
     review_evidence,
 )
 from scripts.pr_gate import StagingBundle, load_bundle
+from scripts.retry import HTTP_BACKOFF, retry_after_seconds, wait_before_retry
 
 TERMINAL_LABELS = {"gate:failed", "ai-review:done"}
 MERGE_LABELS = {"gate:passed", "ai-review:pass", "ai-review:done"}
@@ -241,7 +243,18 @@ def call_reviewer(http: httpx.Client, bundle: Bundle) -> Rubric:
     non_thinking = {"chat_template_kwargs": {"enable_thinking": False}, "max_tokens": 1200}
 
     def send(options: dict) -> httpx.Response:
-        return http.post(endpoint, headers=headers, json=request | options, follow_redirects=False)
+        for delay in (*HTTP_BACKOFF, None):
+            try:
+                response = http.post(endpoint, headers=headers, json=request | options, follow_redirects=False)
+            except httpx.RequestError:
+                if delay is None or not wait_before_retry(delay):
+                    raise
+            else:
+                if delay is None or (response.status_code != 429 and response.status_code < 500):
+                    return response
+                retry_after = retry_after_seconds(response.headers.get("retry-after"))
+                if not wait_before_retry(delay, retry_after):
+                    return response
 
     try:
         response = send(json_mode | non_thinking)
@@ -426,7 +439,7 @@ def resolve_collisions(github: GitHub, merger: GitHub, pull: Pull, manifest: Man
     if winner is None:
         return
 
-    for attempt in range(2):
+    for delay in (5, 10, 20, None):
         try:
             current = github.assert_open_head(winner.pull)
         except Superseded:
@@ -443,15 +456,21 @@ def resolve_collisions(github: GitHub, merger: GitHub, pull: Pull, manifest: Man
         main_sha = github.main_head()
         if not github.main_advance_is_disjoint(winner.gate[1].get("main_sha"), main_sha, winner.manifest):
             return
-        if github.main_head() != main_sha:
-            continue
-        if merger.squash_merge(current) or already_merged(github, current):
-            break
-        if attempt == 0:
-            time.sleep(2)
-    else:
-        print(f"PR #{winner.pull.number} squash merge deferred")
-        return
+        failure = None
+        if github.main_head() == main_sha:
+            try:
+                if merger.squash_merge(current):
+                    break
+            except GitHubUnavailable as exc:
+                failure = exc
+            if already_merged(github, current):
+                break
+        retry_after = failure.retry_after if failure is not None else 0
+        if delay is None or not wait_before_retry(delay, retry_after):
+            if failure is not None:
+                raise failure
+            print(f"PR #{winner.pull.number} squash merge deferred")
+            return
 
     print(f"PR #{winner.pull.number} squash merge completed")
     close_collision_losers(github, merger, group, winner)

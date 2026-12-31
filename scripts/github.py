@@ -8,8 +8,9 @@ import os
 import re
 import subprocess
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from time import time
 from typing import Any
 from urllib.parse import quote
 
@@ -25,6 +26,7 @@ from scripts.common import (
     required_env,
     wire_json,
 )
+from scripts.retry import HTTP_BACKOFF, MAX_DELAY, TRANSIENT_HTTP, retry_after_seconds, wait_before_retry
 
 GATE_LABELS = ("gate:passed", "gate:failed")
 REVIEW_LABELS = ("ai-review:pass", "ai-review:needs-human", "ai-review:reject", "ai-review:done")
@@ -43,6 +45,12 @@ COMPARE_FILE_LIMIT = 300
 
 class GitHubError(WireError):
     pass
+
+
+class GitHubUnavailable(GitHubError):
+    def __init__(self, message: str, retry_after: float) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 class Superseded(WireError):
@@ -89,6 +97,17 @@ def trusted_submitter(pull: Pull, repo: str, app_login: str) -> bool:
     )
 
 
+def _rate_limit_reset(headers: httpx.Headers) -> float | None:
+    if headers.get("x-ratelimit-remaining") == "0":
+        try:
+            reset_in = int(headers.get("x-ratelimit-reset", "")) - time()
+        except (ValueError, OverflowError):
+            return None
+        if -MAX_DELAY <= reset_in <= MAX_DELAY:
+            return max(0.0, reset_in)
+    return None
+
+
 class GitHub:
     def __init__(self, http: httpx.Client, repo: str, token: str) -> None:
         if not REPO.fullmatch(repo):
@@ -107,17 +126,41 @@ class GitHub:
 
     def request(
         self, method: str, route: str, *, expected: tuple[int, ...] = (200,),
-        headers: dict[str, str] | None = None, **kwargs,
+        headers: dict[str, str] | None = None, backoff: tuple[int, ...] = HTTP_BACKOFF, **kwargs,
     ) -> httpx.Response:
-        try:
-            response = self.http.request(
-                method, self.url + route, headers=self.headers | (headers or {}), follow_redirects=False, **kwargs,
-            )
-        except httpx.RequestError:
-            raise GitHubError("GitHub API is unavailable") from None
-        if response.status_code not in expected:
-            raise GitHubError(f"GitHub API returned HTTP {response.status_code} for {method}")
-        return response
+        method = method.upper()
+        idempotent = method in {"GET", "HEAD", "PUT", "DELETE", "PATCH"}
+        if idempotent:
+            retry_statuses = TRANSIENT_HTTP
+        else:
+            retry_statuses = frozenset({429, 503}) if method == "POST" else frozenset()
+        for delay in (*backoff, None):
+            retry_after = 0
+            try:
+                response = self.http.request(
+                    method, self.url + route, headers=self.headers | (headers or {}), follow_redirects=False, **kwargs,
+                )
+            except httpx.RequestError:
+                if not idempotent:
+                    raise GitHubError("GitHub API is unavailable") from None
+                message = "GitHub API is unavailable"
+            else:
+                status = response.status_code
+                if status in expected:
+                    return response
+                message = f"GitHub API returned HTTP {status} for {method}"
+                header = response.headers.get("retry-after", "").strip()
+                reset = None
+                if status == 403 and idempotent and not header:
+                    reset = _rate_limit_reset(response.headers)
+                rate_limited = status == 403 and (
+                    ((idempotent or method == "POST") and bool(header)) or reset is not None
+                )
+                if status not in retry_statuses and not rate_limited:
+                    raise GitHubError(message)
+                retry_after = reset if reset is not None else retry_after_seconds(header)
+            if delay is None or not wait_before_retry(delay, retry_after):
+                raise GitHubUnavailable(message, retry_after) from None
 
     def pages(self, route: str, params: dict | None = None, *, key: str | None = None, page: int = 1) -> Iterator[Any]:
         query = dict(params or {}, per_page=PAGE_SIZE)
@@ -322,13 +365,25 @@ class GitHub:
             if identity_matches(manifest, candidate)
         )
 
+    def _mutate_open_pull(self, pull: Pull, method: str, route: str, **kwargs) -> httpx.Response:
+        for delay in (*HTTP_BACKOFF, None):
+            if self.assert_open_head(pull).labels != pull.labels:
+                raise Superseded("PR labels changed")
+            try:
+                return self.request(method, route, backoff=(), **kwargs)
+            except GitHubUnavailable as exc:
+                if delay is None or not wait_before_retry(delay, exc.retry_after):
+                    raise
+
     def replace_labels(self, pull: Pull, remove: tuple[str, ...], add: tuple[str, ...] = ()) -> None:
         current = self.assert_open_head(pull)
         for label in sorted(current.labels.intersection(remove).difference(add)):
-            self.request("DELETE", f"/issues/{pull.number}/labels/{quote(label, safe='')}", expected=(200, 204, 404))
+            self._mutate_open_pull(
+                current, "DELETE", f"/issues/{pull.number}/labels/{quote(label, safe='')}", expected=(200, 204, 404),
+            )
+            current = replace(current, labels=current.labels - {label})
         if add:
-            self.assert_open_head(pull)
-            self.request("POST", f"/issues/{pull.number}/labels", json={"labels": list(add)})
+            self._mutate_open_pull(current, "POST", f"/issues/{pull.number}/labels", json={"labels": list(add)})
 
     def comment(self, number: int, marker: str, body: str) -> None:
         comments = self.pages(f"/issues/{number}/comments")
@@ -373,13 +428,16 @@ class GitHub:
         return max(matches, key=lambda run: run["id"], default=None)
 
     def squash_merge(self, pull: Pull) -> bool:
-        response = self.request("PUT", f"/pulls/{pull.number}/merge", expected=(200, 405, 409), json={
+        # The reviewer revalidates the winner and main before each merge request.
+        response = self.request("PUT", f"/pulls/{pull.number}/merge", expected=(200, 405, 409), backoff=(), json={
             "merge_method": "squash", "sha": pull.head,
         })
         return response.is_success and bool(response.json().get("merged"))
 
     def close_pull(self, pull: Pull) -> bool:
-        response = self.request("PATCH", f"/pulls/{pull.number}", expected=(200, 422), json={"state": "closed"})
+        response = self._mutate_open_pull(
+            pull, "PATCH", f"/pulls/{pull.number}", expected=(200, 422), json={"state": "closed"},
+        )
         return response.status_code == 200 and response.json().get("state") == "closed"
 
 

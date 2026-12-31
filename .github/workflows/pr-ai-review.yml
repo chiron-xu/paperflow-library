@@ -75,6 +75,7 @@ jobs:
           uv run --no-sync python -m scripts.ai_pr_reviewer "$mode" "$PR_NUMBER"
         if: inputs.resolve_only || env.REVIEW_LLM_BASE_URL != ''
         env:
+          PAPERFLOW_RETRY_WINDOW_SECONDS: '360'
           RESOLVE_ONLY: ${{ inputs.resolve_only }}
           PR_NUMBER: ${{ inputs.pr_number || github.event.pull_request.number }}
           GITHUB_TOKEN: ${{ github.token }}
