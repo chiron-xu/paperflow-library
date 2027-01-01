@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2307.08691",
+  "slug": "arxiv_2307.08691",
+  "revision": "9c28e2400fe7",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T17:16:24+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning",
+  "title_zh": "FlashAttention-2：通过更优的并行化与工作划分实现更快的 Attention",
+  "authors": [
+    "Tri Dao"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Princeton University",
+  "org_domain": "princeton.edu",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2307.08691",
+  "doi": null,
+  "tags": [
+    "infra",
+    "FlashAttention",
+    "IO-Aware Attention",
+    "GPU Kernel Optimization",
+    "Thread Block Parallelism",
+    "Warp Partitioning",
+    "Tensor Cores"
+  ],
+  "one_line_summary": "FlashAttention-2通过削减非矩阵乘运算、增加序列长度维线程块并行以及改用Split-Q的warp划分，在保持精确注意力与线性显存的同时将A100算子吞吐提升约2倍至理论峰值的50-73%。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 103,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 629630,
+      "sha256": "c0164d3bd8a59f93f587965e4d92162f1d175a2c66761d27b089e6a17bb25369",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1390960,
+      "sha256": "5adf581c2dc05699e218957233f903eeecce95510e12a03e541c378ef61f0a81",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2790590,
+      "sha256": "9b90e68bea066c80e8512f21f6e03e927f1e194f14bd61b795e77cee3b62167a",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1372,
+      "sha256": "405a214d2372591e5c1a4e2be13bbf3955f87f1f8cf4690bc3f2924aa66329af",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 35418,
+      "sha256": "12a8c3efca271502517d4f996bacf9cbe7fd05766fe21417a5a893c779d09ba1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 117218,
+      "sha256": "e16486e6a2af8d724dd1cf5e4dcd9705e9b940e9021b121d6d0ff7c90e20007e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 115256,
+      "sha256": "3ce5854df685e05f06dab32114588ec131ae8ffa7632a1e5679aeb34fdbdf9d1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 113860,
+      "sha256": "f6bc48d9689d5e0a9e2039e91352a028b142ed9c6de6e577c25b836582a6794a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 96754,
+      "sha256": "637318d64fd60c10c4c724cfa73717e463abc62bde80ba5327e9bd963349ba4b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 40570,
+      "sha256": "f81002110a58de6aee6e09fc8eaae670e5ea2f68baabdb6bb4bb7b7876ed0de0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 240038,
+      "sha256": "e6a4694f4fe9fad59e56d72e8d9f722c667e8bd2aff140e230c52779a0820202",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 62410,
+      "sha256": "09c6f9398e1f9c25040604245328c0435cce40f40fb83883cf9c26e7694d1387",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/f5f3973b-a6a2-46f0-9cab-021f8ef4176e"
+}
