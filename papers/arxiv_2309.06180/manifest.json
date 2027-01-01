@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2309.06180",
+  "slug": "arxiv_2309.06180",
+  "revision": "6b26a0b09ce4",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T16:43:05+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+  "title_zh": "基于 PagedAttention 的大语言模型服务高效内存管理",
+  "authors": [
+    "Woosuk Kwon",
+    "Zhuohan Li",
+    "Siyuan Zhuang",
+    "Ying Sheng",
+    "Lianmin Zheng",
+    "Cody Hao Yu",
+    "Joseph E. Gonzalez",
+    "Hao Zhang",
+    "Ion Stoica"
+  ],
+  "year": 2023,
+  "venue": "SOSP 2023",
+  "citation_count": null,
+  "primary_org": "UC Berkeley",
+  "org_domain": "berkeley.edu",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "2309.06180",
+  "doi": null,
+  "tags": [
+    "infra",
+    "PagedAttention",
+    "KV Cache",
+    "LLM Serving",
+    "Virtual Memory",
+    "Continuous Batching",
+    "CUDA Kernels"
+  ],
+  "one_line_summary": "vLLM 用操作系统分页与写时复制改造 LLM 的 KV Cache 管理，通过 PagedAttention 消除显存碎片并实现跨序列块共享，在不损失精度的前提下将服务吞吐提升 2–4 倍。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/pdf_fig_1.webp",
+  "translatable_blocks": 149,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 878638,
+      "sha256": "b075717bcc405a154caec15797c5dbc2ecfd70992c4501b9a3e8ab22c1ed5dc2",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 996613,
+      "sha256": "ba972a20af95704237c1f691fdddb31136ed8e0189210f4b408d92fc2df8c699",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2710680,
+      "sha256": "91a4f1921eb010430bce4634a304dc118354bfd53088dbb4e0f88f3e115ca2ec",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1616,
+      "sha256": "9f9e3b5ea8af6ff6b564684f3a3389e384e0bb7f7e79ba7c44f613aab96c164a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_1.webp",
+      "size": 23956,
+      "sha256": "8b581b3cf82c1421927886fabf6bd1938fa7db29fac3f3962899d26a198a90a1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_11.webp",
+      "size": 16310,
+      "sha256": "72fee50ae3b1a880d7f5ab8e899ce887305e3aec74ff7d57ce884fb151ccf301",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_12.webp",
+      "size": 92774,
+      "sha256": "0d4817ec851b463fa6dc41a508f75e923a16b6c5f1aa809f553292a25328a861",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_13.webp",
+      "size": 16600,
+      "sha256": "c256adc18d37dfe33707a931f2ec7c5c42f44c95a093fce13f3555d0780a9b76",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_14.webp",
+      "size": 87262,
+      "sha256": "86644f3180da1053d079c3575deb8ff4dd6956d2b6411f8d7c8f046b968c38e8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_15.webp",
+      "size": 13442,
+      "sha256": "ef14ab16d983d000dc62007f2e67fbb8734243c899773536a70ab3ca899d06e3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_18.webp",
+      "size": 29128,
+      "sha256": "ffdb5005ea4f53cf81423c7a1504666f085cc6938a65c076059277e00a0540f1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_19.webp",
+      "size": 23834,
+      "sha256": "8b16046e21e183f2042e1042df4d58f2875efe0f6bb55268bd3399980e7bfed7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 20164,
+      "sha256": "41230fa3acb16afe018ca26a7265ce47702b8a5b01b3bca5c3be020c799c89a8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_10.webp",
+      "size": 80370,
+      "sha256": "412a89b3c7776c76e1aa61adad934064fb43f4127bd97cf3012f31ee37f3e602",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_16.webp",
+      "size": 52074,
+      "sha256": "dffaa2ec0e2450571194ffb28534335735799d557c2d63327f0493e7c5a5bd03",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_17.webp",
+      "size": 45710,
+      "sha256": "4e06f7f02c8a3f3a06e97433aafcee152cffd6fdffacc99d1357234b847256d6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 38386,
+      "sha256": "0a985cff61f85e65c38b3a8954b9f090a3984d5801efd4f2f3313274dc1979f1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 67478,
+      "sha256": "b25eeb03b0d72aa7d31d02035a6ac4fabd71c245d59b55eb9a9e56bb64df5fef",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 61628,
+      "sha256": "fc525497d872ac5370e5fe4aba53a630f3d59ed92a42b713655f83d0f445142f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 29312,
+      "sha256": "9e862380a49a147f912791e71ea00310eefd2534a04eda3d964694071c0187df",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 96160,
+      "sha256": "8d312c798375948ee0bdfed8fb1b921b740ed66ed227664d7fc2b7c2a9436feb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 83500,
+      "sha256": "df49c01fce9857c244907344dbe7a0de1242995f247dbce09405be928399428a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 84966,
+      "sha256": "c0434018e879daed24d4ff1c483dbb60a7c96bc34f96808a47629f04ef28a587",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 42890,
+      "sha256": "3a7cfa18aaee9aa3555da708130613344714ec13f2fe8bf4e08b6e505097dc90",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/6c282eb4-9cd5-4e5d-a3e4-0324895d7424"
+}
