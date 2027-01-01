@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2310.01889",
+  "slug": "arxiv_2310.01889",
+  "revision": "e83ed5c04c5a",
+  "arxiv_version": "v4",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T18:31:18+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "Ring Attention with Blockwise Transformers for Near-Infinite Context",
+  "title_zh": "基于分块 Transformer 的 Ring Attention：面向近乎无限上下文",
+  "authors": [
+    "Hao Liu",
+    "Matei Zaharia",
+    "Pieter Abbeel"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "UC Berkeley",
+  "org_domain": "berkeley.edu",
+  "icon_kind": "org",
+  "ai_rating": 4,
+  "arxiv_id": "2310.01889",
+  "doi": null,
+  "tags": [
+    "infra",
+    "Ring Attention",
+    "Sequence Parallelism",
+    "Blockwise Attention",
+    "Communication-Computation Overlap",
+    "Long-Context Training"
+  ],
+  "one_line_summary": "Ring Attention 将分块注意力计算与跨设备环形 KV 块传输完全重叠，在无近似和无额外通信开销的前提下，使精确 Transformer 的上下文长度随设备数线性扩展。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 74,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 669684,
+      "sha256": "21c14ae1df473ebe1551db761821be07a902d8063f254364ae4b2fdd0b0f11a1",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1754232,
+      "sha256": "b3e3ef4951615ffe7a740dc32769f3ccda5ea29e82e25100941a0df4bf248211",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 3140318,
+      "sha256": "5d550e0999e6d26a29457a4c598ce7c2e460bfd37943ce34a405010e8b4bbf80",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1616,
+      "sha256": "9f9e3b5ea8af6ff6b564684f3a3389e384e0bb7f7e79ba7c44f613aab96c164a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p15_843df5ee.webp",
+      "size": 301288,
+      "sha256": "0a84cef8f7211bca4e346473f3f638c8de0ede1be588749ff7a144811fa97bcb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p5_20f96273.webp",
+      "size": 19514,
+      "sha256": "e2b6517c4ecbb349995ccdc9f1c5f8d3489dbfc5f147a22eb1838da56a61c6b5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p8_94695846.webp",
+      "size": 40196,
+      "sha256": "e014ac0d7610d60ab4089da550a03246fb2b0d96bbb6f2a1b6d91f8edc674e98",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 31142,
+      "sha256": "d2942f47979c9dd4505d2e2a396f3072f812a5f7a9ca7bd0a187d554601bbf84",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 55758,
+      "sha256": "2dbfb7227359977f4a63569d12bf443281de8e3ae046654aaec1fcaa54d521cf",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 43822,
+      "sha256": "8621ede0e608b1589e9aeaf8478753c6c829d4ff592c14b7b00f2681d46f8b67",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 99572,
+      "sha256": "91d082f4de0efea8cff57ca8e8a60eb4bb9095e2161162fc4388817df674d06f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 134906,
+      "sha256": "bc2ddf48b841771ceb268c32136b03cae338305857cc2a2bc17dac2417705c74",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 129438,
+      "sha256": "2ba1ee44f20df3b557218da0e104b4af3ac3377ca01cac3ecef9e0f504f4085e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 237698,
+      "sha256": "3e59a35301d5d42eee0a08ff96efd198d4e532a3523eb969147b07de004368c6",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/0149013d-7e55-401b-a092-3eb9b4959962"
+}
