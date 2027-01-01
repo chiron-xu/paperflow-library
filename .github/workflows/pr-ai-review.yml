@@ -39,8 +39,7 @@ permissions: {}
 jobs:
   review:
     if: >-
-      (github.event_name == 'pull_request_target' && github.event.label.name == 'gate:passed') ||
-      (github.event_name == 'workflow_call' && inputs.pr_number > 0) ||
+      (github.event_name == 'pull_request_target' && (github.event.label.name == 'gate:passed' || inputs.pr_number > 0)) ||
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.pr_number > 0)
     runs-on: ubuntu-latest
     timeout-minutes: 10
