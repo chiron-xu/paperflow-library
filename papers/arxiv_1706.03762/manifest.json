@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:1706.03762",
+  "slug": "arxiv_1706.03762",
+  "revision": "0fa96a759876",
+  "arxiv_version": "v7",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T14:39:10+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "Attention Is All You Need",
+  "title_zh": "Attention 就是你所需的一切",
+  "authors": [
+    "Ashish Vaswani",
+    "Noam Shazeer",
+    "Niki Parmar",
+    "Jakob Uszkoreit",
+    "Llion Jones",
+    "Aidan N. Gomez",
+    "Lukasz Kaiser",
+    "Illia Polosukhin"
+  ],
+  "year": 2017,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Google Research, Brain Team",
+  "org_domain": "research.google",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "1706.03762",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "Transformer",
+    "Self-Attention",
+    "Multi-Head Attention",
+    "Positional Encoding",
+    "Sequence-to-Sequence",
+    "Neural Machine Translation"
+  ],
+  "one_line_summary": "Transformer 用多头自注意力完全替代循环与卷积，将序列内任意位置的依赖路径与串行步数降至 O(1)，以极低训练算力刷新 WMT14 翻译纪录。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 104,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 561596,
+      "sha256": "4f3275fc62c77b5b6ef9fc3133ba5e00a2292db22455e2cb40a16dadd3d34a4f",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1775883,
+      "sha256": "65ebca34d1486c5392b9438dafae216e1a93126f9fc0f76d34c082de37099e4d",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 4372317,
+      "sha256": "0faaef0969d2dba27210110e4b5e78a87e91df4e01a8540cd209e01bf7d24df3",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 540,
+      "sha256": "f8968f7c16987dbd85bf6d639f0feeb8bdc4479044acb3d821179325ab4a093e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 21336,
+      "sha256": "21a58f64afc0adc752512f0e950af083429ea3a9e6a7f7d871911bc5641fd513",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 47412,
+      "sha256": "f74e4d78efcd5305024c25085a92389642333002d5e81d9db45fb259987c7206",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 98492,
+      "sha256": "f675fd5c29ce571db0f9673bc6b84a70f420579a8c83a02e43f3f6be155bcb54",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 147188,
+      "sha256": "c5bff098cca5f5adbd2834b53d70d079d73a5cb7a64673b28436cc526656a133",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 27330,
+      "sha256": "f417028051acd86208a678e7bf10e6513d4fefc40ad161563c1222d9106d49ee",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 60548,
+      "sha256": "060a08e63875233c70051ca8979bd3e7751254aecdf4fa8d8568eeec6ee2934d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 71398,
+      "sha256": "fb50223bab240980cb6c6d1eb82fd075e3aebc1cc29d5518c8e5444044fbf32c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 96866,
+      "sha256": "c9a8050d98425a0c505185078d577034184d2c3ab39657e37b6a61cd2fdc7987",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/540f0058-908b-4f97-9f3e-e55e2618441e"
+}
