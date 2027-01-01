@@ -92,8 +92,9 @@
 | **Training language models to follow instructions with human feedback**<br><sub>利用人类反馈训练语言模型遵循指令</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.02155) |
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
+| **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **44** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **45** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
