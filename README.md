@@ -57,6 +57,7 @@
 | **Kimi k1.5: Scaling Reinforcement Learning with LLMs**<br><sub>Kimi k1.5：利用大语言模型扩大强化学习的规模</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2501.12599)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2501.12599) |
 | **DAPO: An Open-Source LLM Reinforcement Learning System at Scale**<br><sub>DAPO：开源的大规模 LLM 强化学习系统</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2503.14476)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2503.14476) |
 | **GLM-4.5: Agentic, Reasoning, and Coding (ARC) Foundation Models**<br><sub>GLM-4.5：面向智能体、推理与编程（ARC）的基础模型</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2508.06471)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2508.06471) |
+| **Gemma 3 Technical Report**<br><sub>Gemma 3 技术报告</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2503.19786)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2503.19786) |
 | **MiniMax-01: Scaling Foundation Models with Lightning Attention**<br><sub>MiniMax-01：利用 Lightning Attention 扩展基础模型</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2501.08313)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2501.08313) |
 | **Kimi K2: Open Agentic Intelligence**<br><sub>Kimi K2：开放的智能体智能</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2507.20534)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2507.20534) |
 | **DeepSeek-V3.2: Pushing the Frontier of Open Large Language Models**<br><sub>DeepSeek-V3.2：拓展开源大语言模型的前沿</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2512.02556)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2512.02556) |
@@ -82,7 +83,7 @@
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 
-共收录 **33** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **34** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
