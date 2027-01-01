@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2310.06825",
+  "slug": "arxiv_2310.06825",
+  "revision": "b4cf9956a01a",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T18:01:31+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt",
+      "pdf_translate": "gpt"
+    }
+  },
+  "title": "Mistral 7B",
+  "title_zh": "Mistral 7B",
+  "authors": [
+    "Albert Q. Jiang",
+    "Alexandre Sablayrolles",
+    "Arthur Mensch",
+    "Chris Bamford",
+    "Devendra Singh Chaplot",
+    "Diego de las Casas",
+    "Florian Bressand",
+    "Gianna Lengyel",
+    "Guillaume Lample",
+    "Lucile Saulnier",
+    "Lélio Renard Lavaud",
+    "Marie-Anne Lachaux",
+    "Pierre Stock",
+    "Teven Le Scao",
+    "Thibaut Lavril",
+    "Thomas Wang",
+    "Timothée Lacroix",
+    "William El Sayed"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Mistral AI",
+  "org_domain": "mistral.ai",
+  "icon_kind": "org",
+  "ai_rating": 4,
+  "arxiv_id": "2310.06825",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "infra",
+    "Grouped-Query Attention",
+    "Sliding Window Attention",
+    "KV Cache",
+    "Chunked Prefill",
+    "Instruction Fine-Tuning"
+  ],
+  "one_line_summary": "Mistral 7B 用分组查询注意力、滑窗和环形 KV 缓存压低推理开销，在统一重跑的数学、代码和 MMLU 评测中超过 Llama 2 13B，但知识问答基本持平。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 53,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 303993,
+      "sha256": "9551e813f010ad8fbbd897530db99dbaf65087687a9d998bc57583b47dd027f1",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 3734923,
+      "sha256": "689f7926330dae425da46743139ed15b9fa4551970e08d863e65916e08b9fea8",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 5254724,
+      "sha256": "ccafe02d6d761d2b809352b7516851472f1e891fcd1221145aaf862cfe1a8c27",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/img_faa6b2770608fef0.jpeg",
+      "size": 46095,
+      "sha256": "b32ac6f009107950d7dc3d23a18aa5a5ff86482e33e6f363045fb438d72eff2e",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 856,
+      "sha256": "7f8f3ba2e277325dfe0d1dc5d3e06bc55b71ef408e5f75d69cf1f3d5ccb04e8c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 16510,
+      "sha256": "8dbf1d546bd5d392528d5249503fc7bc45c35e1927d181b1ffa831bdf794d54a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 41304,
+      "sha256": "63c69a51e5275109304ecc06fe590ada5388a9c3905e8df2b734c29ce089b06d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 23322,
+      "sha256": "07a0ffda4344c2685f308bb29ac1901b3bee71406619d4670b25cbeb62ab8f2d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 6428,
+      "sha256": "91df16e321d3da93153da94593b837ed4d2ce3643d1748e03a6c69b904140a03",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 74978,
+      "sha256": "44663167b71194827ed869c421da8525288defb7c3b63b228105bfd90156606f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 75162,
+      "sha256": "0cb74d2b7b9c6d254f8bf6ed176e59bbf71b26c779ef61a4a90e5d7bee910ae7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 54042,
+      "sha256": "e48a2825fa914fc9731eb7ef4b31724c556084dfc82ca02a85e3ccabf3646b55",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 70532,
+      "sha256": "6f4758af61e222a0eff8e52b7600df37ce9ea22bbefacfb6cb4d7583666f2c2a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 232804,
+      "sha256": "b3df17cebc8db7d94e48e49fde0c554eb883994b296e6cf268804eb42b979656",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 361634,
+      "sha256": "fa56f1aacf5d47434cfcb74814c54ed2c33c283c995bdade9e6d174997b343a4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 211308,
+      "sha256": "ee19e4f37bc0072be8f03e58e00ca23ae34c35e09345ac9cd132204212c8e80f",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/83705fea-a880-425e-8cf1-ce15ab8eeeb3"
+}
