@@ -2,8 +2,8 @@ name: Sweep pending semantic reviews
 
 "on":
   schedule:
-    # 00:10 UTC (after daily quota reset) and every 6 hours
-    - cron: '10 0,6,12,18 * * *'
+    # Hourly at :10 UTC (covers 00:10 UTC daily quota reset and recovers burst 429s within an hour)
+    - cron: '10 * * * *'
   workflow_dispatch:
 
 concurrency:
