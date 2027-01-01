@@ -95,10 +95,11 @@
 | **Constitutional AI: Harmlessness from AI Feedback**<br><sub>Constitutional AI：通过 AI 反馈实现无害性</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2212.08073)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2212.08073) |
 | **Training language models to follow instructions with human feedback**<br><sub>利用人类反馈训练语言模型遵循指令</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.02155) |
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
+| **Scaling Laws for Neural Language Models**<br><sub>神经语言模型的缩放定律</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2001.08361)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2001.08361) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **49** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **50** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
