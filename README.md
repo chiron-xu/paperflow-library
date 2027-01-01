@@ -70,6 +70,7 @@
 | **Qwen-Image Technical Report**<br><sub>Qwen-Image 技术报告</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2508.02324)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2508.02324) |
 | **Qwen3 Technical Report**<br><sub>Qwen3 技术报告</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2505.09388)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2505.09388) |
 | **DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**<br><sub>DeepSeek-R1：通过强化学习激发 LLM 的推理能力</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2501.12948) |
+| **FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision**<br><sub>FlashAttention-3：基于异步与低精度的快速精准 Attention</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2407.08608)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2407.08608) |
 | **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models**<br><sub>DeepSeekMath：突破开放语言模型的数学推理极限</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2402.03300)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2402.03300) |
 | **Mixtral of Experts**<br><sub>Mixtral 混合专家模型</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2401.04088)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2401.04088) |
 | **Qwen2.5 Technical Report**<br><sub>Qwen2.5 技术报告</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2412.15115)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2412.15115) |
@@ -105,7 +106,7 @@
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **56** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **57** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
