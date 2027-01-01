@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2305.11206",
+  "slug": "arxiv_2305.11206",
+  "revision": "3bfa3882aa2f",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T17:49:18+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt",
+      "pdf_translate": "gpt"
+    }
+  },
+  "title": "LIMA: Less Is More for Alignment",
+  "title_zh": "LIMA：对齐，少即是多",
+  "authors": [
+    "Chunting Zhou",
+    "Pengfei Liu",
+    "Puxin Xu",
+    "Srini Iyer",
+    "Jiao Sun",
+    "Yuning Mao",
+    "Xuezhe Ma",
+    "Avia Efrat",
+    "Ping Yu",
+    "Lili Yu",
+    "Susan Zhang",
+    "Gargi Ghosh",
+    "Mike Lewis",
+    "Luke Zettlemoyer",
+    "Omer Levy"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Meta AI",
+  "org_domain": "llama.meta.com",
+  "icon_kind": "org",
+  "ai_rating": 4,
+  "arxiv_id": "2305.11206",
+  "doi": null,
+  "tags": [
+    "reasoning_rl",
+    "监督式指令微调",
+    "对齐数据筛选",
+    "提示多样性",
+    "成对偏好评测",
+    "多轮对话微调"
+  ],
+  "one_line_summary": "先看同基座对照：LIMA 用 1,000 条精选样本胜过用 52,000 条样本训练的 Alpaca 65B，但这个结果不能单独归因于样本数量。",
+  "icon_rel_path": "assets/org_icon.svg",
+  "cover_rel_path": "assets/pdf_fig_1.webp",
+  "translatable_blocks": 96,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 506755,
+      "sha256": "c1ef845b1825f5508ecaff161f1d4a5342672738dec1ed98a441f900c77254b7",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 473110,
+      "sha256": "1b15ad4f949fea69e66e8e635adce8a7b18070eb4584a573c4c32fb35fff1d33",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 1904379,
+      "sha256": "d2d3ac6be8bf21f086d849ca0f4a8471d7ea3836eff5d31cae63bf4b09390ec6",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.svg",
+      "size": 8911,
+      "sha256": "fd64e3141609e3bd3bf52133e8538fe66c03504d149289cb0ae1b82adf5299d7",
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "assets/pdf_audit_p13_1516db63.webp",
+      "size": 332270,
+      "sha256": "edc4b1fbf0d2e7ab72b32d064ba8ef04524b2c57872cbad012502f694a3e8812",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p14_4fbe2372.webp",
+      "size": 119454,
+      "sha256": "c419af68c43b5e7af65a33f73fcf64401bd419a0ded41703b5d876c9c40d0143",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p7_bff40e71.webp",
+      "size": 319514,
+      "sha256": "3bc5d5cbfd179526b34117d8046c412c3b097595fc06779a0e092839c39e0c24",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p9_7cd10583.webp",
+      "size": 296782,
+      "sha256": "216210deb5286a042164699bd7e8f656df483c7906013dd7374c83318954c72c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_1.webp",
+      "size": 19418,
+      "sha256": "381f19d58261274008680ac135234afde515a1a8cf100c13de3a085ec350e3b7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_11.webp",
+      "size": 31636,
+      "sha256": "b3ae8cfe6ee0f840a39e9f33510a0c9604b347df07fe9cec1294882be215c4ad",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_13.webp",
+      "size": 67078,
+      "sha256": "1da9178fd8e9d497f293476690d78d036a44efdc2d7ba7b7aa592450e5fcc319",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 19298,
+      "sha256": "d67071994dde88ea5ec8b5dc56e33cc3d44c8bb977fdaf2ca897ef90aa76b336",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 12348,
+      "sha256": "b36f02d4434b8929d0ff23703f2a7ff0c70f4ede7d5af977a2011ac015d19e9d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 11368,
+      "sha256": "ccd9735f343dbb1921d4f7315cc662b2aba909e5cf22641b1aa73c7c5df4f5d1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 39884,
+      "sha256": "48c6a4c7a9dc955652031a4f5aae881f1d015862162f9bac3b17715e91024524",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 14068,
+      "sha256": "c983eeee64421b21c4b770151ba44528a4c85208d8590cf5815ad31939e68797",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 22548,
+      "sha256": "a60d28ce7f0a132e09768fedeb950ac391fe1399bae5e307a9532d9ebdbeda41",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 41638,
+      "sha256": "89f8f52055421c4389c7200906c0a289ab26efc9636026856e125bac901a7047",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/b6d3d3c5-fbdb-47ca-8f94-c986a7adbb18"
+}
