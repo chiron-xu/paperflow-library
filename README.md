@@ -91,6 +91,7 @@
 | **LLaMA: Open and Efficient Foundation Language Models**<br><sub>LLaMA：开放且高效的基座语言模型</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2302.13971)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2302.13971) |
 | **Direct Preference Optimization: Your Language Model is Secretly a Reward Model**<br><sub>直接偏好优化：你的语言模型其实是一个 Reward Model</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.18290) |
 | **GPT-4 Technical Report**<br><sub>GPT-4 技术报告 GPT-4 系统卡</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2303.08774)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2303.08774) |
+| **Fast Inference from Transformers via Speculative Decoding**<br><sub>基于推测解码的 Transformer 快速推理</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2211.17192)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2211.17192) |
 | **Training Compute-Optimal Large Language Models**<br><sub>训练计算最优的大语言模型</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.15556)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.15556) |
 | **FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness**<br><sub>FlashAttention：快速且显存高效的 IO感知精确注意力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2205.14135)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2205.14135) |
 | **Self-Consistency Improves Chain of Thought Reasoning in Language Models**<br><sub>自一致性（Self-Consistency）提升语言模型的 Chain of Thought 推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.11171)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.11171) |
@@ -102,7 +103,7 @@
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **53** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **54** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
