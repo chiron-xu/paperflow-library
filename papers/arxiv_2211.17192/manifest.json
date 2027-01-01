@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2211.17192",
+  "slug": "arxiv_2211.17192",
+  "revision": "92f6a31f42a7",
+  "arxiv_version": "v2",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T16:52:17+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "Fast Inference from Transformers via Speculative Decoding",
+  "title_zh": "基于推测解码的 Transformer 快速推理",
+  "authors": [
+    "Yaniv Leviathan",
+    "Matan Kalman",
+    "Yossi Matias"
+  ],
+  "year": 2022,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Google Research",
+  "org_domain": "research.google",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "2211.17192",
+  "doi": null,
+  "tags": [
+    "infra",
+    "Speculative Decoding",
+    "Speculative Sampling",
+    "Autoregressive Inference",
+    "Memory Bandwidth",
+    "KV Cache"
+  ],
+  "one_line_summary": "利用高效近似模型串行起草与目标大模型单次并行验证，结合精确的推测采样规则，在不改变输出分布、不重训的前提下显著降低内存带宽受限场景的自回归解码延迟。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 209,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1007722,
+      "sha256": "e683d439affe066fb1a18b9cc321c08d682bc3307c4c9341b8d78de218e52d77",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 521324,
+      "sha256": "924cd5e0945d1813f5df254266565c2eb3341c4cc1b940b726d2da621eed56de",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 1921419,
+      "sha256": "7adad5c8ce41822d10a6443773cfa6df9d9088c8c24319076d9b3d5c5e199249",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 540,
+      "sha256": "f8968f7c16987dbd85bf6d639f0feeb8bdc4479044acb3d821179325ab4a093e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 14098,
+      "sha256": "cdd58d91c452629d3130c9af2462b4a2ac79be4d3ff52dd4483f071f94609cb6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 41384,
+      "sha256": "7d6edf67d3a20a39ead020549417fec8b0411e9bc8a6c62cefa2e4c3ce0afce8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 120578,
+      "sha256": "62105ebb58cab661df36918afb391e8a9d625a1cc3d4a8f602ab702e3b4c8c07",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 47748,
+      "sha256": "7b85a13d272af478c7096548790a8044cb7300999996f0f8d9acccc29d9e343e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 15740,
+      "sha256": "efa12922673dfd4b318117fa77f0ef855986bc7960d9035350d62f140a17525e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 123870,
+      "sha256": "1c09f051bc78b76dc18120a063726b257f1e227e80e4a8c78ab3819df97ce7bd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 48318,
+      "sha256": "5532b805bf910d3313203c55c75d5f3bd010c0b2b17bb80e22845650564cbc24",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 38274,
+      "sha256": "4a82a5610b8edb9c6d19f4dfd57dbbe89d984b86e3a18426dcdfbfccc6899199",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 78814,
+      "sha256": "e33365fa611af69d85ef3215d56b0de508dd31e07a44f175e92696f747c96cdc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 19448,
+      "sha256": "8dfd751e9dba7339018a484581d0d6d03b734e8334b041751f8640e949ec08a9",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/b9b3e317-1fc4-49aa-a3ec-94a7eb024ed2"
+}
