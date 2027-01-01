@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2508.10925",
+  "slug": "arxiv_2508.10925",
+  "revision": "07fc2145cd6c",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T17:53:34+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt",
+      "pdf_translate": "gpt"
+    }
+  },
+  "title": "gpt-oss-120b & gpt-oss-20b Model Card",
+  "title_zh": "gpt-oss-120b 与 gpt-oss-20b 模型卡",
+  "authors": [
+    "OpenAI",
+    ":",
+    "Sandhini Agarwal",
+    "Lama Ahmad",
+    "Jason Ai",
+    "Sam Altman",
+    "Andy Applebaum",
+    "Edwin Arbus",
+    "Rahul K. Arora",
+    "Yu Bai",
+    "Bowen Baker",
+    "Haiming Bao",
+    "Boaz Barak",
+    "Ally Bennett",
+    "Tyler Bertao",
+    "Nivedita Brett",
+    "Eugene Brevdo",
+    "Greg Brockman",
+    "Sebastien Bubeck",
+    "Che Chang",
+    "Kai Chen",
+    "Mark Chen",
+    "Enoch Cheung",
+    "Aidan Clark",
+    "Dan Cook",
+    "Marat Dukhan",
+    "Casey Dvorak",
+    "Kevin Fives",
+    "Vlad Fomenko",
+    "Timur Garipov",
+    "Kristian Georgiev",
+    "Mia Glaese",
+    "Tarun Gogineni",
+    "Adam Goucher",
+    "Lukas Gross",
+    "Katia Gil Guzman",
+    "John Hallman",
+    "Jackie Hehir",
+    "Johannes Heidecke",
+    "Alec Helyar",
+    "Haitang Hu",
+    "Romain Huet",
+    "Jacob Huh",
+    "Saachi Jain",
+    "Zach Johnson",
+    "Chris Koch",
+    "Irina Kofman",
+    "Dominik Kundel",
+    "Jason Kwon",
+    "Volodymyr Kyrylov",
+    "Elaine Ya Le",
+    "Guillaume Leclerc",
+    "James Park Lennon",
+    "Scott Lessans",
+    "Mario Lezcano-Casado",
+    "Yuanzhi Li",
+    "Zhuohan Li",
+    "Ji Lin",
+    "Jordan Liss",
+    "Lily",
+    "Liu",
+    "Jiancheng Liu",
+    "Kevin Lu",
+    "Chris Lu",
+    "Zoran Martinovic",
+    "Lindsay McCallum",
+    "Josh McGrath",
+    "Scott McKinney",
+    "Aidan McLaughlin",
+    "Song Mei",
+    "Steve Mostovoy",
+    "Tong Mu",
+    "Gideon Myles",
+    "Alexander Neitz",
+    "Alex Nichol",
+    "Jakub Pachocki",
+    "Alex Paino",
+    "Dana Palmie",
+    "Ashley Pantuliano",
+    "Giambattista Parascandolo",
+    "Jongsoo Park",
+    "Leher Pathak",
+    "Carolina Paz",
+    "Ludovic Peran",
+    "Dmitry Pimenov",
+    "Michelle Pokrass",
+    "Elizabeth Proehl",
+    "Huida Qiu",
+    "Gaby Raila",
+    "Filippo Raso",
+    "Hongyu Ren",
+    "Kimmy Richardson",
+    "David Robinson",
+    "Bob Rotsted",
+    "Hadi Salman",
+    "Suvansh Sanjeev",
+    "Max Schwarzer",
+    "D. Sculley",
+    "Harshit Sikchi",
+    "Kendal Simon",
+    "Karan Singhal",
+    "Yang Song",
+    "Dane Stuckey",
+    "Zhiqing Sun",
+    "Philippe Tillet",
+    "Sam Toizer",
+    "Foivos Tsimpourlas",
+    "Nikhil Vyas",
+    "Eric Wallace",
+    "Xin Wang",
+    "Miles Wang",
+    "Olivia Watkins",
+    "Kevin Weil",
+    "Amy Wendling",
+    "Kevin Whinnery",
+    "Cedric Whitney",
+    "Hannah Wong",
+    "Lin Yang",
+    "Yu Yang",
+    "Michihiro Yasunaga",
+    "Kristen Ying",
+    "Wojciech Zaremba",
+    "Wenting Zhan",
+    "Cyril Zhang",
+    "Brian Zhang",
+    "Eddie Zhang",
+    "Shengjia Zhao"
+  ],
+  "year": 2025,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "OpenAI",
+  "org_domain": "openai.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2508.10925",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "reasoning_rl",
+    "Top-4 MoE",
+    "MXFP4",
+    "交替局部与全局注意力",
+    "CoT RL",
+    "可调推理强度",
+    "Harmony 工具调用"
+  ],
+  "one_line_summary": "Top-4 MoE 与 MXFP4 让两款 gpt-oss 能在较低内存下部署，三档推理拉开了数学成绩，但事实问答和指令层级仍落后于 o4-mini。",
+  "icon_rel_path": "assets/org_icon.svg",
+  "cover_rel_path": "assets/pdf_fig_1.webp",
+  "translatable_blocks": 258,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 848258,
+      "sha256": "78363b00051a01b938fb149c5aafde81c454aa5d6e4a82ef88732544af864b81",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 2957673,
+      "sha256": "d0ad00139e7b5ae7e07862dd885423c84407e0b35c6fa78673b5d77b230cd0a4",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 4461610,
+      "sha256": "e2307729629aec2d4a33afd9823825f7a405ba40b1c92f65cc1843981ea0d1fa",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.svg",
+      "size": 2178,
+      "sha256": "e0d04bda36ba450725c76f000c77018f628db1eb2e0e1a6babc95ab8997af654",
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "assets/pdf_fig_1.webp",
+      "size": 62824,
+      "sha256": "34488278ac555cca4b2db76b6a22208f242373c42dc3a59fafb4a7dcb12330a0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_10.webp",
+      "size": 22234,
+      "sha256": "16d8dbb8f1bbe37c403151902d0dfc2d53470030e272dada2bad75910f3ff2d6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_11.webp",
+      "size": 24526,
+      "sha256": "fd1299f664c5ee9fdc432de28778b878a9b2dbd4f06dfc698402cfdfa88ec66d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_12.webp",
+      "size": 27990,
+      "sha256": "973ca086a6ddefe1738a09fd0428d8dfc63de0612c145e5fa30814b2c968d489",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_13.webp",
+      "size": 45480,
+      "sha256": "ba46f5cadf3a4359ee636414ad1d7d74b3e42a3908d4718a24f6d1720997bd27",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_14.webp",
+      "size": 15694,
+      "sha256": "f11d0f3a419794f00e3070e06cdf44f5d6d14fb3bb62067bcfda0afab4d396ff",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_15.webp",
+      "size": 24098,
+      "sha256": "079d5db829946dbb3b26b059a8965049354c6accf5aae0ae6c2deb3d9f75e96f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_16.webp",
+      "size": 24740,
+      "sha256": "adf65bd9e8fd587693e8be600ed83dfe72b256ae3831eee463b86298845ea255",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 34746,
+      "sha256": "efaa9cb93356c2c75053975f21d4047d7942ce8f19608f0f5404edb759cbc357",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 28912,
+      "sha256": "a2d2f42b57788512040d4639253e2db005b7c97f26419533b4d326a1d00e721e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 29550,
+      "sha256": "ac4afc5d486dfeb3d369a5c5aaf44b6f854760ad1dfa5a49ae9cd86729ac1d26",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_8.webp",
+      "size": 28834,
+      "sha256": "6cd444c32682cd5f66c285ee6d738358e646bf07d5fb5921effbb43f0dbe2bc9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_9.webp",
+      "size": 29184,
+      "sha256": "9039d421b8d4fc1b0bffad3c1dfa469e607f8aa934e3cab9fbd310158e542adb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 24264,
+      "sha256": "972fe17c0ebb939cb90d317ff0743dbc9cb28de777edeb0b0b5c73ed481bdb3b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 22356,
+      "sha256": "cd6c2178453da241f551b742398af194904be7c0d64ce09b4679ef631fecd08b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_11.webp",
+      "size": 111082,
+      "sha256": "50e130393dd8bb8bbec0e344a88e7494ce820902bb73fd9dba49d3e72bc49722",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_12.webp",
+      "size": 42586,
+      "sha256": "2c6a66045d44d462db711f311081f60d84466e342db4488781f553a5d906f590",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_13.webp",
+      "size": 46324,
+      "sha256": "09c63257760f68c1979db1d49b12f0dbf4745c641599f9091e0863e0fdea134f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 106832,
+      "sha256": "65618be54ee1fa8cbe47e7d56cdf87240f261898c75c307086536e23916f2951",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 138416,
+      "sha256": "efdf47030d36f9429fd0de849128a3caa6a28e8358835924fe3540c8c582861d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 67066,
+      "sha256": "432d40f231c5e17f346ce7d0d97dc4ba905f2d7be2ed10b9a952a6a3d3e41180",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 64852,
+      "sha256": "a1e2e3c0c17517eaeb892f0d8772ac432be3d85be29efbe5dbcc1953afba71f1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 30348,
+      "sha256": "61921e6e7b1f99c0c3777bbd512b23f6abaf6927d4960902167a3e426b299cbb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 20708,
+      "sha256": "65a94a1fbdd55efc35ca4933fa60a108574abc8e7e8afeebb12dd051072bf5a9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 45688,
+      "sha256": "34a8cf40d9ecbb4213dfd343ef758a566bb0bc43f216f23d5a727becd2dbc7e0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 26408,
+      "sha256": "e3c6844cd1b501f1b68378a2fd855ba66972658fa98aea50295e5b1c154570cc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_17.webp",
+      "size": 54056,
+      "sha256": "ea6540ee74cbc7972d3b2f47c8ac0e1937fc135b6155a061067637f7eb41f036",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_18.webp",
+      "size": 17964,
+      "sha256": "fab43d419c1b27cb66042ac1137c7daa9af3f05d4c296dd158ec556756b69126",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 88728,
+      "sha256": "2985485019edd684554af67dab714229aa78a114894bcfa11388531a939a5d82",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 91208,
+      "sha256": "d43214f5415a3290fa8009b1e246bda3e57292efd1158a7fca7853eab8ec1c23",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 81976,
+      "sha256": "a44f5e1748e54b526101f485f6940a3772f59afbe6e614efd80c51bbd42a579e",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/07174c8d-5bee-459a-8420-3fd7313e02df"
+}
