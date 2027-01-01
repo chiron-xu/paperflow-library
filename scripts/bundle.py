@@ -413,6 +413,13 @@ CODE_DECLARATION = re.compile(
     r"return\s+[\w&*({\[\"']|#include\s*<)",
 )
 CODE_SYNTAX_CHARS = re.compile(r"[{}()\[\];:=<>]")
+LATEX_ENV = re.compile(r"\\(?:begin|end)\s*\{[^}]*\}")
+LATEX_COMMAND = re.compile(r"\\[A-Za-z]+")
+LATEX_MATH_SYNTAX = re.compile(r"[\\{}_^$=]")
+LATEX_UNIT = re.compile(r"\b\d+(?:\.\d+)?(?:cm|mm|pt|em|ex|in|px)\b", re.IGNORECASE)
+LATEX_MATH_FUNCS = frozenset({
+    "sin", "cos", "tan", "log", "exp", "min", "max", "arg", "lim", "sup", "inf", "det", "dim", "mod",
+})
 FORBIDDEN_ATTRS = frozenset("""
     action formaction srcdoc ping manifest background poster data codebase archive profile
     http-equiv contenteditable autofocus attributionsrc sizes xml:base base longdesc
@@ -700,6 +707,21 @@ def is_preserved_code_block(original: str, translation: str) -> bool:
     return len(src_tokens) >= 12 and src_tokens == tgt_tokens
 
 
+def is_preserved_latex_math(original: str, translation: str) -> bool:
+    if len(LATEX_COMMAND.findall(original)) < 3 or len(LATEX_MATH_SYNTAX.findall(original)) < 6:
+        return False
+    src_tokens = [word.casefold() for word in WORD.findall(original)]
+    tgt_tokens = [word.casefold() for word in WORD.findall(translation)]
+    if len(src_tokens) < 6 or src_tokens != tgt_tokens:
+        return False
+    stripped = LATEX_UNIT.sub(" ", LATEX_COMMAND.sub(" ", LATEX_ENV.sub(" ", original)))
+    prose_words = [
+        word for word in WORD.findall(stripped)
+        if len(word) >= 3 and word.casefold() not in LATEX_MATH_FUNCS
+    ]
+    return len(prose_words) <= 4
+
+
 def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
     files = {file.path for file in manifest.files}
     assets = {path for path in files if path.startswith("assets/")}
@@ -779,7 +801,7 @@ def audit_bundle(bundle: Bundle, manifest: Manifest) -> tuple[int, int]:
             continue
         if is_preserved_contributor_roster(
             block.section_title, original, text, original_html=block.en_html, translation_html=markup,
-        ) or is_preserved_code_block(original, text):
+        ) or is_preserved_code_block(original, text) or is_preserved_latex_math(original, text):
             continue
         if length >= 150 and not cjk:
             raise WireError("Substantial translated prose of at least 150 characters has no CJK text")

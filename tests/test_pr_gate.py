@@ -348,6 +348,42 @@ def test_subteam_role_marker_rosters_code_blocks_and_latex_urls_pass(make_submis
     assert offline(manifest, root)["translated_blocks"] == 5
 
 
+def test_preserved_raw_latex_math_passes_while_prose_with_latex_still_fails(make_submission):
+    latex_eq = (
+        r"\alpha=E_{x\sim q(x)}\left\{\begin{tabular}[]{@{}p{0.5cm}p{2cm}}$1$&amp;$lq(x)\leq p(x)$\\"
+        r"$\frac{p(x)}{lq(x)}$&amp;$lq(x)&gt;p(x)$\\\end{tabular}\right."
+        r"=E_{x\sim q(x)}\frac{p(x)}{max(p(x),lq(x))}=\sum_{x}\min(\frac{p(x)}{l},q(x))"
+    )
+
+    def mutate_ok(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="raw_latex", order_index=1, kind="theorem", section_title="3.2 Calculating alpha",
+            en_html=f"<p>{latex_eq}</p>", draft_zh_html=f"<p>{latex_eq}</p>",
+        ))
+
+    manifest, root = make_submission(mutate=mutate_ok)
+    assert offline(manifest, root)["translated_blocks"] == 2
+
+    prose_with_math = (
+        r"We prove that for any target distribution $p(x)$ and draft distribution $q(x)$, "
+        r"the expected acceptance probability $\alpha=\sum_{x}\min(p(x),q(x))$ holds under mild assumptions."
+    )
+
+    def mutate_bad(bundle):
+        block = bundle["blocks"][0]
+        block["draft_zh_html"] = f"<p>{CHINESE_PROSE}</p>"
+        bundle["blocks"].append(dict(
+            block, block_id="untranslated_prose", order_index=1, section_title="3.2 Proof",
+            en_html=f"<p>{prose_with_math}</p>", draft_zh_html=f"<p>{prose_with_math}</p>",
+        ))
+
+    manifest_bad, root_bad = make_submission(mutate=mutate_bad)
+    with pytest.raises(WireError, match="at least 150 characters has no CJK"):
+        offline(manifest_bad, root_bad)
+
+
 def test_real_backslash_href_attribute_is_still_rejected(make_submission):
     def mutate(bundle):
         bundle["blocks"][0]["en_html"] = '<p><a href="https://example.com\\bad">link</a></p>'
