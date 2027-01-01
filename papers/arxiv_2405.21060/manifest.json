@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2405.21060",
+  "slug": "arxiv_2405.21060",
+  "revision": "cbd9b06b24f1",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T19:20:46+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini"
+    }
+  },
+  "title": "Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality",
+  "title_zh": "Transformer 即 SSM：基于结构化状态空间对偶的广义模型与高效算法",
+  "authors": [
+    "Tri Dao",
+    "Albert Gu"
+  ],
+  "year": 2024,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Princeton University",
+  "org_domain": "princeton.edu",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2405.21060",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "infra",
+    "State Space Models",
+    "Mamba-2",
+    "State Space Duality",
+    "Semiseparable Matrices",
+    "Linear Attention",
+    "Tensor Parallelism"
+  ],
+  "one_line_summary": "建立半可分矩阵视角下的状态空间与注意力对偶理论（SSD），并由此推导出基于矩阵乘法的分块算法与易于大规模并行训练的 Mamba-2 架构。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 664,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 3368230,
+      "sha256": "9a9a5474ab585687dbd415fa74fa68fb1049ab658e3c804df0d0711ae6d0bb83",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 3051535,
+      "sha256": "5cada8aa98db5d2f2db2e6d0b525aae15bdd91e6c4c1c5b4e19e88dd7fa2dfcd",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 4886363,
+      "sha256": "7ce200981b3f827dd013a39a4f3503f119269fab0dcac83c7f272c77f3568e06",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1372,
+      "sha256": "405a214d2372591e5c1a4e2be13bbf3955f87f1f8cf4690bc3f2924aa66329af",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p51_f22e8374.webp",
+      "size": 22576,
+      "sha256": "d9af7f4f1a1555f0936b00270c9c515bc65c23a90902e5d8ccec216b6fe84a3f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p52_3b5b79a5.webp",
+      "size": 123932,
+      "sha256": "75800a135cd43ee9d10181ee12bacba5e279cc7f4801b765217e8a76eca17796",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_10.webp",
+      "size": 42532,
+      "sha256": "64047ffb8f9b22f111a5d414342ec1dce3e0ac883a820cc1161d90bcea99ab10",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 71174,
+      "sha256": "79a466202437dd413bae71d9948fc6a4462f4354d71a2a91d4a26255684517d4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 28120,
+      "sha256": "9af91da8bc4aca39eddcbea668e5873aa7b18944285bcd8d6cba4e6955bd3ee8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 83232,
+      "sha256": "3ef5cbb238650441f0f0819fcca28a947cadb7f4c8934424e5c153b7d652eeeb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 14928,
+      "sha256": "309b0299ac34040695bf1b173bbb624e2e72fe7e30f297a2c7c0a5da25a6c35c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 40566,
+      "sha256": "a0ad7f8cda763a41c3e3906ec02c200e62a85a477a31759e114ab016b516d410",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 21956,
+      "sha256": "23b440a8cd400211737855c740c6eed6fea8760280db431774008b6ad5cf10b1",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 69772,
+      "sha256": "a4627aa5eef6a25c51430395be8f4b7aee4dacff59c54b475884cd9e9635b190",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 105518,
+      "sha256": "7d3d8eac81c826da2fd4f6b317216594dfe52fbc1327785d35656ce0b2ba704f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 28698,
+      "sha256": "c356bd132c037815b1f8e7387d8c16d4b4ff9c4789de291653f4d51d31f1066f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 164582,
+      "sha256": "f391dd7ca3101bbe466299ca2d6151620e20468b85e4defd684689eb179f8d2a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 66882,
+      "sha256": "013d6960296677cf0cef4f1dc3349d77dd2e45e048a78c9270c17b82c417fbc4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 103854,
+      "sha256": "a56ad8f99162a4d912f89b4aba5cad0aabc4821248a329da5fa66d581e191991",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 118210,
+      "sha256": "891412a035c5dd0ab70d1bfd68e9be5ae5cbf2f98b5e0ee7945f1f8da34d1194",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 96516,
+      "sha256": "24b0bf8ba6c5174cce2f895be8eea3aa753595e3493a98c256817f6080a86fd8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 60144,
+      "sha256": "aa6ce6f7c3e25cb89445f41e1f0d001d1f47ff2ecbb12dcee1d04908583c84e0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 95462,
+      "sha256": "171ba0916ee300a6f043a5eab31b0d4c35910d60f7c72b37989929b0adb14961",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 54398,
+      "sha256": "4796cfb895e6cd3821538cdda02c5f098503450f4659cdc0a1b73f6272cb5608",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/bfdad955-0c25-4f71-8f39-3cd505e372c0"
+}
