@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2407.08608",
+  "slug": "arxiv_2407.08608",
+  "revision": "3cb55f83f09c",
+  "arxiv_version": "v2",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T18:38:35+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-precision",
+  "title_zh": "FlashAttention-3：基于异步与低精度的快速精准 Attention",
+  "authors": [
+    "Jay Shah",
+    "Ganesh Bikshandi",
+    "Ying Zhang",
+    "Vijay Thakkar",
+    "Pradeep Ramani",
+    "Tri Dao"
+  ],
+  "year": 2024,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Colfax Research",
+  "org_domain": "research.colfax-intl.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2407.08608",
+  "doi": null,
+  "tags": [
+    "infra",
+    "FlashAttention",
+    "GPU Kernel",
+    "Warp Specialization",
+    "FP8 Quantization",
+    "Hopper H100",
+    "Asynchronous Execution"
+  ],
+  "one_line_summary": "FlashAttention-3 利用 Hopper GPU 的 TMA 与 WGMMA 异步硬件特性重构注意力调度，并结合核内布局变换与非相干块量化实现高速低误差 FP8 计算，在 H100 上将 FP16 利用率从 35% 提升至 75%，FP8 吞吐逼近 1.2 PFLOPs/s。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 157,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 892781,
+      "sha256": "90e0749c1816ce34dbaadc2b32596b68cbf7d85a9fef16ffbb860bcbe92eeda5",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 864688,
+      "sha256": "a87e2716b8549de00ba53728fd129a42820a1f4229311e1cefe8b6882de9dc38",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2371208,
+      "sha256": "a1fa2fa72ea4988c23755a26bb3711aef41f13214d45ec4e6081bc10a28d18d3",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 88,
+      "sha256": "00de77b9a51dfc52715d04b62b5bfa6e73780ae5cd3968a61f5ad1dac1394767",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 29306,
+      "sha256": "a4afdb08c1b05f21eea635e5d6152acb47cd6aee0531ee80faa0937e8a590d6a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 29300,
+      "sha256": "1e584a17975400851f36a3a42c57f2842cf16a5e8841d9062f24db0337ce38d7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 172782,
+      "sha256": "b9e185a015aea615f6e0baaabe89d0d608d6f35b4f4d3df7ed1f406017725b11",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 56002,
+      "sha256": "8e3b2caa8da6c44084d6d76b0548bae6b35335ff8bfa9bba8fc31bd2a629156b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 48358,
+      "sha256": "f2c5b88e0d67a25f21b3321315077fe0d90c8f3c505ac368120f715dee759b90",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_9.webp",
+      "size": 143898,
+      "sha256": "0463bd942f21cb5f7cac31691867b6e35d42dbe88d17a13df79cd2c11fe104b6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 29314,
+      "sha256": "ddded24b75364539081282f57b5a464a6e0a10c9198932d4281263930760a3d4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 25036,
+      "sha256": "0e474f9e6c6daa1066b85cc34d9366dd37559d00b53e6ccaf288ee755db5919c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 27212,
+      "sha256": "8957c9e6a079b89627739abca6ce3969a3079a7b439efbeefa8e3a5ae60aa4c0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 38934,
+      "sha256": "c9c4b5a56558d9d52b1f1f04f16ae7cf6c4981f5d1f7f0144ed4cfcdc3ce04cb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 3490,
+      "sha256": "488a22adde88a4734e2579c9ab71b9d9501eefcc1da1006041fbf5da3a9e8bb0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 4466,
+      "sha256": "d4e2b795f40ebb2c8cf3219903a184f2d467b60cc92c1d9103e939ac27bbc3a2",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/0a0fb4ce-e7e3-4d94-a7cb-1a1f2703de2f"
+}
