@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2312.00752",
+  "slug": "arxiv_2312.00752",
+  "revision": "f107412ef711",
+  "arxiv_version": "v2",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T16:25:32+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+  "title_zh": "Mamba：基于选择性状态空间的线性时间序列建模",
+  "authors": [
+    "Albert Gu",
+    "Tri Dao"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Carnegie Mellon University",
+  "org_domain": "cmu.edu",
+  "icon_kind": "org",
+  "ai_rating": 5,
+  "arxiv_id": "2312.00752",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "infra",
+    "State Space Models",
+    "Selective SSM",
+    "Mamba",
+    "Hardware-Aware Parallel Scan",
+    "Linear-Time Sequence Modeling",
+    "Long Context"
+  ],
+  "one_line_summary": "Mamba 用输入依赖的选择性状态空间 S6 打破了 SSM 的时不变瓶颈，并借助 SRAM 融合并行扫描在 GPU 上实现线性时间高效训练与无 KV Cache 推理，首次在 3B 级以内语言建模上追平强配方 Transformer++。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 436,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 2121206,
+      "sha256": "6063943d28c5c275141544bceb86f9957d48238e924eb6ac428d08b4fea8bbe8",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 963575,
+      "sha256": "9108e14572ce52cf47b94fbd6289a066c9611ddbc93472092320307cbfa457a9",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2679900,
+      "sha256": "79b258a020907a155ac3126d625da501386128a9958db44e153e05be3a2142d5",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/img_9ef2873f9d81caca.svg",
+      "size": 131214,
+      "sha256": "72452c3f57168c5a3df74ae463621bae5a283742d49ea338f42f6f0e754e6561",
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 418,
+      "sha256": "bcc81b7a5580fa084f51c40fca68b280d3638c05ee434fabf33ab386e63695aa",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p11_b2d28fb6.webp",
+      "size": 37882,
+      "sha256": "b9b77090439dd11b81f47e6275dd68cc8ba679fc4a6907b304765cb169f04006",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p17_976fa432.webp",
+      "size": 14422,
+      "sha256": "31d9a01665fd62d4cd99bbbf7b1bff5f2d689e6832dcb6cf127a76c79934429c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p17_d767d42b.webp",
+      "size": 12092,
+      "sha256": "5070dd9a43b8a4efb38e8f9a4c05c5bd0b97143bc4574ab357819a3d4afec1e3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p30_b7be844a.webp",
+      "size": 22558,
+      "sha256": "d1dce43cbc50417a66792aa10e5ec6a59be868c80443a34b491e0af11e580a59",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p34_3afe845e.webp",
+      "size": 24358,
+      "sha256": "650293d8a008e259ea2e4418af7e7fe049bf12b1bd21e364341f17fb3b806a9a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_audit_p36_53fd60e9.webp",
+      "size": 13314,
+      "sha256": "1a67d2d795711b006d51ddba29e03e4d919b850201a943d536430a0d61dc511e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_12.webp",
+      "size": 39996,
+      "sha256": "9edefc46c626f1c45aed9844be967380ce640a5896945b50db3a2a9fbabd2487",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_17.webp",
+      "size": 37242,
+      "sha256": "a7601b584031bf79517101564227e6ab4b924765d463d2ce7a4aa59cbb7b8803",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_18.webp",
+      "size": 40056,
+      "sha256": "fa7b3a972a5e72eeef94a8ce9e7d45185195060c819f1a1999c60e51983b849e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 50930,
+      "sha256": "ad61cacd2fdbc4433860c7a3a1f81aff25940ac168ed420cda7e816e012f737d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_7.webp",
+      "size": 35526,
+      "sha256": "a1f516ebdf86f7447a8a6faad5e828fe33436e8021e2d01b8da8f1f56a1ef973",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_8.webp",
+      "size": 22642,
+      "sha256": "65f4f2c2333c4a9cec5842f654b88d63654a4695812fe2aeb0626b1fadda42f9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_9.webp",
+      "size": 17180,
+      "sha256": "3bb8797c1ab46627f3de1ae4127a136999121e754c14da3c5e6da5232bb214ac",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_b_0067.webp",
+      "size": 54518,
+      "sha256": "25af1bdc274abd4e7253620ee07851c8dda85c08ef72b53394dc7a5cf9a9bb29",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 145930,
+      "sha256": "922c9f2cc1c583132e26f124f595a10ebbb632584272613f3701161857943930",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 29274,
+      "sha256": "f6907df1417023a67cd6f296db905164d40ae4f22379c793685da66bad11c787",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 43890,
+      "sha256": "12c4bb86769870ce64913f8ffc6af3fa2a10b48edcdd2e3771996a2cb7550795",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 29256,
+      "sha256": "c2fde374d218abf043604bc4e0ca47afb64ad1fd6679b60cf8dc9ce5038e0076",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 31448,
+      "sha256": "4b9540e6a119ac41223494875bcf03cfac3b02aad83008103f2f1dd5743db2a8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 17784,
+      "sha256": "bab1cc78c91a421047b106c92d891c1b66a51a1e87f0a227159d9529b0d79b19",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 62570,
+      "sha256": "b5a7fcf83a9c8f919cfd742bee287bd907170b7bf55b99399d5486905fcb9275",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 39988,
+      "sha256": "4ca659634cc1a1c8e34dcaacb1da381601fac6a2dffaa0857867383142b0de29",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 47888,
+      "sha256": "d7c12e4fea929633e8c863f06205d856fadf82ced5f7355a077144a9598f23c9",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/63ad2b11-a589-4e70-a88c-7f637cf9414b"
+}
