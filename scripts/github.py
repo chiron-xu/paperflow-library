@@ -39,7 +39,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 OPEN_PULLS_QUERY = {"state": "open", "base": "main"}
 PAGE_SIZE = 100
-COMPARE_COMMIT_LIMIT = 20
+COMPARE_COMMIT_LIMIT = 60
 COMPARE_FILE_LIMIT = 300
 
 
@@ -51,6 +51,10 @@ class GitHubUnavailable(GitHubError):
     def __init__(self, message: str, retry_after: float) -> None:
         super().__init__(message)
         self.retry_after = retry_after
+
+
+class GitHubRateLimited(GitHubError):
+    """GitHub API primary rate limit is exhausted beyond the retry window."""
 
 
 class Superseded(WireError):
@@ -119,6 +123,16 @@ class GitHub:
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
         }
+        self._commit_trees: dict[str, str] = {}
+        self._trees: dict[str, dict[str, tuple[str, str]]] = {}
+        self._manifests: dict[tuple[str, str], Manifest] = {}
+        self._compares: dict[tuple[str, str], tuple[list[str], dict[str, str]]] = {}
+
+    @staticmethod
+    def _cache_put(cache: dict, key: Any, value: Any, *, limit: int = 2048) -> None:
+        if len(cache) >= limit:
+            cache.clear()
+        cache[key] = value
 
     @classmethod
     def from_env(cls, http: httpx.Client, repo: str | None = None) -> GitHub:
@@ -157,6 +171,8 @@ class GitHub:
                     ((idempotent or method == "POST") and bool(header)) or reset is not None
                 )
                 if status not in retry_statuses and not rate_limited:
+                    if status == 403 and response.headers.get("x-ratelimit-remaining") == "0":
+                        raise GitHubRateLimited(message)
                     raise GitHubError(message)
                 retry_after = reset if reset is not None else retry_after_seconds(header)
             if delay is None or not wait_before_retry(delay, retry_after):
@@ -268,6 +284,9 @@ class GitHub:
             return False
 
     def _manifest_compare(self, old_sha: str, new_sha: str) -> tuple[list[str], dict[str, str]]:
+        key = (old_sha, new_sha)
+        if cached := self._compares.get(key):
+            return list(cached[0]), dict(cached[1])
         response = self.request("GET", f"/compare/{old_sha}...{new_sha}", params={"per_page": COMPARE_COMMIT_LIMIT})
         comparison = parse_json(response.content)
         commits, files = comparison["commits"], comparison["files"]
@@ -282,12 +301,13 @@ class GitHub:
         ):
             raise WireError("GitHub comparison is incomplete or does not show a main advance")
         shas = []
+        cursor = old_sha
         for commit in commits:
             sha = commit["sha"]
-            if not SHA.fullmatch(sha) or [parent["sha"] for parent in commit["parents"]] != [old_sha]:
+            if not SHA.fullmatch(sha) or [parent["sha"] for parent in commit["parents"]] != [cursor]:
                 raise WireError("GitHub comparison does not show a linear advance")
             shas.append(sha)
-            old_sha = sha
+            cursor = sha
         if shas[-1] != new_sha:
             raise WireError("GitHub comparison disagrees with the requested main SHA")
         blobs = {}
@@ -301,6 +321,7 @@ class GitHub:
             ):
                 raise WireError("Main changed outside of manifest and README updates")
             blobs[path] = sha
+        self._cache_put(self._compares, key, (tuple(shas), dict(blobs)))
         return shas, blobs
 
     def submission(self, pull: Pull, *, require_regular: bool = False) -> Submission:
@@ -317,6 +338,9 @@ class GitHub:
         return Submission(path, self._read_manifest_blob(path, sha))
 
     def _read_manifest_blob(self, path: str, sha: str) -> Manifest:
+        key = (path, sha)
+        if cached := self._manifests.get(key):
+            return cached.model_copy(deep=True)
         blob = self.request("GET", f"/git/blobs/{sha}").json()
         if blob["encoding"] != "base64" or blob["size"] > MAX_MANIFEST_BYTES:
             raise WireError("Manifest is too large or unreadable")
@@ -329,20 +353,37 @@ class GitHub:
         manifest = Manifest.read(raw)
         if path != f"papers/{manifest.slug}/manifest.json":
             raise WireError("Manifest directory disagrees with its slug")
-        return manifest
+        self._cache_put(self._manifests, key, manifest)
+        return manifest.model_copy(deep=True)
+
+    def _commit_tree_sha(self, commit: str) -> str:
+        if cached := self._commit_trees.get(commit):
+            return cached
+        tree = self.request("GET", f"/git/commits/{commit}").json()["tree"]["sha"]
+        if not isinstance(tree, str) or not SHA.fullmatch(tree):
+            raise GitHubError("GitHub returned an invalid commit tree SHA")
+        self._cache_put(self._commit_trees, commit, tree)
+        return tree
+
+    def _tree_entries(self, tree_sha: str) -> dict[str, tuple[str, str]]:
+        if cached := self._trees.get(tree_sha):
+            return cached
+        snapshot = self.request("GET", f"/git/trees/{tree_sha}").json()
+        if snapshot.get("truncated"):
+            raise GitHubError("GitHub returned an incomplete Git tree")
+        entries = {item["path"]: (item["mode"], item["sha"]) for item in snapshot["tree"]}
+        self._cache_put(self._trees, tree_sha, entries)
+        return entries
 
     def verify_blob(self, commit: str, path: str, sha: str) -> None:
-        tree = self.request("GET", f"/git/commits/{commit}").json()["tree"]["sha"]
+        tree = self._commit_tree_sha(commit)
         parts = path.split("/")
         for index, part in enumerate(parts):
-            snapshot = self.request("GET", f"/git/trees/{tree}").json()
-            if snapshot.get("truncated"):
-                raise GitHubError("GitHub returned an incomplete Git tree")
-            entry = next((item for item in snapshot["tree"] if item["path"] == part), None)
+            entry = self._tree_entries(tree).get(part)
             last = index == len(parts) - 1
-            if entry is None or entry["mode"] not in ({"100644", "100755"} if last else {"040000"}):
+            if entry is None or entry[0] not in ({"100644", "100755"} if last else {"040000"}):
                 raise WireError("Changed path must be a regular Git file at the pinned commit")
-            tree = entry["sha"]
+            tree = entry[1]
         if tree != sha:
             raise Superseded("The diff disagrees with the pinned Git tree")
 

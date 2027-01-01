@@ -5,7 +5,8 @@ import pytest
 
 from scripts.common import WireError, wire_json
 from scripts.github import (
-    GATE_MARKER, REVIEW_MARKER, GitHub, GitHubError, Pull, Superseded, as_pull, gate_evidence, review_evidence,
+    COMPARE_COMMIT_LIMIT, GATE_MARKER, REVIEW_MARKER, GitHub, GitHubError, GitHubRateLimited, Pull, Superseded,
+    as_pull, gate_evidence, review_evidence,
 )
 from tests.conftest import ADVANCED_MAIN, GITHUB_BASE, HEAD, compare_json
 
@@ -304,7 +305,7 @@ def test_main_advance_rejects_unverifiable_history(make_submission, respx_mock, 
     manifest, _ = make_submission()
     entries = [{"filename": f"papers/arxiv_2501.{i:05}/manifest.json", "status": "added", "sha": BLOB}
                for i in range(300 if problem == "file_limit" else 1)]
-    commits = ([f"{i:040x}" for i in range(20)] if problem == "commit_limit" else []) + [ADVANCED_MAIN]
+    commits = ([f"{i:040x}" for i in range(COMPARE_COMMIT_LIMIT)] if problem == "commit_limit" else []) + [ADVANCED_MAIN]
     data = compare_json(HEAD, commits, entries)
     compare = respx_mock.get(f"{BASE}/compare/{HEAD}...{ADVANCED_MAIN}")
     headers = {}
@@ -321,7 +322,7 @@ def test_main_advance_rejects_unverifiable_history(make_submission, respx_mock, 
     with httpx.Client() as http:
         assert not GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest)
     assert len(respx_mock.calls) == 1
-    assert compare.calls.last.request.url.params["per_page"] == "20"
+    assert compare.calls.last.request.url.params["per_page"] == str(COMPARE_COMMIT_LIMIT)
 
 
 @pytest.mark.parametrize("status", [429, 502, None])
@@ -376,6 +377,28 @@ def test_main_advance_requires_regular_manifest_files(make_submission, mock_main
     with httpx.Client() as http:
         assert not GitHub(http, "paperflow/library", "fixture").main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest)
     assert compare.called
+
+
+def test_main_advance_caches_immutable_git_lookups_across_calls(make_submission, mock_main_advance, respx_mock):
+    manifest_a, _ = make_submission(key="arxiv:2501.12948")
+    manifest_b, _ = make_submission(key="arxiv:2501.12950")
+    compare = mock_main_advance("disjoint", manifest_a)
+    with httpx.Client() as http:
+        github = GitHub(http, "paperflow/library", "fixture")
+        assert github.main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest_a)
+        first_calls = len(respx_mock.calls)
+        assert github.main_advance_is_disjoint(HEAD, ADVANCED_MAIN, manifest_b)
+        assert len(respx_mock.calls) == first_calls
+    assert compare.call_count == 1
+
+
+def test_github_primary_rate_limit_raises_rate_limited_error(respx_mock, monkeypatch):
+    monkeypatch.setattr("scripts.github.time", lambda: 1000)
+    respx_mock.get(f"{BASE}/test").respond(
+        403, headers={"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "4600"},
+    )
+    with httpx.Client() as http, pytest.raises(GitHubRateLimited, match="HTTP 403"):
+        GitHub(http, "paperflow/library", "fixture").request("GET", "/test")
 
 
 def test_idempotent_comment_ignores_spoofed_user_marker(respx_mock):

@@ -3,7 +3,7 @@ from email.utils import format_datetime
 
 import pytest
 
-from scripts.retry import retry_after_seconds, wait_before_retry
+from scripts.retry import has_retry_budget, retry_after_seconds, wait_before_retry
 
 
 @pytest.mark.parametrize(("header", "delay"), [
@@ -36,3 +36,12 @@ def test_retry_window_prevents_wait_past_deadline(monkeypatch, retry_sleeps):
     assert wait_before_retry(5)
     assert not wait_before_retry(5)
     assert retry_sleeps == [5]
+
+
+def test_has_retry_budget_checks_remaining_window(monkeypatch):
+    times = iter([100, 110, 115])
+    monkeypatch.setattr("scripts.retry.monotonic", lambda: next(times))
+    monkeypatch.setattr("scripts.retry._deadline", 120)
+    assert has_retry_budget(15)
+    assert not has_retry_budget(10)
+    assert has_retry_budget(0)

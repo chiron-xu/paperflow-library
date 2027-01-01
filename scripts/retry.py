@@ -35,6 +35,11 @@ def retry_after_seconds(value: str | None) -> float:
         return 0
 
 
+def has_retry_budget(min_seconds: float = 0) -> bool:
+    """Return whether at least min_seconds remain inside the process retry window."""
+    return monotonic() + max(0.0, min_seconds) < _deadline
+
+
 def wait_before_retry(base_delay: float, retry_after: float = 0, *, max_delay: float = MAX_DELAY) -> bool:
     """Wait for another attempt if the process is still inside its retry window."""
     delay = min(max_delay, max(base_delay, retry_after))

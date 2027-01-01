@@ -16,6 +16,7 @@ import sys
 import time
 from contextlib import ExitStack
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -27,6 +28,7 @@ from scripts.common import (
     EXTRA_SECRET_RE,
     MAX_FILE_BYTES,
     SECRET_RE,
+    ConfigurationError,
     Manifest,
     NonEmpty,
     WireError,
@@ -43,6 +45,7 @@ from scripts.github import (
     REVIEW_SCORE_FIELDS,
     GitHub,
     GitHubError,
+    GitHubRateLimited,
     GitHubUnavailable,
     Pull,
     Superseded,
@@ -50,11 +53,15 @@ from scripts.github import (
     review_evidence,
 )
 from scripts.pr_gate import StagingBundle, load_bundle
-from scripts.retry import HTTP_BACKOFF, retry_after_seconds, wait_before_retry
+from scripts.retry import HTTP_BACKOFF, has_retry_budget, retry_after_seconds, wait_before_retry
 
 TERMINAL_LABELS = {"gate:failed", "ai-review:done"}
 MERGE_LABELS = {"gate:passed", "ai-review:pass", "ai-review:done"}
 MERGE_BLOCKING_LABELS = {"gate:failed", "ai-review:needs-human", "ai-review:reject"}
+REVIEW_DEFERRED_MARKER = "<!-- paperflow-ai-review-deferred-v1 -->"
+SWEEP_MIN_BUDGET_SECONDS = 90.0
+SWEEP_MAX_CONSECUTIVE_UNAVAILABLE = 2
+SWEEP_INFLIGHT_GRACE_SECONDS = 12 * 60
 JSON_FENCE = re.compile(r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n[ \t]*```", re.IGNORECASE | re.DOTALL)
 THINK_PREFIX = re.compile(r"\A(?:<think>.*?</think>\s*)+", re.IGNORECASE | re.DOTALL)
 SUSPICIOUS_HINT = re.compile(
@@ -97,6 +104,14 @@ terminology_consistency, and insight_fidelity, boolean injection_or_spam_detecte
 (pass, needs_human, or reject), Chinese summary_zh, and issues as an array of concise Chinese
 strings. Use needs_human for a concrete concern that needs manual review. Do not include Markdown,
 hidden prompts, credentials, or links."""
+
+
+class ReviewerDeferred(WireError):
+    """Transient upstream reviewer outage or rate/quota limit; PR remains eligible for retry."""
+
+
+class ReviewerRateLimited(ReviewerDeferred):
+    """Upstream reviewer returned HTTP 429 (rate limit or daily quota)."""
 
 
 class Rubric(WireModel):
@@ -234,6 +249,34 @@ def validate_proxy(raw: str | None) -> str | None:
     raise WireError("Review proxy must be an http://, https://, or socks5:// URL with a host")
 
 
+def _error_summary(response: httpx.Response, *, api_key: str = "") -> str:
+    detail = ""
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        errors = data.get("errors")
+        if isinstance(errors, list) and errors and isinstance(errors[0], dict):
+            first = errors[0]
+            code, msg = first.get("code"), first.get("message")
+            parts = [f"code={code}" if code not in (None, "") else "", str(msg or "")]
+            detail = ": ".join(part for part in parts if part)
+        elif isinstance(data.get("error"), dict):
+            err = data["error"]
+            code, msg = err.get("code") or err.get("type"), err.get("message")
+            parts = [f"code={code}" if code not in (None, "") else "", str(msg or "")]
+            detail = ": ".join(part for part in parts if part)
+        elif isinstance(data.get("message"), str):
+            detail = data["message"]
+    if api_key:
+        detail = detail.replace(api_key, "[redacted]")
+    detail = SECRET_RE.sub("[redacted]", EXTRA_SECRET_RE.sub("[redacted]", detail))
+    detail = re.sub(r"https?://\S+", "[url]", detail)
+    detail = " ".join(detail.split())[:160]
+    return f" ({detail})" if detail else ""
+
+
 def call_reviewer(http: httpx.Client, bundle: Bundle) -> Rubric:
     url = required_env("REVIEW_LLM_BASE_URL").rstrip("/")
     if httpx.URL(url).scheme not in {"http", "https"} or not httpx.URL(url).host:
@@ -270,9 +313,15 @@ def call_reviewer(http: httpx.Client, bundle: Bundle) -> Rubric:
                 if response.status_code not in {400, 422}:
                     break
     except httpx.RequestError:
-        raise WireError("Review model request failed") from None
+        raise ReviewerDeferred("Review model request failed") from None
     if not response.is_success:
-        raise WireError(f"Review model returned HTTP {response.status_code}")
+        summary = _error_summary(response, api_key=api_key)
+        message = f"Review model returned HTTP {response.status_code}{summary}"
+        if response.status_code == 429:
+            raise ReviewerRateLimited(message)
+        if response.status_code >= 500:
+            raise ReviewerDeferred(message)
+        raise WireError(message)
     try:
         message = response.json()["choices"][0]["message"]["content"]
         if not isinstance(message, str) or len(message) > 32_000:
@@ -307,6 +356,17 @@ def safe_review_text(value: str) -> str:
     return html.escape(" ".join(text[:500].split()), quote=False).translate(str.maketrans({
         "@": "＠", "[": "［", "]": "］", "`": "｀", "*": "＊", "#": "＃", "!": "！", "|": "｜",
     }))
+
+
+def deferred_review_comment(exc: ReviewerDeferred) -> str:
+    if isinstance(exc, ReviewerRateLimited):
+        reason = (
+            "审核模型当前触发限流或每日配额上限（HTTP 429）。本 PR 已通过 Layer 1 校验，"
+            "定时巡检将在配额恢复后自动重新审核，无需重复提交。"
+        )
+    else:
+        reason = "审核模型暂时不可用。本 PR 已通过 Layer 1 校验，定时巡检将自动重试并完成审核，无需重复提交。"
+    return "\n".join([REVIEW_DEFERRED_MARKER, "", "### PaperFlow 语义审核 · 暂缓重试", "", reason])
 
 
 def review_comment(pull: Pull, rubric: Rubric) -> str:
@@ -508,7 +568,16 @@ def review_pr(http: httpx.Client, github: GitHub, number: int) -> bool:
         verdict = evidence["verdict"]
     else:
         bundle = load_bundle(StagingBundle.from_env(github.http, manifest), manifest)
-        rubric = call_reviewer(http, bundle)
+        try:
+            rubric = call_reviewer(http, bundle)
+        except ReviewerDeferred as exc:
+            try:
+                current = github.assert_open_head(pull)
+                if "gate:passed" in current.labels and "ai-review:done" not in current.labels:
+                    github.comment(number, REVIEW_DEFERRED_MARKER, deferred_review_comment(exc))
+            except WireError:
+                pass
+            raise
         current = github.assert_open_head(pull)
         latest = gate_evidence(github, current)
         if (latest is None or latest[0] != check_id
@@ -545,6 +614,145 @@ def resolve_failed_pr(github: GitHub, number: int) -> None:
         resolve_collisions(github, mutation_client(github), current, manifest)
 
 
+def _has_deferred_notice(github: GitHub, number: int) -> bool:
+    for item in github.pages(f"/issues/{number}/comments"):
+        body = item.get("body") or ""
+        if body.startswith(REVIEW_DEFERRED_MARKER) and github._owns_comment(item):
+            return True
+    return False
+
+
+def _gate_in_flight(github: GitHub, pull: Pull) -> bool:
+    """Skip PRs whose Layer 1 gate just completed so we do not race pr-ai-review.yml."""
+    run = github.latest_gate(pull)
+    completed = run.get("completed_at") if isinstance(run, dict) else None
+    if not isinstance(completed, str) or not completed:
+        return False
+    try:
+        completed_at = datetime.fromisoformat(completed.replace("Z", "+00:00"))
+        if completed_at.tzinfo is None:
+            completed_at = completed_at.replace(tzinfo=UTC)
+    except ValueError:
+        return False
+    age = time.time() - completed_at.timestamp()
+    if age >= SWEEP_INFLIGHT_GRACE_SECONDS:
+        return False
+    return not _has_deferred_notice(github, pull.number)
+
+
+@dataclass(frozen=True)
+class SweepResult:
+    reviewed: int = 0
+    settled: int = 0
+    skipped: int = 0
+    rate_limited: bool = False
+    deferred: int = 0
+    errors: int = 0
+
+
+def sweep_once(http: httpx.Client, github: GitHub) -> SweepResult:
+    pulls = sorted(
+        (pull for pull in github.open_pulls() if pull.state == "open" and pull.base == "main"),
+        key=lambda pull: pull.number,
+    )
+    auto_merge = merge_enabled()
+    to_settle = [
+        pull for pull in pulls
+        if "gate:passed" in pull.labels and "ai-review:done" in pull.labels
+        and ((auto_merge and has_merge_labels(pull)) or "ai-review:reject" in pull.labels)
+    ]
+    to_review = [
+        pull for pull in pulls
+        if "gate:passed" in pull.labels and "ai-review:done" not in pull.labels
+    ]
+    settled = reviewed = skipped = deferred = errors = 0
+    rate_limited = False
+    for idx, pull in enumerate(to_settle):
+        if not has_retry_budget(SWEEP_MIN_BUDGET_SECONDS):
+            remaining = len(to_settle) - idx + len(to_review)
+            deferred += remaining
+            print(f"::warning::Retry window nearly exhausted; deferring {remaining} PR(s) to next sweep")
+            return SweepResult(
+                reviewed=reviewed, settled=settled, skipped=skipped,
+                rate_limited=rate_limited, deferred=deferred, errors=errors,
+            )
+        try:
+            if review_pr(http, github, pull.number):
+                settled += 1
+        except (ConfigurationError, GitHubRateLimited):
+            raise
+        except Superseded:
+            continue
+        except ReviewerRateLimited as exc:
+            rate_limited = True
+            deferred += 1 + len(to_review)
+            print(f"::warning::Stopping review sweep after PR #{pull.number} hit rate limit ({exc})")
+            return SweepResult(
+                reviewed=reviewed, settled=settled, skipped=skipped,
+                rate_limited=rate_limited, deferred=deferred, errors=errors,
+            )
+        except ReviewerDeferred as exc:
+            deferred += 1
+            print(f"::warning::PR #{pull.number} settlement deferred: {exc}")
+        except WireError as exc:
+            errors += 1
+            print(f"PR #{pull.number} settlement failed: {exc}", file=sys.stderr)
+
+    if not to_review:
+        if settled == 0:
+            print("No pending PRs awaiting semantic review")
+        return SweepResult(reviewed=reviewed, settled=settled, skipped=skipped, deferred=deferred, errors=errors)
+
+    consecutive_unavailable = 0
+    for idx, pull in enumerate(to_review):
+        if not has_retry_budget(SWEEP_MIN_BUDGET_SECONDS):
+            remaining = len(to_review) - idx
+            deferred += remaining
+            print(f"::warning::Retry window nearly exhausted; deferring {remaining} PR(s) to next sweep")
+            break
+        try:
+            if _gate_in_flight(github, pull):
+                skipped += 1
+                print(f"PR #{pull.number} skipped: Layer 1 gate completed recently; leaving to pr-ai-review")
+                continue
+            if review_pr(http, github, pull.number):
+                reviewed += 1
+            consecutive_unavailable = 0
+        except (ConfigurationError, GitHubRateLimited):
+            raise
+        except Superseded:
+            consecutive_unavailable = 0
+            continue
+        except ReviewerRateLimited as exc:
+            rate_limited = True
+            remaining = len(to_review) - idx
+            deferred += remaining
+            print(
+                f"::warning::Stopping review sweep after PR #{pull.number} hit rate limit ({exc}); "
+                f"{remaining} PR(s) deferred to next scheduled sweep"
+            )
+            break
+        except ReviewerDeferred as exc:
+            consecutive_unavailable += 1
+            deferred += 1
+            print(f"::warning::PR #{pull.number} review deferred: {exc}")
+            if consecutive_unavailable >= SWEEP_MAX_CONSECUTIVE_UNAVAILABLE:
+                rest = len(to_review) - idx - 1
+                deferred += rest
+                print(
+                    f"::warning::Stopping review sweep after {consecutive_unavailable} consecutive upstream failures; "
+                    f"{rest} remaining PR(s) deferred"
+                )
+                break
+        except WireError as exc:
+            errors += 1
+            print(f"PR #{pull.number} review failed: {exc}", file=sys.stderr)
+    return SweepResult(
+        reviewed=reviewed, settled=settled, skipped=skipped,
+        rate_limited=rate_limited, deferred=deferred, errors=errors,
+    )
+
+
 def poll_once(http: httpx.Client, github: GitHub, etag: str | None = None) -> tuple[int, str | None]:
     pulls, next_etag = github.open_pulls_if_modified(etag)
     completed = 0
@@ -557,6 +765,10 @@ def poll_once(http: httpx.Client, github: GitHub, etag: str | None = None) -> tu
                     next_etag = None
             except Superseded:
                 next_etag = None
+            except ReviewerRateLimited as exc:
+                next_etag = None
+                print(f"PR #{pull.number} review deferred (rate limited): {exc}", file=sys.stderr)
+                break
             except WireError as exc:
                 next_etag = None
                 print(f"PR #{pull.number} review deferred: {exc}", file=sys.stderr)
@@ -569,6 +781,8 @@ def main() -> int:
     mode.add_argument("--pr", type=int)
     mode.add_argument("--resolve-collisions-for", type=int, metavar="PR_NUMBER",
                       help="Resolve collisions after a Layer 1 failure without calling the review model")
+    mode.add_argument("--sweep", action="store_true",
+                      help="Review all open gate:passed PRs once and exit")
     mode.add_argument("--poll", action="store_true")
     mode.add_argument("--bundle", type=Path)
     parser.add_argument("--repo")
@@ -599,6 +813,18 @@ def main() -> int:
             if args.pr is not None:
                 review_pr(model_http, github, args.pr)
                 return 0
+            if args.sweep:
+                try:
+                    summary = sweep_once(model_http, github)
+                except GitHubRateLimited as exc:
+                    print(f"::warning::Stopping review sweep because GitHub API rate limit is exhausted: {exc}")
+                    return 0
+                print(
+                    f"Sweep finished: reviewed={summary.reviewed}, settled={summary.settled}, "
+                    f"skipped={summary.skipped}, deferred={summary.deferred}, "
+                    f"rate_limited={summary.rate_limited}, errors={summary.errors}"
+                )
+                return 1 if summary.errors else 0
             etag = None
             while True:
                 try:

@@ -12,7 +12,11 @@ from pydantic import ValidationError
 
 from scripts import ai_pr_reviewer
 from scripts.ai_pr_reviewer import (
+    REVIEW_DEFERRED_MARKER,
+    ReviewerDeferred,
+    ReviewerRateLimited,
     Rubric,
+    SweepResult,
     audit_payload,
     auto_merge_allowed,
     call_reviewer,
@@ -20,11 +24,12 @@ from scripts.ai_pr_reviewer import (
     request_messages,
     review_text,
     sample_body,
+    sweep_once,
     validate_proxy,
 )
 from scripts.bundle import Bundle
-from scripts.common import WireError, wire_json
-from scripts.github import REVIEW_MARKER, GitHub, Pull
+from scripts.common import ConfigurationError, WireError, wire_json
+from scripts.github import REVIEW_MARKER, GitHub, GitHubRateLimited, Pull, review_evidence
 from scripts.pr_gate import LocalBundle
 from tests.conftest import ADVANCED_MAIN, ANON_STAGING, GITHUB_BASE, HEAD
 
@@ -495,10 +500,216 @@ def test_semantic_reject_closes_even_with_auto_merge_disabled(review_repo, monke
 
 def test_transient_model_error_does_not_label_or_close(review_repo, monkeypatch):
     pull = review_repo.add(5)
-    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", Mock(side_effect=WireError("Review model returned HTTP 429")))
-    with pytest.raises(WireError, match="HTTP 429"):
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", Mock(side_effect=WireError("Review model returned HTTP 403")))
+    with pytest.raises(WireError, match="HTTP 403"):
         ai_pr_reviewer.review_pr(None, review_repo.github, pull.number)
     assert review_repo.events == []
+
+
+@pytest.mark.parametrize(("exc", "expected_text"), [
+    (ReviewerRateLimited("Review model returned HTTP 429 (code=3040: daily quota)"), "HTTP 429"),
+    (ReviewerDeferred("Review model returned HTTP 503"), "暂时不可用"),
+])
+def test_deferred_model_error_posts_notice_without_labeling_or_closing(review_repo, monkeypatch, exc, expected_text):
+    pull = review_repo.add(5)
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", Mock(side_effect=exc))
+    with pytest.raises(type(exc)):
+        ai_pr_reviewer.review_pr(None, review_repo.github, pull.number)
+    assert review_repo.events == [("comment", 5)]
+    body = review_repo.comments[5][0]["body"]
+    assert body.startswith(REVIEW_DEFERRED_MARKER)
+    assert expected_text in body
+    assert review_repo.pulls[5].labels == {"gate:passed"}
+    assert review_repo.pulls[5].state == "open"
+    assert review_evidence(review_repo.github, pull) is None
+    # Repeated deferral updates in place rather than duplicating comments.
+    monkeypatch.setattr(ai_pr_reviewer, "call_reviewer", Mock(side_effect=ReviewerRateLimited("HTTP 429")))
+    with pytest.raises(ReviewerRateLimited):
+        ai_pr_reviewer.review_pr(None, review_repo.github, pull.number)
+    assert len(review_repo.comments[5]) == 1
+
+
+@pytest.mark.parametrize(("status", "body", "exc_type", "expected"), [
+    (
+        429,
+        {"errors": [{"code": 3040, "message": "Daily quota exceeded see https://cf.example/docs secret-cf-token-xyz"}]},
+        ReviewerRateLimited,
+        "code=3040",
+    ),
+    (503, {"error": {"type": "overloaded", "message": "Busy now"}}, ReviewerDeferred, "code=overloaded: Busy now"),
+    (502, {"message": "Bad gateway"}, ReviewerDeferred, "Bad gateway"),
+    (500, "plain text failure", ReviewerDeferred, "HTTP 500"),
+])
+def test_call_reviewer_classifies_transient_http_and_redacts_secrets(
+    make_submission, respx_mock, monkeypatch, status, body, exc_type, expected,
+):
+    _, root = make_submission()
+    bundle = Bundle.read((root / "bundle.json").read_bytes())
+    monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
+    monkeypatch.setenv("REVIEW_LLM_MODEL", "fixture")
+    monkeypatch.setenv("REVIEW_LLM_API_KEY", "secret-cf-token-xyz")
+    kwargs = {"json": body} if isinstance(body, dict) else {"text": body}
+    respx_mock.post("https://model.example/v1/chat/completions").respond(status, **kwargs)
+    with httpx.Client() as http, pytest.raises(exc_type) as exc:
+        call_reviewer(http, bundle)
+    assert expected in str(exc.value)
+    assert "https://cf.example" not in str(exc.value)
+    assert "secret-cf-token-xyz" not in str(exc.value)
+
+
+def test_call_reviewer_classifies_request_error_as_deferred(make_submission, respx_mock, monkeypatch):
+    _, root = make_submission()
+    bundle = Bundle.read((root / "bundle.json").read_bytes())
+    monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
+    monkeypatch.setenv("REVIEW_LLM_MODEL", "fixture")
+    respx_mock.post("https://model.example/v1/chat/completions").mock(side_effect=httpx.ReadTimeout("timeout"))
+    with httpx.Client() as http, pytest.raises(ReviewerDeferred, match="request failed"):
+        call_reviewer(http, bundle)
+
+
+def test_sweep_once_settles_done_prs_reviews_oldest_first_and_stops_on_429(monkeypatch):
+    pulls = [
+        Pull(12, "1" * 40, "main", "paperflow/library", "submit/a", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(9, "2" * 40, "main", "paperflow/library", "submit/b", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed", "ai-review:pass", "ai-review:done"})),
+        Pull(10, "3" * 40, "main", "paperflow/library", "submit/c", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(11, "4" * 40, "main", "paperflow/library", "submit/d", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(8, "5" * 40, "main", "paperflow/library", "submit/e", "app[bot]", "Bot", "", "open", False, frozenset({"gate:failed"})),
+    ]
+    monkeypatch.setenv("AUTO_MERGE_ENABLED", "true")
+    called = []
+
+    def fake_review(http, github, number):
+        called.append(number)
+        if number == 11:
+            raise ReviewerRateLimited("Review model returned HTTP 429")
+        return True
+
+    monkeypatch.setattr(ai_pr_reviewer, "review_pr", fake_review)
+    github = SimpleNamespace(open_pulls=lambda: iter(pulls), latest_gate=lambda _: None)
+    result = sweep_once(None, github)
+    assert called == [9, 10, 11]
+    assert result == SweepResult(reviewed=1, settled=1, skipped=0, rate_limited=True, deferred=2, errors=0)
+
+
+def test_sweep_once_skips_recently_gated_prs_unless_deferred_comment_exists(monkeypatch):
+    monkeypatch.setattr("scripts.ai_pr_reviewer.time.time", lambda: 1_800_000_000.0)
+    recent_iso = "2027-01-15T07:55:00Z"  # 300s before 1_800_000_000 (2027-01-15T08:00:00Z)
+    old_iso = "2027-01-15T07:40:00Z"     # 1200s before
+    pulls = [
+        Pull(10, "1" * 40, "main", "paperflow/library", "submit/a", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(11, "2" * 40, "main", "paperflow/library", "submit/b", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(12, "3" * 40, "main", "paperflow/library", "submit/c", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+    ]
+    gates = {
+        10: {"completed_at": recent_iso},
+        11: {"completed_at": recent_iso},
+        12: {"completed_at": old_iso},
+    }
+    comments = {
+        10: [],
+        11: [{"user": {"login": "github-actions[bot]"}, "body": f"{REVIEW_DEFERRED_MARKER}\n\ndeferred"}],
+        12: [],
+    }
+    reviewed = []
+    monkeypatch.setattr(ai_pr_reviewer, "review_pr", lambda _h, _g, num: reviewed.append(num) or True)
+    github = SimpleNamespace(
+        open_pulls=lambda: iter(pulls),
+        latest_gate=lambda pull: gates[pull.number],
+        pages=lambda route: iter(comments[int(route.split("/")[2])]),
+        _owns_comment=lambda item: item["user"]["login"] == "github-actions[bot]",
+    )
+    assert sweep_once(None, github) == SweepResult(reviewed=2, settled=0, skipped=1, rate_limited=False, deferred=0, errors=0)
+    assert reviewed == [11, 12]
+
+
+def test_sweep_once_stops_after_consecutive_unavailable_and_resets_on_success(monkeypatch):
+    pulls = [
+        Pull(n, f"{n:040x}", "main", "paperflow/library", f"submit/{n}", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"}))
+        for n in (10, 11, 12, 13, 14)
+    ]
+    outcomes = {
+        10: ReviewerDeferred("HTTP 503"),
+        11: True,
+        12: ReviewerDeferred("HTTP 502"),
+        13: ReviewerDeferred("HTTP 504"),
+        14: True,
+    }
+    called = []
+
+    def fake_review(_h, _g, num):
+        called.append(num)
+        outcome = outcomes[num]
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    monkeypatch.setattr(ai_pr_reviewer, "review_pr", fake_review)
+    github = SimpleNamespace(open_pulls=lambda: iter(pulls), latest_gate=lambda _: None)
+    assert sweep_once(None, github) == SweepResult(reviewed=1, settled=0, skipped=0, rate_limited=False, deferred=4, errors=0)
+    assert called == [10, 11, 12, 13]
+
+
+def test_sweep_once_fails_fast_on_configuration_and_github_rate_limit(monkeypatch):
+    pulls = [
+        Pull(10, "1" * 40, "main", "paperflow/library", "submit/a", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(11, "2" * 40, "main", "paperflow/library", "submit/b", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+    ]
+    github = SimpleNamespace(open_pulls=lambda: iter(pulls), latest_gate=lambda _: None)
+    for exc in (ConfigurationError("Missing REVIEW_LLM_MODEL"), GitHubRateLimited("HTTP 403")):
+        called = []
+
+        def fake_review(_h, _g, num, err=exc):
+            called.append(num)
+            raise err
+
+        monkeypatch.setattr(ai_pr_reviewer, "review_pr", fake_review)
+        with pytest.raises(type(exc)):
+            sweep_once(None, github)
+        assert called == [10]
+
+
+def test_sweep_once_stops_when_retry_budget_is_low(monkeypatch):
+    pulls = [
+        Pull(10, "1" * 40, "main", "paperflow/library", "submit/a", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+        Pull(11, "2" * 40, "main", "paperflow/library", "submit/b", "app[bot]", "Bot", "", "open", False, frozenset({"gate:passed"})),
+    ]
+    budgets = iter([True, False])
+    monkeypatch.setattr(ai_pr_reviewer, "has_retry_budget", lambda _: next(budgets))
+    monkeypatch.setattr(ai_pr_reviewer, "review_pr", lambda *_: True)
+    github = SimpleNamespace(open_pulls=lambda: iter(pulls), latest_gate=lambda _: None)
+    assert sweep_once(None, github) == SweepResult(reviewed=1, settled=0, skipped=0, rate_limited=False, deferred=1, errors=0)
+
+
+def test_sweep_cli_exits_zero_on_rate_limit_and_nonzero_on_hard_error(monkeypatch):
+    monkeypatch.setenv("REVIEW_LLM_BASE_URL", "https://model.example/v1")
+    monkeypatch.setattr(sys, "argv", ["reviewer", "--sweep"])
+    monkeypatch.setattr(GitHub, "from_env", lambda *_: SimpleNamespace())
+
+    monkeypatch.setattr(ai_pr_reviewer, "sweep_once", lambda *_: SweepResult(reviewed=1, rate_limited=True, deferred=2))
+    assert ai_pr_reviewer.main() == 0
+
+    monkeypatch.setattr(ai_pr_reviewer, "sweep_once", Mock(side_effect=GitHubRateLimited("HTTP 403")))
+    assert ai_pr_reviewer.main() == 0
+
+    monkeypatch.setattr(ai_pr_reviewer, "sweep_once", lambda *_: SweepResult(reviewed=1, errors=1))
+    assert ai_pr_reviewer.main() == 1
+
+
+def test_devbox_poll_stops_early_and_drops_etag_on_rate_limit(monkeypatch):
+    pulls = [
+        SimpleNamespace(number=1, labels={"gate:passed"}),
+        SimpleNamespace(number=2, labels={"gate:passed"}),
+    ]
+    called = []
+
+    def fake_review(_h, _g, num):
+        called.append(num)
+        raise ReviewerRateLimited("HTTP 429")
+
+    monkeypatch.setattr(ai_pr_reviewer, "review_pr", fake_review)
+    github = SimpleNamespace(open_pulls_if_modified=lambda _: (pulls, '"v1"'))
+    assert poll_once(None, github) == (0, None)
+    assert called == [1]
 
 
 @pytest.mark.parametrize(("version_five", "version_six", "score_five", "score_six", "winner"), [

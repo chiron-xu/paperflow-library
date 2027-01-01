@@ -1,0 +1,61 @@
+name: Sweep pending semantic reviews
+
+"on":
+  schedule:
+    # 00:10 UTC (after daily quota reset) and every 6 hours
+    - cron: '10 0,6,12,18 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'paperflow-review-sweep' || format('paperflow-review-sweep-{0}', github.run_id) }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  sweep:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      checks: read
+    env:
+      REVIEW_LLM_BASE_URL: ${{ secrets.REVIEW_LLM_BASE_URL }}
+      HAS_AUTO_MERGE_PAT: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN != '' }}
+      HAS_APP_CREDS: ${{ secrets.SUBMISSION_APP_ID != '' && secrets.SUBMISSION_APP_PRIVATE_KEY != '' }}
+    steps:
+      - name: Skip unconfigured reviewer
+        if: ${{ env.REVIEW_LLM_BASE_URL == '' }}
+        run: echo 'Semantic review is disabled for this repository.'
+      - name: Mint GitHub App token
+        id: app_token
+        if: env.REVIEW_LLM_BASE_URL != '' && env.HAS_AUTO_MERGE_PAT != 'true' && env.HAS_APP_CREDS == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          app-id: ${{ secrets.SUBMISSION_APP_ID }}
+          private-key: ${{ secrets.SUBMISSION_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.REVIEW_LLM_BASE_URL != ''
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: env.REVIEW_LLM_BASE_URL != ''
+      - run: uv sync --locked --no-dev --python 3.12
+        if: env.REVIEW_LLM_BASE_URL != ''
+      - run: uv run --no-sync python -m scripts.ai_pr_reviewer --sweep
+        if: env.REVIEW_LLM_BASE_URL != ''
+        env:
+          PAPERFLOW_RETRY_WINDOW_SECONDS: '960'
+          GITHUB_TOKEN: ${{ github.token }}
+          WORKER_ORIGIN: ${{ vars.WORKER_ORIGIN }}
+          WORKER_INTERNAL_SECRET: ${{ secrets.WORKER_INTERNAL_SECRET }}
+          REVIEW_LLM_MODEL: ${{ secrets.REVIEW_LLM_MODEL }}
+          REVIEW_LLM_API_KEY: ${{ secrets.REVIEW_LLM_API_KEY }}
+          AUTO_MERGE_GITHUB_TOKEN: ${{ secrets.AUTO_MERGE_GITHUB_TOKEN || steps.app_token.outputs.token }}
+          AUTO_MERGE_ENABLED: ${{ vars.AUTO_MERGE_ENABLED || 'false' }}
