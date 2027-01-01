@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2401.04088",
+  "slug": "arxiv_2401.04088",
+  "revision": "4ff1c0607dfd",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2026-12-31T18:00:52+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gpt",
+      "translate": "gpt",
+      "pdf_translate": "gpt"
+    }
+  },
+  "title": "Mixtral of Experts",
+  "title_zh": "Mixtral 混合专家模型",
+  "authors": [
+    "Albert Q. Jiang",
+    "Alexandre Sablayrolles",
+    "Antoine Roux",
+    "Arthur Mensch",
+    "Blanche Savary",
+    "Chris Bamford",
+    "Devendra Singh Chaplot",
+    "Diego de las Casas",
+    "Emma Bou Hanna",
+    "Florian Bressand",
+    "Gianna Lengyel",
+    "Guillaume Bour",
+    "Guillaume Lample",
+    "Lélio Renard Lavaud",
+    "Lucile Saulnier",
+    "Marie-Anne Lachaux",
+    "Pierre Stock",
+    "Sandeep Subramanian",
+    "Sophia Yang",
+    "Szymon Antoniak",
+    "Teven Le Scao",
+    "Théophile Gervet",
+    "Thibaut Lavril",
+    "Thomas Wang",
+    "Timothée Lacroix",
+    "William El Sayed"
+  ],
+  "year": 2024,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Mistral AI",
+  "org_domain": "mistral.ai",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2401.04088",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "稀疏 MoE",
+    "Top-2 路由",
+    "SwiGLU 专家",
+    "32k 全量注意力",
+    "路由局部性"
+  ],
+  "one_line_summary": "Mixtral 把 Mistral 7B 的每个前馈子层换成八选二的 SwiGLU 专家层，以约130亿活跃参数在多数基准上超过 Llama 2 70B，但实际服务成本并不按活跃参数量缩放。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 67,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 434334,
+      "sha256": "f77003a028ecf4bbd4ad207a7d1afe3573f5a5f36ed7e7c51f352859f681369f",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 2428281,
+      "sha256": "aa8aa85754e10af1f71902f0d79de50865da52752191cf05a28a1822af7c0983",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 3882509,
+      "sha256": "e1546f98b31b1774daba46fba5ff8ece44e15c195e25ba49b7da0051fd999df1",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/img_0da9ecb0804c8b93.jpeg",
+      "size": 46095,
+      "sha256": "b32ac6f009107950d7dc3d23a18aa5a5ff86482e33e6f363045fb438d72eff2e",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 856,
+      "sha256": "7f8f3ba2e277325dfe0d1dc5d3e06bc55b71ef408e5f75d69cf1f3d5ccb04e8c",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 20690,
+      "sha256": "e3ffa4c1056f344318b825962980e1d81aa4b9453b47f769bbbd4a5846012906",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 30042,
+      "sha256": "8a7adf260620b92174b8680d2debb153bf2ca3fc6860d996ff4b14dc720f8810",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 17842,
+      "sha256": "a630db0c614164636559cce79c75b3f2b640ad4ffd0b641bf58302d2580d65cb",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 56350,
+      "sha256": "9a5e055259066878f11adac273647dec53bbef0866057b62c12aeb20e5d2539b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 34830,
+      "sha256": "f524cf541bdbaefd19d04079c2a1eea31a429c3081e34541f79da24d41947a70",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 33916,
+      "sha256": "9f0c6b61f0930991fdd1ebe3d2d0384ac362e564964201226e88b0d300e57608",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 54072,
+      "sha256": "24a29bbfc4492bb79049eb6915ba60ee60aaf7db7f4b14c04fa2c2e2e7ce26c6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 40948,
+      "sha256": "06e003cc6c6a2d322d1421bcb99df12f09a6e8f69daf28e5d7088c67fbaeb0bd",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_10.webp",
+      "size": 116648,
+      "sha256": "e526bb5055f26550a1938ea274bc28b06f38c13a9b710fb0e019329bc8f25ebf",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 109180,
+      "sha256": "2089050207083e58080f68b12c22d86423a53151370e810a7cbff05f61753612",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 238102,
+      "sha256": "0b988d62cdc1b3d4b9b4d0ca8ee62b7e45b1159c2a76c5bef468cb433b769fb0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 119778,
+      "sha256": "1246093428a438ba1cd053a8f3d7cf075e7ea9bfd83e4a5b1cde7aa100573a33",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 66028,
+      "sha256": "0d629a9251372f6d5987fd74f45e4e9191b6c8b8932e64239ae8e7b06c9a656a",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 662992,
+      "sha256": "0565143f56cd5c5966465da7f61431c14602b67936b5b6cfa7cc2fdffa782f85",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_9.webp",
+      "size": 147654,
+      "sha256": "a5d0275419341cb49a9470cdbc6b2fae07ce9311ebc9004d4a90310581b416d8",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/49f67eec-7588-45f4-be12-30c2c650babb"
+}
