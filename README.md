@@ -75,12 +75,13 @@
 | **Let’s Verify Step by Step**<br><sub>让我们逐步验证</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.20050)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.20050) |
 | **LLaMA: Open and Efficient Foundation Language Models**<br><sub>LLaMA：开放且高效的基座语言模型</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2302.13971)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2302.13971) |
 | **Direct Preference Optimization: Your Language Model is Secretly a Reward Model**<br><sub>直接偏好优化：你的语言模型其实是一个 Reward Model</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.18290)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.18290) |
+| **GPT-4 Technical Report**<br><sub>GPT-4 技术报告 GPT-4 系统卡</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2303.08774)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2303.08774) |
 | **Constitutional AI: Harmlessness from AI Feedback**<br><sub>Constitutional AI：通过 AI 反馈实现无害性</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2212.08073)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2212.08073) |
 | **Training language models to follow instructions with human feedback**<br><sub>利用人类反馈训练语言模型遵循指令</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.02155) |
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 
-共收录 **31** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **32** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
