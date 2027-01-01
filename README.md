@@ -66,6 +66,7 @@
 | **DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**<br><sub>DeepSeek-R1：通过强化学习激发 LLM 的推理能力</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2501.12948)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2501.12948) |
 | **DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models**<br><sub>DeepSeekMath：突破开放语言模型的数学推理极限</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2402.03300)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2402.03300) |
 | **DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model**<br><sub>DeepSeek-V2：性能强劲、训练成本低且推理高效的混合专家语言模型</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2405.04434)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2405.04434) |
+| **Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context**<br><sub>Gemini 1.5：解锁数百万词元上下文中的多模态理解能力</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2403.05530)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2403.05530) |
 | **Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters**<br><sub>以最优方式扩展 LLM 的测试时算力，可能比扩大模型参数规模更有效</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2408.03314)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2408.03314) |
 | **The Llama 3 Herd of Models**<br><sub>Llama 3 模型家族</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2407.21783)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2407.21783) |
 | **DeepSeek-V3 Technical Report**<br><sub>DeepSeek-V3 技术报告</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2412.19437) |
@@ -81,7 +82,7 @@
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 
-共收录 **32** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **33** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
