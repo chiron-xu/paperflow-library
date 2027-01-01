@@ -78,6 +78,7 @@
 | **The Llama 3 Herd of Models**<br><sub>Llama 3 模型家族</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2407.21783)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2407.21783) |
 | **DeepSeek-V3 Technical Report**<br><sub>DeepSeek-V3 技术报告</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2412.19437) |
 | **DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models**<br><sub>DeepSeekMoE：迈向混合专家语言模型的极致专家专门化</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2401.06066) |
+| **Mamba: Linear-Time Sequence Modeling with Selective State Spaces**<br><sub>Mamba：基于选择性状态空间的线性时间序列建模</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2312.00752)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2312.00752) |
 | **Gemini: A Family of Highly Capable Multimodal Models**<br><sub>Gemini：一个能力卓越的多模态模型家族</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2312.11805)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2312.11805) |
 | **Mistral 7B** | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2310.06825)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2310.06825) |
 | **Llama 2: Open Foundation and Fine-Tuned Chat Models**<br><sub>Llama 2：开放基座模型与微调对话模型</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2307.09288)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2307.09288) |
@@ -96,7 +97,7 @@
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **47** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **48** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
