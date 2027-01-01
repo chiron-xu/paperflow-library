@@ -54,6 +54,7 @@
 | **Kimi K2.5: Visual Agentic Intelligence**<br><sub>Kimi K2.5：视觉 Agent 智能</sub> | 2026 | 匿&#8288;名 | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2602.02276)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2602.02276) |
 | **DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence**<br><sub>DeepSeek-V4：迈向高效百万 Token 上下文智能</sub> | 2026 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2606.19348)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2606.19348) |
 | **On the Design of Qwen3.8-Next Architecture: Evaluation, Efficiency, and Training Stability**<br><sub>Qwen3.8-Next 架构设计：评测、效率与训练稳定性</sub> | 2026 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2608.30320)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2608.30320) |
+| **Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention**<br><sub>原生稀疏注意力：硬件对齐且原生可训练的稀疏注意力</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2502.11089)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2502.11089) |
 | **Kimi k1.5: Scaling Reinforcement Learning with LLMs**<br><sub>Kimi k1.5：利用大语言模型扩大强化学习的规模</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2501.12599)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2501.12599) |
 | **DAPO: An Open-Source LLM Reinforcement Learning System at Scale**<br><sub>DAPO：开源的大规模 LLM 强化学习系统</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2503.14476)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2503.14476) |
 | **gpt-oss-120b &amp; gpt-oss-20b Model Card**<br><sub>gpt-oss-120b 与 gpt-oss-20b 模型卡</sub> | 2025 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2508.10925)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2508.10925) |
@@ -103,7 +104,7 @@
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **54** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **55** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
