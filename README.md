@@ -74,6 +74,7 @@
 | **DeepSeek-V3 Technical Report**<br><sub>DeepSeek-V3 技术报告</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2412.19437) |
 | **DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models**<br><sub>DeepSeekMoE：迈向混合专家语言模型的极致专家专门化</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2401.06066) |
 | **Gemini: A Family of Highly Capable Multimodal Models**<br><sub>Gemini：一个能力卓越的多模态模型家族</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2312.11805)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2312.11805) |
+| **Mistral 7B** | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2310.06825)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2310.06825) |
 | **Llama 2: Open Foundation and Fine-Tuned Chat Models**<br><sub>Llama 2：开放基座模型与微调对话模型</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2307.09288)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2307.09288) |
 | **Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena**<br><sub>用 MT-Bench 和 Chatbot Arena 评估 LLM-as-a-Judge</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2306.05685)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2306.05685) |
 | **Let’s Verify Step by Step**<br><sub>让我们逐步验证</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.20050)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.20050) |
@@ -85,7 +86,7 @@
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 
-共收录 **36** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **37** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
