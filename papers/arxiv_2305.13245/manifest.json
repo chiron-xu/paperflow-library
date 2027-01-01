@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2305.13245",
+  "slug": "arxiv_2305.13245",
+  "revision": "3204b397f8cc",
+  "arxiv_version": "v3",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T17:14:18+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+  "title_zh": "GQA：从多头检查点训练广义多查询 Transformer 模型",
+  "authors": [
+    "Joshua Ainslie",
+    "James Lee-Thorp",
+    "Michiel de Jong",
+    "Yury Zemlyanskiy",
+    "Federico Lebrón",
+    "Sumit Sanghai"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Google Research",
+  "org_domain": "research.google",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2305.13245",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "infra",
+    "Grouped-Query Attention",
+    "Multi-Query Attention",
+    "KV Cache",
+    "Uptraining",
+    "Transformer Architecture",
+    "Autoregressive Inference"
+  ],
+  "one_line_summary": "将查询头分组共享键值头（GQA）并配合均值池化检查点转换与 5% 算力增量预训练，在 T5-XXL 上实现接近 MQA 的解码速度与接近 MHA 的任务质量。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 57,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 268739,
+      "sha256": "a5040822ab870c5eeeecae1a40e5ecb4e8cf0be6b28a17c84e46018506c162a5",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 254634,
+      "sha256": "ece8bb47c36c8b7c180869f9bb4a06dc0f5dee1bdefedb96e590abd72a9628f9",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 1531232,
+      "sha256": "91d2a123c98fb7ff3e8093c58d6efb303040454a56c807d8af044f32db2cb785",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 540,
+      "sha256": "f8968f7c16987dbd85bf6d639f0feeb8bdc4479044acb3d821179325ab4a093e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 13578,
+      "sha256": "f576268873f6e0b68e6a454e46a2388b0642ec04cb15a022a0487423fcc44adc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_4.webp",
+      "size": 9190,
+      "sha256": "e2707b1fc08fbd7fe6c2e5d93a8dd9fea0e709add501ea721206abece871b9bc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_5.webp",
+      "size": 26136,
+      "sha256": "b881076684e721b1a00bbbb5f6c2433f6e43f09b64806c973af9a3768b0f9157",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_6.webp",
+      "size": 23122,
+      "sha256": "162c66d8f4ca68cc972b895c548cecc0b4ceb3c1f00ce0f640a085bca92bdf35",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 35244,
+      "sha256": "216e9423ee10fa56e3d344b04bd2a82b359f499a53ea05292f0bb5e61c0036d0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 20242,
+      "sha256": "de4e4e0dd15243f40b659719b77ba2dcccba6833167141bb7dfd608ed39e82ba",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 30756,
+      "sha256": "74ddad269da68c990ae147919907de65c0707f4c0065672b5c7aeb5bd585678a",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/5261488e-fdd1-4769-8585-dd2a2928fd9f"
+}
