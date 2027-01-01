@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2104.09864",
+  "slug": "arxiv_2104.09864",
+  "revision": "f4d1a26dc133",
+  "arxiv_version": "v5",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T16:58:05+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+  "title_zh": "RoFormer：基于旋转位置嵌入的增强型 Transformer",
+  "authors": [
+    "Jianlin Su",
+    "Yu Lu",
+    "Shengfeng Pan",
+    "Ahmed Murtadha",
+    "Bo Wen",
+    "Yunfeng Liu"
+  ],
+  "year": 2021,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Zhuiyi Technology",
+  "org_domain": "wezhuiyi.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2104.09864",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "Rotary Position Embedding",
+    "Position Encoding",
+    "Transformer",
+    "Self-Attention",
+    "Linear Attention"
+  ],
+  "one_line_summary": "RoFormer 通过将绝对位置编码为分块正交旋转矩阵并乘在 Q/K 上，使自注意力内积自然只依赖相对距离，同时支持变长序列与线性注意力。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 136,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 868442,
+      "sha256": "2a290fd8dfb501d8fa4c7dc126553f293a720d5b17188025abc2a45ef9741eb3",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 546074,
+      "sha256": "ed51f8b0e9955c19a089cf2cf6f55f160c967e1d99952251c449521ec45e87f9",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 1943611,
+      "sha256": "bcd8ebd6fd9a95856ebeab75158e55c399dfa97ad664067bc6390dad558d2498",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 466,
+      "sha256": "48e5ab23d9ca6dd6e250199f2458855df0f09cf32c2037e89071e38e85f17bbc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 24470,
+      "sha256": "93f1b18a8a6faf616a0e2dfc727985e0415bbce116d0cbe37f005b12bdb2066b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 8690,
+      "sha256": "36f676649e819ec4582269bce0a100b05e2258944e4d3618422140b1e5c6cd9e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 19696,
+      "sha256": "01a891f501b88bd9f98eb19c0817f2dea43c60cb3d32655f06ed6d5972725d84",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 19596,
+      "sha256": "d80c2b9de3b135176196fcc58c0947b742359b074d9bed4427b51d8e753baca0",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 26112,
+      "sha256": "eaf38a3d7e5af3752adbd104abbe71747b9b370815a0c24dcd88aa67d5087138",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 17828,
+      "sha256": "0fcb8250344f8514a65378b5648675ae2c7ce142d2af6bd38519835f6051aa9e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 90640,
+      "sha256": "adfcfcd5f283f1b35ba7912113d071cfa6aaccc9b662e3844961d2860244d0f8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 35742,
+      "sha256": "ea96c660488e44843bc0a939e8f9d5b290f41bac9c4e04e5738bd0b02fee6a98",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/edd5d595-9b6c-4047-a738-e8f51549f2d9"
+}
