@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2305.14314",
+  "slug": "arxiv_2305.14314",
+  "revision": "eb5040b496a4",
+  "arxiv_version": "v1",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T19:55:41+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+  "title_zh": "QLoRA：量化大语言模型的高效微调",
+  "authors": [
+    "Tim Dettmers",
+    "Artidoro Pagnoni",
+    "Ari Holtzman",
+    "Luke Zettlemoyer"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "University of Washington",
+  "org_domain": "washington.edu",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2305.14314",
+  "doi": null,
+  "tags": [
+    "infra",
+    "reasoning_rl",
+    "QLoRA",
+    "4-bit Quantization",
+    "NormalFloat (NF4)",
+    "Double Quantization",
+    "Paged Optimizers",
+    "Instruction Finetuning"
+  ],
+  "one_line_summary": "QLoRA 通过 NF4 量化、双重量化、分页优化器与全线性层低秩适配，实现单卡 48GB GPU 微调 65B 模型并在多个基准上持平 16-bit 微调，并借此开展千模型规模的指令微调与聊天评测分析。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 225,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 1040633,
+      "sha256": "f11dd7c1ec1434e928518df6d6c2f0c17cd4c0372fa93e1f6b740e2d081fdb30",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 1027052,
+      "sha256": "071bb1b3d079ce0829fc50b52dbf91ec093fa7198aaa45029a391b59396d48b5",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2546570,
+      "sha256": "bc09b66ad82aec52897653c29e9fd07f7ff3a6d4aa396df0d551ec84f68053f3",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1288,
+      "sha256": "31bf02bf19aa94470a80cab383b72d0949fa4cba1abb64bc9679303448068153",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 22006,
+      "sha256": "cc583ce285bb7b22b185a91f5c20722e5dbfe2b512644c90bd47bd37365eb686",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 17534,
+      "sha256": "0902877212eaf272225cb929f881551a379e862aa372eeb580f8e9d90f5fcf71",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_11.webp",
+      "size": 34548,
+      "sha256": "621ea5b82e28639fd844475431e1985965d0aabc0070a482b2703c70abe14bb7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_12.webp",
+      "size": 31246,
+      "sha256": "248d16d63e6ac4050490f848dd1923894f0772821e453b20476acf08c7f41c26",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_13.webp",
+      "size": 18426,
+      "sha256": "531faa417aff78e983d4e19207456cba9a64e140536bd62a50c57ebecfb7b0d9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 6080,
+      "sha256": "f28d24afb641fc2f3f501a5ec18c0cf9f69edc1130c36971ab794df9bacf5efe",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 42298,
+      "sha256": "3718a73b1fab16dc3867b90e55ade79a0975d9d54f268d9761438672bbfe92d3",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 28406,
+      "sha256": "3be98375b66f1e32f482002f36a4f41368c0016569e552c921e1b4405556e181",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 26728,
+      "sha256": "7fda1060a34431f6bf5808264eb1459df51b04258a8dbe45e4ed43c30e1c3b8f",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 111182,
+      "sha256": "ff20e5d11235142fa0249f424e1cfa3361334920659a70bdaaf8ad3da074b871",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 45898,
+      "sha256": "efc250f0e98f22d2b44b72e1f9e6bab2bddd28846a66b9ba27d06f9177868887",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 42240,
+      "sha256": "e8f5e37b08001d752921bb69d43d1b3929f3f2bda8d1a8aa7bf80538ed0df8c8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 66412,
+      "sha256": "ee74024c929bfa6a3fc23f9992406107b48b03e4b08575a2419712d3bca959fc",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 50104,
+      "sha256": "cb4b0eb1ddb86e54bb81b356196c9f7cfd8c980c6779772ce544e87f0aa7bd22",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_2.webp",
+      "size": 25672,
+      "sha256": "b26e91e79a3a6bfea1bd837dbdc35141cd756c3ef77d523fc832afd5cf9a7cd6",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_3.webp",
+      "size": 46624,
+      "sha256": "8d009c165cc0e4ae49ac403820589cc54bf01b951077cba3c63364b0bf4362b7",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 24974,
+      "sha256": "e99351220ac4f846a78fd62f5c78be342c69155e7cf72203d26e9b9d9e76aa45",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 137344,
+      "sha256": "0aeea81537af56e0527a38b98ce2804a08344df94c852fecb7c98df68f70ef0b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 49558,
+      "sha256": "2cb6445927ee0d0db1a320a73008c51f4e5c94ff13a14b9b8d59d76edcfd071c",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/ad6f9637-d13a-45a5-a210-d5eb06bf32cf"
+}
