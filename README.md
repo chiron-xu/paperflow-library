@@ -82,6 +82,7 @@
 | **DeepSeek-V3 Technical Report**<br><sub>DeepSeek-V3 技术报告</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2412.19437)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2412.19437) |
 | **DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models**<br><sub>DeepSeekMoE：迈向混合专家语言模型的极致专家专门化</sub> | 2024 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2401.06066)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2401.06066) |
 | **YaRN: Efficient Context Window Extension of Large Language Models**<br><sub>YaRN：大语言模型的高效上下文窗口扩展</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2309.00071)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2309.00071) |
+| **QLoRA: Efficient Finetuning of Quantized LLMs**<br><sub>QLoRA：量化大语言模型的高效微调</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.14314)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.14314) |
 | **Ring Attention with Blockwise Transformers for Near-Infinite Context**<br><sub>基于分块 Transformer 的 Ring Attention：面向近乎无限上下文</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2310.01889)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2310.01889) |
 | **FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning**<br><sub>FlashAttention-2：通过更优的并行化与工作划分实现更快的 Attention</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2307.08691)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2307.08691) |
 | **GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints**<br><sub>GQA：从多头检查点训练广义多查询 Transformer 模型</sub> | 2023 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2305.13245)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2305.13245) |
@@ -110,7 +111,7 @@
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **61** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **62** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
