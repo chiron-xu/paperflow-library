@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "canonical_key": "arxiv:2309.00071",
+  "slug": "arxiv_2309.00071",
+  "revision": "a65f45e89179",
+  "arxiv_version": "v3",
+  "contributor": {
+    "github_login": "chiron-xu",
+    "submitted_at": "2027-01-01T19:59:09+00:00",
+    "app_version": "0.1.2",
+    "models_used": {
+      "polish": "gemini",
+      "translate": "gemini",
+      "pdf_translate": "gemini"
+    }
+  },
+  "title": "YaRN: Efficient Context Window Extension of Large Language Models",
+  "title_zh": "YaRN：大语言模型的高效上下文窗口扩展",
+  "authors": [
+    "Bowen Peng",
+    "Jeffrey Quesnelle",
+    "Honglu Fan",
+    "Enrico Shippole"
+  ],
+  "year": 2023,
+  "venue": null,
+  "citation_count": null,
+  "primary_org": "Nous Research",
+  "org_domain": "nousresearch.com",
+  "icon_kind": "org",
+  "ai_rating": 4.5,
+  "arxiv_id": "2309.00071",
+  "doi": null,
+  "tags": [
+    "foundation",
+    "RoPE",
+    "Context Window Extension",
+    "Position Interpolation",
+    "Length Extrapolation",
+    "NTK Scaling"
+  ],
+  "one_line_summary": "YaRN 通过分频段 RoPE 频率插值与可折叠进旋转编码的注意力温度缩放，以少量微调将 Llama 2 扩展至 128k 并支持从 64k 训练长度外推到 128k。",
+  "icon_rel_path": "assets/org_icon.webp",
+  "cover_rel_path": "assets/tex_fig_1.webp",
+  "translatable_blocks": 168,
+  "files": [
+    {
+      "path": "bundle.json",
+      "size": 931465,
+      "sha256": "6c2372d9fb359ab01ff49294b36c785ebc05fa77b384052dec0295f31cef3b15",
+      "content_type": "application/json"
+    },
+    {
+      "path": "origin.pdf",
+      "size": 834002,
+      "sha256": "9155dedcb46be499ac08b5133ed3c45a8e122beaa3072f78e7d6e8708c9d1b45",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "dual.pdf",
+      "size": 2152406,
+      "sha256": "a122f0f5efe832b9511d14ad240eb8d3f0476764ab707873e2cf71c9dfb656d7",
+      "content_type": "application/pdf"
+    },
+    {
+      "path": "assets/org_icon.webp",
+      "size": 1274,
+      "sha256": "a9f975e33cfc511dbd73665b303a6684ceb55c1038b4ae1abda01f7939b41a70",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_2.webp",
+      "size": 64084,
+      "sha256": "10d262507b06db3425eb5274f83be317079d48e35cd027819afb5081ffcaa761",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_fig_3.webp",
+      "size": 50198,
+      "sha256": "0f99dec3789fbee94b1a64f0b646713610d04cb44dbb7ad3aa6f15276e4802c5",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_1.webp",
+      "size": 40574,
+      "sha256": "13b48fb22a19ff24ea4d99386330fb248576908b85a702e1da507f1bb057c86d",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_10.webp",
+      "size": 59020,
+      "sha256": "4c179979366b6f80ad19c8a28f5595826d928fe604ea62ecc8c1975412475cf8",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_2.webp",
+      "size": 30084,
+      "sha256": "f243fcfb41779f527db0aef0d073cd5f4bf59eb376421b2f2bff16e2fe804a12",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_3.webp",
+      "size": 37066,
+      "sha256": "69db1ea30451afb62362e06b5b32a7e113d41a73e02193e29eb10c009b33e6a4",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_4.webp",
+      "size": 50272,
+      "sha256": "78712292e1d486f7ec8ee21d62b66746ea914b4762375574eb6a0da001f0011b",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_5.webp",
+      "size": 121962,
+      "sha256": "671f0a9b4027001528b45b01f53d483f48ac8923c1bbc31e1f5a1143459d4cb9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_6.webp",
+      "size": 36580,
+      "sha256": "f4c85d8d9ff53b8cb60c702f7f48d8cc8838a18eb11ddac15c980b0b58303d91",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_7.webp",
+      "size": 56126,
+      "sha256": "c60164e7861012e512d84121d5f787edfd51eb0801e7608d0c613af9d5c3339e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_8.webp",
+      "size": 34298,
+      "sha256": "c015663d8b809881abff9f9f2861256f64feb0880e41464cde9543afa0a571fa",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/pdf_tbl_9.webp",
+      "size": 50618,
+      "sha256": "569df3507c0278f13cf69053b63c300d036c0f3149f78bce8618376524b230aa",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_1.webp",
+      "size": 13182,
+      "sha256": "56d7e586cfafeb3dba90db4cb1da71bc26765a7c4bb0848b7bf69b06ff2ef6f9",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_4.webp",
+      "size": 14936,
+      "sha256": "0a101fa936a14b3648d7d9afd0cd2a6f274050167e6bb5bb961dc11db7678991",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_5.webp",
+      "size": 42630,
+      "sha256": "bd03186fc1cfbd46d82b22375516e9b6e5d7d3726c6460c87943c56b86132d7e",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_6.webp",
+      "size": 39672,
+      "sha256": "c55bc45645e2d55f3b67d1ae27cecba102d85be372eee7c0210478f898508aa2",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_7.webp",
+      "size": 99160,
+      "sha256": "8b9bd18cf6d950aa9a1b3298bbbb5d37a1f56643bcb9e11c0a4340862bab88de",
+      "content_type": "image/webp"
+    },
+    {
+      "path": "assets/tex_fig_8.webp",
+      "size": 22722,
+      "sha256": "09b17f1832ced92a24304724cf0fa1716ecf615ba355e8efbe1202f39cc14b8c",
+      "content_type": "image/webp"
+    }
+  ],
+  "staging_id": "chiron-xu/d5f3932b-6bcf-48e4-a9e4-fe18b1131ea4"
+}
