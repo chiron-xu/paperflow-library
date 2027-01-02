@@ -102,13 +102,14 @@
 | **Constitutional AI: Harmlessness from AI Feedback**<br><sub>Constitutional AI：通过 AI 反馈实现无害性</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2212.08073)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2212.08073) |
 | **Training language models to follow instructions with human feedback**<br><sub>利用人类反馈训练语言模型遵循指令</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2203.02155)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2203.02155) |
 | **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**<br><sub>思维链提示激发大语言模型的推理能力</sub> | 2022 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2201.11903)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2201.11903) |
+| **Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity**<br><sub>Switch Transformers：以简洁高效的稀疏性扩展至万亿参数模型</sub> | 2021 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2101.03961)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2101.03961) |
 | **LoRA: Low-Rank Adaptation of Large Language Models**<br><sub>LoRA：大语言模型的低秩适应</sub> | 2021 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2106.09685)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2106.09685) |
 | **RoFormer: Enhanced Transformer with Rotary Position Embedding**<br><sub>RoFormer：基于旋转位置嵌入的增强型 Transformer</sub> | 2021 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2104.09864)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2104.09864) |
 | **Scaling Laws for Neural Language Models**<br><sub>神经语言模型的缩放定律</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2001.08361)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2001.08361) |
 | **Language Models are Few-Shot Learners**<br><sub>语言模型能够进行少样本学习</sub> | 2020 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_2005.14165)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/2005.14165) |
 | **Attention Is All You Need**<br><sub>Attention 就是你所需的一切</sub> | 2017 | @chiron&#8288;-&#8288;xu | [**精&#8288;读**](https://paperflow.nowlab.app/?paper=arxiv_1706.03762)&nbsp;·&nbsp;[原&#8288;文](https://arxiv.org/abs/1706.03762) |
 
-共收录 **59** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
+共收录 **60** 篇，支持页面内 `Ctrl+F` / `⌘F` 检索；在线书库请访问 [paperflow.nowlab.app](https://paperflow.nowlab.app)。
 
 <!-- PAPERFLOW_CATALOG_END -->
 
